@@ -1,0 +1,7 @@
+.navbar-gradient {
+background: linear-gradient(90deg, #ffffff 0%, #e6f6ea 45%, #2f8d3f 100%);
+}
+.navbar-gradient .navbar-brand .fw-bold { color: #2f8d3f; }
+.navbar-gradient .nav-link { color: rgba(0,0,0,0.65); }
+.navbar-gradient .hi-admin { color: rgba(0,0,0,0.65); }
+.profile-circle { width:40px; height:40px; font-weight:600; }

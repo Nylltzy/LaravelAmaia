@@ -1,0 +1,79 @@
+.page-shell {
+  display: flex;
+  min-height: calc(100vh - 72px);
+}
+
+.app-sidebar {
+  width: 260px;
+  background: linear-gradient(180deg, #0f9260 0%, #1fba7e 100%);
+  color: #ffffff;
+  position: sticky;
+  top: 72px;
+  height: calc(100vh - 72px);
+  padding: 1.5rem 1rem;
+  box-shadow: 0 8px 24px rgba(16, 24, 40, 0.18);
+}
+
+.sidebar-brand {
+  font-size: 1rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  margin-bottom: 1rem;
+  opacity: 0.95;
+}
+
+.sidebar-link {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  color: rgba(255, 255, 255, 0.88);
+  text-decoration: none;
+  padding: 0.7rem 0.9rem;
+  border-radius: 0.6rem;
+  transition: all 0.2s ease;
+}
+
+.sidebar-link i {
+  font-size: 1rem;
+}
+
+.sidebar-link:hover,
+.sidebar-link.active {
+  background: rgba(255, 255, 255, 0.16);
+  color: #ffffff;
+}
+
+.content-wrapper {
+  flex: 1;
+  min-width: 0;
+  padding-bottom: 2rem;
+}
+
+.app-sidebar-offcanvas {
+  background: linear-gradient(180deg, #0f9260 0%, #2bf6a8 100%);
+  color: #ffffff;
+}
+
+.app-sidebar-offcanvas .offcanvas-header {
+  border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.app-sidebar-offcanvas .btn-close {
+  filter: invert(1) grayscale(100%);
+}
+
+.app-sidebar-offcanvas .sidebar-link {
+  color: rgba(255, 255, 255, 0.92);
+}
+
+@media (max-width: 991.98px) {
+  .page-shell {
+    display: block;
+    min-height: auto;
+  }
+
+  .content-wrapper {
+    padding-bottom: 1rem;
+  }
+}

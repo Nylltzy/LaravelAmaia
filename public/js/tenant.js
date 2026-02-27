@@ -1,0 +1,771 @@
+document.addEventListener('DOMContentLoaded', function(){
+  const tenantList = document.getElementById('tenantList');
+  const sample = [
+    {name:'Juan Dela Cruz', unit:'A-101', date:'2024-01-12', tower:'A', status:'Occupied'},
+    {name:'Maria Santos', unit:'B-203', date:'2023-09-02', tower:'B', status:'Occupied'},
+    {name:'Pedro Reyes', unit:'A-305', date:'2022-11-21', tower:'A', status:'Maintenance'}
+  ];
+
+  // render list from an array of entries where each item has {item, index}
+  function renderList(entries){
+    tenantList.innerHTML='';
+    entries.forEach(({item, index})=>{
+      const row = document.createElement('tr');
+      row.innerHTML = `
+        <td class="fw-semibold">${item.name}</td>
+        <td class="text-center">${item.unit}</td>
+        <td class="text-center">${item.date}</td>
+        <td class="text-center tenant-actions">
+          <button class="btn btn-sm btn-outline-primary view-btn" data-idx="${index}" title="View"><i class="bi bi-eye"></i></button>
+          <button class="btn btn-sm btn-outline-secondary edit-btn" data-idx="${index}" title="Edit"><i class="bi bi-pencil"></i></button>
+          <button class="btn btn-sm btn-outline-danger delete-btn" data-idx="${index}" title="Delete"><i class="bi bi-trash"></i></button>
+        </td>
+      `;
+      tenantList.appendChild(row);
+    });
+  }
+
+  // apply current filters (search, tower, sort) and render
+  function applyFilters(){
+    const q = (document.getElementById('tenantSearch').value||'').toLowerCase().trim();
+    const tower = document.getElementById('towerFilter') ? document.getElementById('towerFilter').value : 'all';
+    const sort = document.getElementById('sortOrder') ? document.getElementById('sortOrder').value : 'newest';
+
+    let filtered = sample.map((it, idx)=> ({item: it, index: idx}));
+    if(tower && tower !== 'all') filtered = filtered.filter(e=> e.item.tower === tower);
+    if(q) filtered = filtered.filter(e=> (e.item.name||'').toLowerCase().includes(q) || (e.item.unit||'').toLowerCase().includes(q));
+    filtered.sort((a,b)=>{
+      const da = new Date(a.item.date).getTime() || 0;
+      const db = new Date(b.item.date).getTime() || 0;
+      return sort === 'oldest' ? da - db : db - da;
+    });
+    renderList(filtered);
+  }
+
+  // initial render using filters (no search)
+  applyFilters();
+
+  tenantList.addEventListener('click', function(e){
+    const viewBtn = e.target.closest('.view-btn');
+    const editBtn = e.target.closest('.edit-btn');
+    const deleteBtn = e.target.closest('.delete-btn');
+    
+    if(viewBtn){
+      const idx = viewBtn.dataset.idx;
+      const tenant = sample[idx];
+      // populate modal fields
+      document.getElementById('miUnit').textContent = tenant.unit || '-';
+      document.getElementById('miName').textContent = tenant.name || '-';
+      document.getElementById('miTIN').textContent = tenant.tin || '-';
+      document.getElementById('miACR').textContent = tenant.acr || '-';
+      document.getElementById('miSpouse').textContent = tenant.spouse || '-';
+      document.getElementById('miKids').textContent = tenant.kids || '-';
+      document.getElementById('miContact').textContent = tenant.contact || '-';
+      document.getElementById('miRelatives').textContent = tenant.relatives || '-';
+      document.getElementById('miHelpers').textContent = tenant.helpers || '-';
+      document.getElementById('miNeeds').textContent = tenant.needs || '-';
+      document.getElementById('miVehicles').textContent = tenant.vehicles || '-';
+
+      const modalEl = document.getElementById('viewInfoModal');
+      const modal = bootstrap.Modal.getOrCreateInstance(modalEl);
+      modal.show();
+      const printBtn = document.getElementById('printBtn');
+      printBtn.onclick = function(){
+        window.print();
+      };
+    } else if(editBtn){
+      const idx = editBtn.dataset.idx;
+      const tenant = sample[idx];
+      openEditModalWith(tenant);
+    } else if(deleteBtn){
+      const idx = deleteBtn.dataset.idx;
+      if(confirm('Are you sure you want to delete this tenant record?')){
+        sample.splice(idx, 1);
+        applyFilters();
+      }
+    }
+  });
+
+  const searchInput = document.getElementById('tenantSearch');
+  const searchBtn = document.getElementById('searchBtn');
+  searchBtn.addEventListener('click', function(){ applyFilters(); });
+
+  searchInput.addEventListener('keypress', function(e){ if(e.key === 'Enter') searchBtn.click(); });
+
+  // wire tower and sort selects
+  const towerSelect = document.getElementById('towerFilter');
+  const sortSelect = document.getElementById('sortOrder');
+  if(towerSelect) towerSelect.addEventListener('change', applyFilters);
+  if(sortSelect) sortSelect.addEventListener('change', applyFilters);
+
+  document.getElementById('addTenantBtn').addEventListener('click', function(){ openEditModalWith({}); });
+
+  // Documents modal filtering and view toggle
+  const docsContainer = document.getElementById('documentsContainer');
+  const docsToolbar = document.getElementById('docsToolbar');
+  const docCategory = document.getElementById('docCategory');
+  const docViewList = document.getElementById('docViewList');
+  const docViewGrid = document.getElementById('docViewGrid');
+  const docsUploadToggle = document.getElementById('docsUploadToggle');
+  const docsUploadPanel = document.getElementById('docsUploadPanel');
+
+  function applyDocFilters(){
+    if(!docsContainer || !docCategory) return;
+    const category = docCategory.value;
+    docsContainer.querySelectorAll('.doc-card').forEach(card=>{
+      const match = category === 'all' || card.dataset.category === category;
+      card.classList.toggle('d-none', !match);
+    });
+  }
+
+  function setDocView(view){
+    if(!docsContainer) return;
+    docsContainer.classList.toggle('view-grid', view === 'grid');
+    docsContainer.classList.toggle('view-list', view === 'list');
+  }
+
+  if(docCategory) docCategory.addEventListener('change', applyDocFilters);
+  if(docViewList) docViewList.addEventListener('change', ()=> setDocView('list'));
+  if(docViewGrid) docViewGrid.addEventListener('change', ()=> setDocView('grid'));
+  if(docsUploadToggle && docsUploadPanel){
+    docsUploadToggle.addEventListener('click', function(){
+      docsUploadPanel.classList.toggle('d-none');
+      if(docsToolbar) docsToolbar.classList.toggle('d-none');
+      if(docsContainer) docsContainer.classList.toggle('d-none');
+    });
+  }
+  setDocView('list');
+  applyDocFilters();
+
+  // Ensure upload panel is hidden when documents modal opens
+  const viewDocumentsModal = document.getElementById('viewDocumentsModal');
+  if(viewDocumentsModal){
+    viewDocumentsModal.addEventListener('shown.bs.modal', function(){
+      if(docsUploadPanel) docsUploadPanel.classList.add('d-none');
+      if(docsToolbar) docsToolbar.classList.remove('d-none');
+      if(docsContainer) docsContainer.classList.remove('d-none');
+    });
+  }
+
+  const kidsTableBody = document.getElementById('kidsTableBody');
+  const addKidRowBtn = document.getElementById('addKidRowBtn');
+  const kidsRowTemplate = kidsTableBody && kidsTableBody.querySelector('tr')
+    ? kidsTableBody.querySelector('tr').cloneNode(true)
+    : null;
+
+  function createKidsRow(values){
+    if(!kidsRowTemplate) return null;
+    const row = kidsRowTemplate.cloneNode(true);
+    const data = values || [];
+    row.querySelector('.kid-name').value = data[0] || '';
+    row.querySelector('.kid-gender').value = data[1] || '';
+    row.querySelector('.kid-age').value = data[2] || '';
+    row.querySelector('.kid-birthdate').value = data[3] || '';
+    row.querySelector('.kid-grade').value = data[4] || '';
+    return row;
+  }
+
+  function ensureSingleEmptyKidsRow(){
+    if(!kidsTableBody) return;
+    kidsTableBody.innerHTML = '';
+    const row = createKidsRow();
+    if(row) kidsTableBody.appendChild(row);
+  }
+
+  function fillKidsTableFromHidden(value){
+    if(!kidsTableBody) return;
+    const lines = (value || '').split(/\r?\n/).map(line => line.trim()).filter(Boolean);
+    if(!lines.length){
+      ensureSingleEmptyKidsRow();
+      return;
+    }
+    kidsTableBody.innerHTML = '';
+    lines.forEach(line => {
+      const parts = line.split('|').map(part => part.trim());
+      const row = createKidsRow(parts);
+      if(row) kidsTableBody.appendChild(row);
+    });
+  }
+
+  function syncKidsTableToHidden(){
+    const hidden = document.getElementById('fKids');
+    if(!hidden || !kidsTableBody) return;
+    const rows = Array.from(kidsTableBody.querySelectorAll('tr'));
+    const serialized = rows
+      .map(row => ([
+        row.querySelector('.kid-name').value.trim(),
+        row.querySelector('.kid-gender').value.trim(),
+        row.querySelector('.kid-age').value.trim(),
+        row.querySelector('.kid-birthdate').value.trim(),
+        row.querySelector('.kid-grade').value.trim()
+      ]))
+      .filter(parts => parts.some(Boolean))
+      .map(parts => parts.join('|'))
+      .join('\n');
+    hidden.value = serialized;
+  }
+
+  if(addKidRowBtn && kidsTableBody){
+    addKidRowBtn.addEventListener('click', function(){
+      const row = createKidsRow();
+      if(row) kidsTableBody.appendChild(row);
+    });
+  }
+
+  const relativesTableBody = document.getElementById('relativesTableBody');
+  const addRelativeRowBtn = document.getElementById('addRelativeRowBtn');
+  const relativesRowTemplate = relativesTableBody && relativesTableBody.querySelector('tr')
+    ? relativesTableBody.querySelector('tr').cloneNode(true)
+    : null;
+
+  function createRelativeRow(values){
+    if(!relativesRowTemplate) return null;
+    const row = relativesRowTemplate.cloneNode(true);
+    const data = values || [];
+    row.querySelector('.relative-name').value = data[0] || '';
+    row.querySelector('.relative-age').value = data[1] || '';
+    row.querySelector('.relative-relation').value = data[2] || '';
+    return row;
+  }
+
+  function ensureSingleEmptyRelativeRow(){
+    if(!relativesTableBody) return;
+    relativesTableBody.innerHTML = '';
+    const row = createRelativeRow();
+    if(row) relativesTableBody.appendChild(row);
+  }
+
+  function fillRelativesTableFromHidden(value){
+    if(!relativesTableBody) return;
+    const lines = (value || '').split(/\r?\n/).map(line => line.trim()).filter(Boolean);
+    if(!lines.length){
+      ensureSingleEmptyRelativeRow();
+      return;
+    }
+    relativesTableBody.innerHTML = '';
+    lines.forEach(line => {
+      const parts = line.split('|').map(part => part.trim());
+      const row = createRelativeRow(parts);
+      if(row) relativesTableBody.appendChild(row);
+    });
+  }
+
+  function syncRelativesTableToHidden(){
+    const hidden = document.getElementById('fRelatives');
+    if(!hidden || !relativesTableBody) return;
+    const rows = Array.from(relativesTableBody.querySelectorAll('tr'));
+    const serialized = rows
+      .map(row => ([
+        row.querySelector('.relative-name').value.trim(),
+        row.querySelector('.relative-age').value.trim(),
+        row.querySelector('.relative-relation').value.trim()
+      ]))
+      .filter(parts => parts.some(Boolean))
+      .map(parts => parts.join('|'))
+      .join('\n');
+    hidden.value = serialized;
+  }
+
+  if(addRelativeRowBtn && relativesTableBody){
+    addRelativeRowBtn.addEventListener('click', function(){
+      const row = createRelativeRow();
+      if(row) relativesTableBody.appendChild(row);
+    });
+  }
+
+  const helpersTableBody = document.getElementById('helpersTableBody');
+  const addHelperRowBtn = document.getElementById('addHelperRowBtn');
+  const helpersRowTemplate = helpersTableBody && helpersTableBody.querySelector('tr')
+    ? helpersTableBody.querySelector('tr').cloneNode(true)
+    : null;
+
+  function createHelperRow(values){
+    if(!helpersRowTemplate) return null;
+    const row = helpersRowTemplate.cloneNode(true);
+    const data = values || [];
+    row.querySelector('.helper-name').value = data[0] || '';
+    row.querySelector('.helper-position').value = data[1] || '';
+    row.querySelector('.helper-stayin').checked = /^(yes|true|1)$/i.test(data[2] || '');
+    row.querySelector('.helper-stayout').checked = /^(yes|true|1)$/i.test(data[3] || '');
+    row.querySelector('.helper-dayoff').value = data[4] || '';
+    return row;
+  }
+
+  function ensureSingleEmptyHelperRow(){
+    if(!helpersTableBody) return;
+    helpersTableBody.innerHTML = '';
+    const row = createHelperRow();
+    if(row) helpersTableBody.appendChild(row);
+  }
+
+  function fillHelpersTableFromHidden(value){
+    if(!helpersTableBody) return;
+    const lines = (value || '').split(/\r?\n/).map(line => line.trim()).filter(Boolean);
+    if(!lines.length){
+      ensureSingleEmptyHelperRow();
+      return;
+    }
+    helpersTableBody.innerHTML = '';
+    lines.forEach(line => {
+      const parts = line.split('|').map(part => part.trim());
+      const row = createHelperRow(parts);
+      if(row) helpersTableBody.appendChild(row);
+    });
+  }
+
+  function syncHelpersTableToHidden(){
+    const hidden = document.getElementById('fHelpers');
+    if(!hidden || !helpersTableBody) return;
+    const rows = Array.from(helpersTableBody.querySelectorAll('tr'));
+    const serialized = rows
+      .map(row => ([
+        row.querySelector('.helper-name').value.trim(),
+        row.querySelector('.helper-position').value.trim(),
+        row.querySelector('.helper-stayin').checked ? 'Yes' : 'No',
+        row.querySelector('.helper-stayout').checked ? 'Yes' : 'No',
+        row.querySelector('.helper-dayoff').value.trim()
+      ]))
+      .filter(parts => parts[0] || parts[1] || parts[4] || parts[2] === 'Yes' || parts[3] === 'Yes')
+      .map(parts => parts.join('|'))
+      .join('\n');
+    hidden.value = serialized;
+  }
+
+  if(addHelperRowBtn && helpersTableBody){
+    addHelperRowBtn.addEventListener('click', function(){
+      const row = createHelperRow();
+      if(row) helpersTableBody.appendChild(row);
+    });
+  }
+
+  const needsTableBody = document.getElementById('needsTableBody');
+  const addNeedRowBtn = document.getElementById('addNeedRowBtn');
+  const needsRowTemplate = needsTableBody && needsTableBody.querySelector('tr')
+    ? needsTableBody.querySelector('tr').cloneNode(true)
+    : null;
+
+  function createNeedRow(values){
+    if(!needsRowTemplate) return null;
+    const row = needsRowTemplate.cloneNode(true);
+    const data = values || [];
+    row.querySelector('.need-name').value = data[0] || '';
+    row.querySelector('.need-pwd').checked = /^(yes|true|1)$/i.test(data[1] || '');
+    row.querySelector('.need-others').checked = /^(yes|true|1)$/i.test(data[2] || '');
+    row.querySelector('.need-description').value = data[3] || '';
+    return row;
+  }
+
+  function fillNeedsTableFromHidden(value){
+    if(!needsTableBody) return;
+    const lines = (value || '').split(/\r?\n/).map(line => line.trim()).filter(Boolean);
+    needsTableBody.innerHTML = '';
+    if(!lines.length){
+      const row = createNeedRow();
+      if(row) needsTableBody.appendChild(row);
+      return;
+    }
+    lines.forEach(line => {
+      const row = createNeedRow(line.split('|').map(part => part.trim()));
+      if(row) needsTableBody.appendChild(row);
+    });
+  }
+
+  function syncNeedsTableToHidden(){
+    const hidden = document.getElementById('fNeeds');
+    if(!hidden || !needsTableBody) return;
+    const serialized = Array.from(needsTableBody.querySelectorAll('tr'))
+      .map(row => ([
+        row.querySelector('.need-name').value.trim(),
+        row.querySelector('.need-pwd').checked ? 'Yes' : 'No',
+        row.querySelector('.need-others').checked ? 'Yes' : 'No',
+        row.querySelector('.need-description').value.trim()
+      ]))
+      .filter(parts => parts[0] || parts[3] || parts[1] === 'Yes' || parts[2] === 'Yes')
+      .map(parts => parts.join('|'))
+      .join('\n');
+    hidden.value = serialized;
+  }
+
+  if(addNeedRowBtn && needsTableBody){
+    addNeedRowBtn.addEventListener('click', function(){
+      const row = createNeedRow();
+      if(row) needsTableBody.appendChild(row);
+    });
+  }
+
+  const vehiclesTableBody = document.getElementById('vehiclesTableBody');
+  const addVehicleRowBtn = document.getElementById('addVehicleRowBtn');
+  const vehiclesRowTemplate = vehiclesTableBody && vehiclesTableBody.querySelector('tr')
+    ? vehiclesTableBody.querySelector('tr').cloneNode(true)
+    : null;
+
+  function createVehicleRow(values){
+    if(!vehiclesRowTemplate) return null;
+    const row = vehiclesRowTemplate.cloneNode(true);
+    const data = values || [];
+    row.querySelector('.vehicle-type').value = data[0] || '';
+    row.querySelector('.vehicle-brand').value = data[1] || '';
+    row.querySelector('.vehicle-model').value = data[2] || '';
+    row.querySelector('.vehicle-color').value = data[3] || '';
+    row.querySelector('.vehicle-plate').value = data[4] || '';
+    return row;
+  }
+
+  function fillVehiclesTableFromHidden(value){
+    if(!vehiclesTableBody) return;
+    const lines = (value || '').split(/\r?\n/).map(line => line.trim()).filter(Boolean);
+    vehiclesTableBody.innerHTML = '';
+    if(!lines.length){
+      const row = createVehicleRow();
+      if(row) vehiclesTableBody.appendChild(row);
+      return;
+    }
+    lines.forEach(line => {
+      const row = createVehicleRow(line.split('|').map(part => part.trim()));
+      if(row) vehiclesTableBody.appendChild(row);
+    });
+  }
+
+  function syncVehiclesTableToHidden(){
+    const hidden = document.getElementById('fVehicles');
+    if(!hidden || !vehiclesTableBody) return;
+    const serialized = Array.from(vehiclesTableBody.querySelectorAll('tr'))
+      .map(row => ([
+        row.querySelector('.vehicle-type').value.trim(),
+        row.querySelector('.vehicle-brand').value.trim(),
+        row.querySelector('.vehicle-model').value.trim(),
+        row.querySelector('.vehicle-color').value.trim(),
+        row.querySelector('.vehicle-plate').value.trim()
+      ]))
+      .filter(parts => parts.some(Boolean))
+      .map(parts => parts.join('|'))
+      .join('\n');
+    hidden.value = serialized;
+  }
+
+  if(addVehicleRowBtn && vehiclesTableBody){
+    addVehicleRowBtn.addEventListener('click', function(){
+      const row = createVehicleRow();
+      if(row) vehiclesTableBody.appendChild(row);
+    });
+  }
+
+  const emergencyTableBody = document.getElementById('emergencyTableBody');
+  const addEmergencyRowBtn = document.getElementById('addEmergencyRowBtn');
+  const emergencyRowTemplate = emergencyTableBody && emergencyTableBody.querySelector('tr')
+    ? emergencyTableBody.querySelector('tr').cloneNode(true)
+    : null;
+
+  function createEmergencyRow(values){
+    if(!emergencyRowTemplate) return null;
+    const row = emergencyRowTemplate.cloneNode(true);
+    const data = values || [];
+    row.querySelector('.emergency-name').value = data[0] || '';
+    row.querySelector('.emergency-relation').value = data[1] || '';
+    row.querySelector('.emergency-contact').value = data[2] || '';
+    return row;
+  }
+
+  function fillEmergencyTable(value, name, relation, contact){
+    if(!emergencyTableBody) return;
+    const lines = (value || '').split(/\r?\n/).map(line => line.trim()).filter(Boolean);
+    emergencyTableBody.innerHTML = '';
+    if(lines.length){
+      lines.forEach(line => {
+        const row = createEmergencyRow(line.split('|').map(part => part.trim()));
+        if(row) emergencyTableBody.appendChild(row);
+      });
+      return;
+    }
+    if(name || relation || contact){
+      const row = createEmergencyRow([name, relation, contact]);
+      if(row) emergencyTableBody.appendChild(row);
+      return;
+    }
+    const row = createEmergencyRow();
+    if(row) emergencyTableBody.appendChild(row);
+  }
+
+  function syncEmergencyTable(){
+    const listHidden = document.getElementById('fEmergencyList');
+    const nameHidden = document.getElementById('fEmergencyName');
+    const relationHidden = document.getElementById('fEmergencyRelation');
+    const contactHidden = document.getElementById('fEmergencyContact');
+    if(!emergencyTableBody) return;
+    const rows = Array.from(emergencyTableBody.querySelectorAll('tr'))
+      .map(row => ([
+        row.querySelector('.emergency-name').value.trim(),
+        row.querySelector('.emergency-relation').value.trim(),
+        row.querySelector('.emergency-contact').value.trim()
+      ]))
+      .filter(parts => parts.some(Boolean));
+    if(listHidden) listHidden.value = rows.map(parts => parts.join('|')).join('\n');
+    const first = rows[0] || ['', '', ''];
+    if(nameHidden) nameHidden.value = first[0];
+    if(relationHidden) relationHidden.value = first[1];
+    if(contactHidden) contactHidden.value = first[2];
+  }
+
+  if(addEmergencyRowBtn && emergencyTableBody){
+    addEmergencyRowBtn.addEventListener('click', function(){
+      const row = createEmergencyRow();
+      if(row) emergencyTableBody.appendChild(row);
+    });
+  }
+
+  // Edit modal flow
+  function openEditModalWith(tenant){
+    // fill inputs inside the edit modal (scoped) and guard against missing elements
+    const editModalEl = document.getElementById('editInfoModal');
+    function setVal(id, value){
+      const el = editModalEl.querySelector('#' + id);
+      if(!el){ console.warn('edit modal missing element', id); return; }
+      if(el.tagName === 'INPUT' || el.tagName === 'TEXTAREA' || el.tagName === 'SELECT') el.value = value || '';
+      else el.textContent = value || '';
+    }
+
+    // page 1
+    setVal('fTower', tenant.tower);
+    setVal('fUnit', tenant.unit);
+    setVal('fParking', tenant.parking);
+    setVal('fTitle', tenant.title);
+    setVal('fLast', tenant.last || tenant.name);
+    setVal('fFirst', tenant.first);
+    setVal('fMiddle', tenant.middle);
+    setVal('fBirth', tenant.birth);
+    setVal('fGender', tenant.gender);
+    setVal('fCivil', tenant.civil);
+    setVal('fNationality', tenant.nationality);
+    setVal('fCompany', tenant.company);
+    setVal('fProfession', tenant.profession);
+    setVal('fTIN', tenant.tin);
+    setVal('fACR', tenant.acr);
+
+    // page 1 (continued): addresses/contacts
+    setVal('fPermanent', tenant.permanent);
+    setVal('fMailing', tenant.mailing);
+    setVal('fMobile', tenant.mobile);
+    setVal('fHome', tenant.home);
+    setVal('fWork', tenant.work);
+    setVal('fEmailPersonal', tenant.emailPersonal);
+    setVal('fEmailWork', tenant.emailWork);
+    setVal('fHobbies', tenant.hobbies);
+    setVal('fSports', tenant.sports);
+
+    // page 2 (spouse data)
+    setVal('fSpTitle', tenant.spouseTitle);
+    setVal('fSpLast', tenant.spouseLast);
+    setVal('fSpFirst', tenant.spouseFirst);
+    setVal('fSpMiddle', tenant.spouseMiddle);
+    setVal('fSpBirth', tenant.spouseBirth);
+    setVal('fSpGender', tenant.spouseGender);
+    setVal('fSpCivil', tenant.spouseCivil);
+    setVal('fSpNationality', tenant.spouseNationality);
+    setVal('fSpCompany', tenant.spouseCompany);
+    setVal('fSpProfession', tenant.spouseProfession);
+    setVal('fSpTIN', tenant.spouseTIN);
+    setVal('fSpMobile', tenant.spouseMobile);
+    setVal('fSpHome', tenant.spouseHome);
+    setVal('fSpWork', tenant.spouseWork);
+    setVal('fSpEmailPersonal', tenant.spouseEmailPersonal);
+    setVal('fSpEmailWork', tenant.spouseEmailWork);
+    setVal('fSpHobbies', tenant.spouseHobbies);
+    setVal('fSpSports', tenant.spouseSports);
+
+    // page 3
+    setVal('fKids', tenant.kids);
+    fillKidsTableFromHidden(tenant.kids);
+    setVal('fRelatives', tenant.relatives);
+    fillRelativesTableFromHidden(tenant.relatives);
+    setVal('fHelpers', tenant.helpers);
+    fillHelpersTableFromHidden(tenant.helpers);
+    setVal('fNeeds', tenant.needs);
+    fillNeedsTableFromHidden(tenant.needs);
+    setVal('fVehicles', tenant.vehicles);
+    fillVehiclesTableFromHidden(tenant.vehicles);
+    setVal('fEmergencyList', tenant.emergencyList);
+    setVal('fEmergencyName', tenant.emergencyName);
+    setVal('fEmergencyRelation', tenant.emergencyRelation);
+    setVal('fEmergencyContact', tenant.emergencyContact);
+    fillEmergencyTable(tenant.emergencyList, tenant.emergencyName, tenant.emergencyRelation, tenant.emergencyContact);
+
+    // reset pagination
+    currentPage = 1; showPage(currentPage);
+
+    // set title based on add or edit
+    document.getElementById('editInfoLabel').textContent = tenant.name ? 'Edit Tenant Information' : 'Add Tenant Information';
+
+    // remember which tenant index we're editing
+    editModalIndex = sample.indexOf(tenant);
+    const editModal = bootstrap.Modal.getOrCreateInstance(document.getElementById('editInfoModal'));
+    editModal.show();
+    clearValidation();
+  }
+
+  // pagination handlers
+  let currentPage = 1;
+  function showPage(page){
+    document.querySelectorAll('.edit-page').forEach(el=> el.classList.add('d-none'));
+    const el = document.querySelector('.edit-page[data-page="'+page+'"]');
+    if(el) el.classList.remove('d-none');
+    // update active page number button
+    document.querySelectorAll('.page-num').forEach(btn=> btn.classList.remove('active'));
+    const activeBtn = document.querySelector('.page-num[data-page="'+page+'"]');
+    if(activeBtn) activeBtn.classList.add('active');
+    // update button text based on current page
+    const submitBtn = document.getElementById('submitEditBtn');
+    if(submitBtn) submitBtn.textContent = page === 3 ? 'SUBMIT' : 'NEXT';
+    const backBtn = document.getElementById('backEditBtn');
+    if(backBtn) backBtn.classList.toggle('d-none', page === 1);
+  }
+
+  function validatePage1(){
+    let isValid = true;
+    const page1 = document.querySelector('.edit-page[data-page="1"]');
+    const inputs = page1.querySelectorAll('input[required]');
+    inputs.forEach(input => {
+      if(input.value.trim() === ''){
+        input.classList.add('is-invalid');
+        isValid = false;
+      } else {
+        input.classList.remove('is-invalid');
+      }
+    });
+    return isValid;
+  }
+
+  function validateAllRequired(){
+    let isValid = true;
+    const editModalEl = document.getElementById('editInfoModal');
+    const inputs = editModalEl.querySelectorAll('input[required]');
+    inputs.forEach(input => {
+      if(input.value.trim() === ''){
+        input.classList.add('is-invalid');
+        isValid = false;
+      } else {
+        input.classList.remove('is-invalid');
+      }
+    });
+    return isValid;
+  }
+
+  function clearValidation(){
+    const inputs = document.querySelectorAll('#editInfoModal input[required]');
+    inputs.forEach(input => {
+      input.addEventListener('input', function(){
+        if(this.value.trim() !== ''){
+          this.classList.remove('is-invalid');
+        }
+      });
+    });
+  }
+
+  // page numbers are display-only (not clickable)
+  // they only show current progress and are updated by showPage()
+  const backBtn = document.getElementById('backEditBtn');
+  if(backBtn){
+    backBtn.addEventListener('click', function(){
+      if(currentPage > 1){
+        currentPage--;
+        showPage(currentPage);
+      }
+    });
+  }
+
+
+  // submit edits: collect all fields and update sample array (demo)
+  let editModalIndex = -1;
+  document.getElementById('submitEditBtn').addEventListener('click', function(){
+    // on pages 1 and 2, navigate to next page
+    if(currentPage < 3){
+      if(currentPage === 1 && !validatePage1()) return;
+      currentPage++;
+      showPage(currentPage);
+      return;
+    }
+    // on page 3, submit the form
+    if(!validateAllRequired()){
+      return; // prevent submission if required fields are empty
+    }
+    syncKidsTableToHidden();
+    syncRelativesTableToHidden();
+    syncHelpersTableToHidden();
+    syncNeedsTableToHidden();
+    syncVehiclesTableToHidden();
+    syncEmergencyTable();
+    // collect values
+    const editModalEl = document.getElementById('editInfoModal');
+    const get = id=> {
+      const el = editModalEl.querySelector('#' + id);
+      return el ? el.value : '';
+    };
+    const updated = {
+      tower: get('fTower'),
+      unit: get('fUnit'),
+      parking: get('fParking'),
+      name: [get('fTitle'), get('fFirst'), get('fMiddle'), get('fLast')].filter(Boolean).join(' '),
+      date: new Date().toISOString().split('T')[0], // today's date
+      title: get('fTitle'),
+      last: get('fLast'),
+      first: get('fFirst'),
+      middle: get('fMiddle'),
+      birth: get('fBirth'),
+      civil: get('fCivil'),
+      nationality: get('fNationality'),
+      company: get('fCompany'),
+      profession: get('fProfession'),
+      tin: get('fTIN'),
+      acr: get('fACR'),
+      permanent: get('fPermanent'),
+      mailing: get('fMailing'),
+      mobile: get('fMobile'),
+      home: get('fHome'),
+      work: get('fWork'),
+      emailPersonal: get('fEmailPersonal'),
+      emailWork: get('fEmailWork'),
+      hobbies: get('fHobbies'),
+      sports: get('fSports'),
+      // spouse
+      spouseTitle: get('fSpTitle'),
+      spouseLast: get('fSpLast'),
+      spouseFirst: get('fSpFirst'),
+      spouseMiddle: get('fSpMiddle'),
+      spouseBirth: get('fSpBirth'),
+      spouseGender: get('fSpGender'),
+      spouseCivil: get('fSpCivil'),
+      spouseNationality: get('fSpNationality'),
+      spouseCompany: get('fSpCompany'),
+      spouseProfession: get('fSpProfession'),
+      spouseTIN: get('fSpTIN'),
+      spouseMobile: get('fSpMobile'),
+      spouseHome: get('fSpHome'),
+      spouseWork: get('fSpWork'),
+      spouseEmailPersonal: get('fSpEmailPersonal'),
+      spouseEmailWork: get('fSpEmailWork'),
+      spouseHobbies: get('fSpHobbies'),
+      spouseSports: get('fSpSports'),
+      kids: get('fKids'),
+      relatives: get('fRelatives'),
+      helpers: get('fHelpers'),
+      needs: get('fNeeds'),
+      vehicles: get('fVehicles')
+    };
+    // emergency contact
+    updated.emergencyName = get('fEmergencyName');
+    updated.emergencyRelation = get('fEmergencyRelation');
+    updated.emergencyContact = get('fEmergencyContact');
+    updated.emergencyList = get('fEmergencyList');
+    updated.contact = [updated.emergencyName, updated.emergencyRelation, updated.emergencyContact].filter(Boolean).join(' | ');
+    if(editModalIndex >=0 && sample[editModalIndex]){
+      sample[editModalIndex] = Object.assign({}, sample[editModalIndex], updated);
+    } else {
+      // add new tenant
+      sample.push(updated);
+    }
+    // refresh list and close modal
+    applyFilters(); 
+    const editModal = bootstrap.Modal.getOrCreateInstance(document.getElementById('editInfoModal'));
+    editModal.hide();
+  });
+
+});
