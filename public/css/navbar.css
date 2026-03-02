@@ -5,3 +5,37 @@ background: linear-gradient(90deg, #ffffff 0%, #e6f6ea 45%, #2f8d3f 100%);
 .navbar-gradient .nav-link { color: rgba(0,0,0,0.65); }
 .navbar-gradient .hi-admin { color: rgba(0,0,0,0.65); }
 .profile-circle { width:40px; height:40px; font-weight:600; }
+
+.notification-btn {
+position: relative;
+width: 40px;
+height: 40px;
+border-radius: 50%;
+display: inline-flex;
+align-items: center;
+justify-content: center;
+background: rgba(255, 255, 255, 0.7);
+border: 1px solid rgba(47, 141, 63, 0.25);
+color: #2f8d3f;
+}
+
+.notification-btn:hover {
+background: #ffffff;
+color: #22672e;
+}
+
+.notification-btn .bi-bell {
+font-size: 1.05rem;
+line-height: 1;
+}
+
+.notification-dot {
+position: absolute;
+top: 7px;
+right: 7px;
+width: 8px;
+height: 8px;
+border-radius: 50%;
+background: #dc3545;
+border: 1px solid #ffffff;
+}
