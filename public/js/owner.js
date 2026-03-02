@@ -642,11 +642,14 @@ document.addEventListener('DOMContentLoaded', function(){
   function clearValidation(){
     const inputs = document.querySelectorAll('#editInfoModal input[required]');
     inputs.forEach(input => {
+      input.classList.remove('is-invalid');
+      if(input.dataset.validationBound === '1') return;
       input.addEventListener('input', function(){
         if(this.value.trim() !== ''){
           this.classList.remove('is-invalid');
         }
       });
+      input.dataset.validationBound = '1';
     });
   }
 

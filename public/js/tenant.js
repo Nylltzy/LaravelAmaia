@@ -56,6 +56,8 @@ document.addEventListener('DOMContentLoaded', function(){
       // populate modal fields
       document.getElementById('miUnit').textContent = tenant.unit || '-';
       document.getElementById('miName').textContent = tenant.name || '-';
+      document.getElementById('miContractStart').textContent = tenant.contractStart || '-';
+      document.getElementById('miContractEnd').textContent = tenant.contractEnd || '-';
       document.getElementById('miTIN').textContent = tenant.tin || '-';
       document.getElementById('miACR').textContent = tenant.acr || '-';
       document.getElementById('miSpouse').textContent = tenant.spouse || '-';
@@ -528,6 +530,8 @@ document.addEventListener('DOMContentLoaded', function(){
     setVal('fTower', tenant.tower);
     setVal('fUnit', tenant.unit);
     setVal('fParking', tenant.parking);
+    setVal('fContractStart', tenant.contractStart);
+    setVal('fContractEnd', tenant.contractEnd);
     setVal('fTitle', tenant.title);
     setVal('fLast', tenant.last || tenant.name);
     setVal('fFirst', tenant.first);
@@ -652,11 +656,14 @@ document.addEventListener('DOMContentLoaded', function(){
   function clearValidation(){
     const inputs = document.querySelectorAll('#editInfoModal input[required]');
     inputs.forEach(input => {
+      input.classList.remove('is-invalid');
+      if(input.dataset.validationBound === '1') return;
       input.addEventListener('input', function(){
         if(this.value.trim() !== ''){
           this.classList.remove('is-invalid');
         }
       });
+      input.dataset.validationBound = '1';
     });
   }
 
@@ -703,6 +710,8 @@ document.addEventListener('DOMContentLoaded', function(){
       tower: get('fTower'),
       unit: get('fUnit'),
       parking: get('fParking'),
+      contractStart: get('fContractStart'),
+      contractEnd: get('fContractEnd'),
       name: [get('fTitle'), get('fFirst'), get('fMiddle'), get('fLast')].filter(Boolean).join(' '),
       date: new Date().toISOString().split('T')[0], // today's date
       title: get('fTitle'),

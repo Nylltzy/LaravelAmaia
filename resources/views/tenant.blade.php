@@ -133,6 +133,8 @@
           <div class="tenant-details row g-3">
             <div class="col-12 col-md-6"><strong>Unit No:</strong> <span id="miUnit">-</span></div>
             <div class="col-12 col-md-6"><strong>Name:</strong> <span id="miName">-</span></div>
+            <div class="col-12 col-md-6"><strong>Contract Started:</strong> <span id="miContractStart">-</span></div>
+            <div class="col-12 col-md-6"><strong>Contract Ends:</strong> <span id="miContractEnd">-</span></div>
             <div class="col-12 col-md-6"><strong>Tax Identification Number:</strong> <span id="miTIN">-</span></div>
             <div class="col-12 col-md-6"><strong>ACR Number (for foreigners):</strong> <span id="miACR">-</span></div>
             <div class="col-12 col-md-6"><strong>Spouse Name:</strong> <span id="miSpouse">-</span></div>
@@ -348,6 +350,16 @@
                   <label for="fParking" class="form-label fw-bold">Parking or Lot No.:</label>
                   <input type="text" id="fParking" placeholder="Parking" required class="form-control">
                   <div class="invalid-feedback">This field is required.</div>
+                </div>
+                <div class="row g-3">
+                  <div class="col-12 col-md-6">
+                    <label for="fContractStart" class="form-label fw-bold">Contract Started:</label>
+                    <input type="date" id="fContractStart" class="form-control">
+                  </div>
+                  <div class="col-12 col-md-6">
+                    <label for="fContractEnd" class="form-label fw-bold">Contract Ends:</label>
+                    <input type="date" id="fContractEnd" class="form-control">
+                  </div>
                 </div>
               </div>
               <hr/><h6>Resident's Data</h6>
