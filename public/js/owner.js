@@ -623,75 +623,94 @@ document.addEventListener('DOMContentLoaded', function(){
     return /^\+?\d{7,15}$/.test(clean);
   }
 
-  function setInvalid(input, invalid){
+  function setInvalid(input, invalid, message){
     if(!input) return;
     input.classList.toggle('is-invalid', !!invalid);
+    const next = input.nextElementSibling;
+    if(next && next.classList.contains('invalid-feedback') && !next.classList.contains('field-error')){
+      if(invalid && message) next.textContent = message;
+      return;
+    }
+    let feedback = null;
+    if(next && next.classList.contains('field-error')) feedback = next;
+    if(invalid){
+      if(!feedback){
+        feedback = document.createElement('div');
+        feedback.className = 'invalid-feedback d-block field-error';
+        input.insertAdjacentElement('afterend', feedback);
+      }
+      feedback.textContent = message || 'Invalid input.';
+      return;
+    }
+    if(feedback) feedback.remove();
   }
 
-  function validatePage1(){
+  function validatePage1(isSubmit){
     let isValid = true;
     const page1 = document.querySelector('.edit-page[data-page="1"]');
     const inputs = page1.querySelectorAll('input[required]');
     inputs.forEach(input => {
+      const shouldCheckRequired = !!isSubmit || input.dataset.touched === '1';
       const empty = input.value.trim() === '';
-      setInvalid(input, empty);
-      if(empty) isValid = false;
+      const invalid = shouldCheckRequired && empty;
+      setInvalid(input, invalid, 'This field is required.');
+      if(invalid) isValid = false;
     });
 
     const birth = page1.querySelector('#fBirth');
     if(birth && birth.value){
       const today = new Date().toISOString().split('T')[0];
       const badBirth = birth.value > today;
-      setInvalid(birth, badBirth);
+      setInvalid(birth, badBirth, 'Birthdate cannot be in the future.');
       if(badBirth) isValid = false;
     }
 
     const tin = page1.querySelector('#fTIN');
     if(tin){
       const badTin = tin.value.trim() !== '' && !isValidTin(tin.value);
-      setInvalid(tin, badTin);
+      setInvalid(tin, badTin, 'TIN must contain 9 to 15 digits.');
       if(badTin) isValid = false;
     }
 
     const mobile = page1.querySelector('#fMobile');
     if(mobile){
       const badMobile = mobile.value.trim() !== '' && !isValidPhone(mobile.value, true);
-      setInvalid(mobile, badMobile);
+      setInvalid(mobile, badMobile, 'Mobile must be in 09XXXXXXXXX format.');
       if(badMobile) isValid = false;
     }
 
     const home = page1.querySelector('#fHome');
     if(home){
       const badHome = home.value.trim() !== '' && !isValidPhone(home.value, false);
-      setInvalid(home, badHome);
+      setInvalid(home, badHome, 'Phone must contain 7 to 15 digits.');
       if(badHome) isValid = false;
     }
 
     const work = page1.querySelector('#fWork');
     if(work){
       const badWork = work.value.trim() !== '' && !isValidPhone(work.value, false);
-      setInvalid(work, badWork);
+      setInvalid(work, badWork, 'Phone must contain 7 to 15 digits.');
       if(badWork) isValid = false;
     }
 
     const emailPersonal = page1.querySelector('#fEmailPersonal');
     if(emailPersonal){
       const badEmail = emailPersonal.value.trim() !== '' && !isValidEmail(emailPersonal.value.trim());
-      setInvalid(emailPersonal, badEmail);
+      setInvalid(emailPersonal, badEmail, 'Enter a valid email address.');
       if(badEmail) isValid = false;
     }
 
     const emailWork = page1.querySelector('#fEmailWork');
     if(emailWork){
       const badEmail = emailWork.value.trim() !== '' && !isValidEmail(emailWork.value.trim());
-      setInvalid(emailWork, badEmail);
+      setInvalid(emailWork, badEmail, 'Enter a valid email address.');
       if(badEmail) isValid = false;
     }
 
     return isValid;
   }
 
-  function validatePage2(){
+  function validatePage2(isSubmit){
     let isValid = true;
     const page2 = document.querySelector('.edit-page[data-page="2"]');
     if(!page2) return true;
@@ -703,8 +722,9 @@ document.addEventListener('DOMContentLoaded', function(){
     requiredWhenUsed.forEach(id => {
       const input = page2.querySelector('#' + id);
       if(!input) return;
-      const missing = hasAnySpouseData && input.value.trim() === '';
-      setInvalid(input, missing);
+      const shouldCheckRequired = !!isSubmit || input.dataset.touched === '1' || hasAnySpouseData;
+      const missing = shouldCheckRequired && hasAnySpouseData && input.value.trim() === '';
+      setInvalid(input, missing, 'This field is required when spouse data is provided.');
       if(missing) isValid = false;
     });
 
@@ -712,49 +732,49 @@ document.addEventListener('DOMContentLoaded', function(){
     if(spBirth && spBirth.value){
       const today = new Date().toISOString().split('T')[0];
       const badBirth = spBirth.value > today;
-      setInvalid(spBirth, badBirth);
+      setInvalid(spBirth, badBirth, 'Birthdate cannot be in the future.');
       if(badBirth) isValid = false;
     }
 
     const spTIN = page2.querySelector('#fSpTIN');
     if(spTIN){
       const badTin = spTIN.value.trim() !== '' && !isValidTin(spTIN.value);
-      setInvalid(spTIN, badTin);
+      setInvalid(spTIN, badTin, 'TIN must contain 9 to 15 digits.');
       if(badTin) isValid = false;
     }
 
     const spMobile = page2.querySelector('#fSpMobile');
     if(spMobile){
       const badPhone = spMobile.value.trim() !== '' && !isValidPhone(spMobile.value, true);
-      setInvalid(spMobile, badPhone);
+      setInvalid(spMobile, badPhone, 'Mobile must be in 09XXXXXXXXX format.');
       if(badPhone) isValid = false;
     }
 
     const spHome = page2.querySelector('#fSpHome');
     if(spHome){
       const badPhone = spHome.value.trim() !== '' && !isValidPhone(spHome.value, false);
-      setInvalid(spHome, badPhone);
+      setInvalid(spHome, badPhone, 'Phone must contain 7 to 15 digits.');
       if(badPhone) isValid = false;
     }
 
     const spWork = page2.querySelector('#fSpWork');
     if(spWork){
       const badPhone = spWork.value.trim() !== '' && !isValidPhone(spWork.value, false);
-      setInvalid(spWork, badPhone);
+      setInvalid(spWork, badPhone, 'Phone must contain 7 to 15 digits.');
       if(badPhone) isValid = false;
     }
 
     const spEmailPersonal = page2.querySelector('#fSpEmailPersonal');
     if(spEmailPersonal){
       const badEmail = spEmailPersonal.value.trim() !== '' && !isValidEmail(spEmailPersonal.value.trim());
-      setInvalid(spEmailPersonal, badEmail);
+      setInvalid(spEmailPersonal, badEmail, 'Enter a valid email address.');
       if(badEmail) isValid = false;
     }
 
     const spEmailWork = page2.querySelector('#fSpEmailWork');
     if(spEmailWork){
       const badEmail = spEmailWork.value.trim() !== '' && !isValidEmail(spEmailWork.value.trim());
-      setInvalid(spEmailWork, badEmail);
+      setInvalid(spEmailWork, badEmail, 'Enter a valid email address.');
       if(badEmail) isValid = false;
     }
 
@@ -767,30 +787,39 @@ document.addEventListener('DOMContentLoaded', function(){
     const inputs = editModalEl.querySelectorAll('input[required]');
     inputs.forEach(input => {
       if(input.value.trim() === ''){
-        setInvalid(input, true);
+        setInvalid(input, true, 'This field is required.');
         isValid = false;
       } else {
         setInvalid(input, false);
       }
     });
-    return isValid && validatePage1() && validatePage2();
+    return isValid && validatePage1(true) && validatePage2(true);
   }
 
   function clearValidation(){
-    const inputs = document.querySelectorAll('#editInfoModal input[required]');
+    const inputs = document.querySelectorAll('#editInfoModal .edit-page[data-page="1"] input, #editInfoModal .edit-page[data-page="2"] input, #editInfoModal input[required]');
     inputs.forEach(input => {
       input.classList.remove('is-invalid');
+      input.dataset.touched = '0';
+      const next = input.nextElementSibling;
+      if(next && next.classList.contains('field-error')) next.remove();
       if(input.dataset.validationBound === '1') return;
       input.addEventListener('input', function(){
+        if((this.value || '').trim() !== '') this.dataset.touched = '1';
         if(currentPage === 1){
-          validatePage1();
+          validatePage1(false);
           return;
         }
         if(currentPage === 2){
-          validatePage2();
+          validatePage2(false);
           return;
         }
         if(this.value.trim() !== '') this.classList.remove('is-invalid');
+      });
+      input.addEventListener('blur', function(){
+        this.dataset.touched = '1';
+        if(currentPage === 1) validatePage1(false);
+        if(currentPage === 2) validatePage2(false);
       });
       input.dataset.validationBound = '1';
     });
@@ -814,8 +843,8 @@ document.addEventListener('DOMContentLoaded', function(){
   document.getElementById('submitEditBtn').addEventListener('click', function(){
     // on pages 1 and 2, navigate to next page
     if(currentPage < 3){
-      if(currentPage === 1 && !validatePage1()) return;
-      if(currentPage === 2 && !validatePage2()) return;
+      if(currentPage === 1 && !validatePage1(true)) return;
+      if(currentPage === 2 && !validatePage2(true)) return;
       currentPage++;
       showPage(currentPage);
       return;
