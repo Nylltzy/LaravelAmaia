@@ -45,4 +45,59 @@ class User extends Authenticatable
             'password' => 'hashed',
         ];
     }
+
+    public function createdOwners()
+    {
+        return $this->hasMany(Owner::class, 'created_by');
+    }
+
+    public function updatedOwners()
+    {
+        return $this->hasMany(Owner::class, 'updated_by');
+    }
+
+    public function createdTenants()
+    {
+        return $this->hasMany(Tenant::class, 'created_by');
+    }
+
+    public function updatedTenants()
+    {
+        return $this->hasMany(Tenant::class, 'updated_by');
+    }
+
+    public function createdLeases()
+    {
+        return $this->hasMany(Lease::class, 'created_by');
+    }
+
+    public function updatedLeases()
+    {
+        return $this->hasMany(Lease::class, 'updated_by');
+    }
+
+    public function createdOwnerAssignments()
+    {
+        return $this->hasMany(UnitOwnerAssignment::class, 'created_by');
+    }
+
+    public function updatedOwnerAssignments()
+    {
+        return $this->hasMany(UnitOwnerAssignment::class, 'updated_by');
+    }
+
+    public function createdUnitHistoryEntries()
+    {
+        return $this->hasMany(UnitHistoryEntry::class, 'created_by');
+    }
+
+    public function uploadedDocuments()
+    {
+        return $this->hasMany(Document::class, 'uploaded_by');
+    }
+
+    public function appNotifications()
+    {
+        return $this->hasMany(AppNotification::class, 'user_id');
+    }
 }
