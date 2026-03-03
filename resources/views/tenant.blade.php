@@ -78,7 +78,7 @@
       <div class="card-body">
         <div class="row g-2 align-items-center justify-content-between">
           <div class="col-12 col-xl d-flex flex-column flex-md-row align-items-stretch align-items-md-center gap-2">
-            <input id="tenantSearch" class="form-control flex-grow-1" placeholder="Enter name or unit number..." />
+            <input id="tenantSearch" class="form-control grow" placeholder="Enter name or unit number..." />
             <button id="searchBtn" class="btn btn-outline-secondary"><i class="bi bi-search"></i></button>
             <div class="d-flex flex-column flex-sm-row align-items-stretch align-items-sm-center gap-2">
           <select id="towerFilter" class="form-select form-select-sm">
@@ -417,7 +417,7 @@
               </div>
               <div class="mb-3">
                 <label for="fMobile" class="form-label fw-bold">Mobile Phone No.:</label>
-                <input type="tel" id="fMobile" placeholder="09XXXXXXXXX" required class="form-control">
+                <input type="tel" id="fMobile" required class="form-control">
               </div>
               <div class="mb-3">
                 <label for="fHome" class="form-label fw-bold">Home Phone No.:</label>

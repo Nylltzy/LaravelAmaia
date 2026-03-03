@@ -405,7 +405,7 @@
               </div>
               <div class="mb-3">
                 <label for="fMobile" class="form-label fw-bold">Mobile Phone No.:</label>
-                <input type="tel" id="fMobile" placeholder="09XXXXXXXXX" required class="form-control">
+                <input type="tel" id="fMobile" required class="form-control">
               </div>
               <div class="mb-3">
                 <label for="fHome" class="form-label fw-bold">Home Phone No.:</label>
