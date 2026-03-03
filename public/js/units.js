@@ -326,9 +326,15 @@ document.addEventListener('DOMContentLoaded', function(){
       if(!historyRole || !historyName) return;
       const role = historyRole.value;
       const name = (historyName.value || '').trim();
+      if(historyRole) historyRole.classList.toggle('is-invalid', !role);
+      if(historyName) historyName.classList.toggle('is-invalid', !name);
       if(!role || !name) return;
       if(role === 'tenant'){
-        if(!historyContractStart?.value || !historyContractEnd?.value) return;
+        const missingDates = !historyContractStart?.value || !historyContractEnd?.value;
+        const badOrder = !!historyContractStart?.value && !!historyContractEnd?.value && historyContractEnd.value < historyContractStart.value;
+        if(historyContractStart) historyContractStart.classList.toggle('is-invalid', missingDates || badOrder);
+        if(historyContractEnd) historyContractEnd.classList.toggle('is-invalid', missingDates || badOrder);
+        if(missingDates || badOrder) return;
       }
 
       const files = historyRecordFiles?.files ? Array.from(historyRecordFiles.files) : [];
@@ -437,6 +443,12 @@ document.addEventListener('DOMContentLoaded', function(){
 
   if(unitDocUploadBtn){
     unitDocUploadBtn.addEventListener('click', function(){
+      const hasFile = !!(unitDocUploadFile && unitDocUploadFile.files && unitDocUploadFile.files[0]);
+      const hasCategory = !!(unitDocUploadCategory && unitDocUploadCategory.value.trim());
+      if(unitDocUploadFile) unitDocUploadFile.classList.toggle('is-invalid', !hasFile);
+      if(unitDocUploadCategory) unitDocUploadCategory.classList.toggle('is-invalid', !hasCategory);
+      if(!hasFile || !hasCategory) return;
+
       const categoryRaw = (unitDocUploadCategory?.value || '').trim();
       const category = categoryRaw ? categoryRaw.toLowerCase() : 'ownership';
       const fileName = (unitDocUploadFile && unitDocUploadFile.files && unitDocUploadFile.files[0]) ? unitDocUploadFile.files[0].name : 'Historical Document';

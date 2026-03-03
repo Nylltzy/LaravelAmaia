@@ -609,18 +609,155 @@ document.addEventListener('DOMContentLoaded', function(){
     if(backBtn) backBtn.classList.toggle('d-none', page === 1);
   }
 
+  function isValidEmail(value){
+    return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
+  }
+
+  function isValidTin(value){
+    return /^\d{9,15}$/.test((value || '').replace(/\D/g, ''));
+  }
+
+  function isValidPhone(value, strictMobile){
+    const clean = (value || '').replace(/[^\d+]/g, '');
+    if(strictMobile) return /^09\d{9}$/.test(clean);
+    return /^\+?\d{7,15}$/.test(clean);
+  }
+
+  function setInvalid(input, invalid){
+    if(!input) return;
+    input.classList.toggle('is-invalid', !!invalid);
+  }
+
   function validatePage1(){
     let isValid = true;
     const page1 = document.querySelector('.edit-page[data-page="1"]');
     const inputs = page1.querySelectorAll('input[required]');
     inputs.forEach(input => {
-      if(input.value.trim() === ''){
-        input.classList.add('is-invalid');
-        isValid = false;
-      } else {
-        input.classList.remove('is-invalid');
-      }
+      const empty = input.value.trim() === '';
+      setInvalid(input, empty);
+      if(empty) isValid = false;
     });
+
+    const birth = page1.querySelector('#fBirth');
+    if(birth && birth.value){
+      const today = new Date().toISOString().split('T')[0];
+      const badBirth = birth.value > today;
+      setInvalid(birth, badBirth);
+      if(badBirth) isValid = false;
+    }
+
+    const tin = page1.querySelector('#fTIN');
+    if(tin){
+      const badTin = tin.value.trim() !== '' && !isValidTin(tin.value);
+      setInvalid(tin, badTin);
+      if(badTin) isValid = false;
+    }
+
+    const mobile = page1.querySelector('#fMobile');
+    if(mobile){
+      const badMobile = mobile.value.trim() !== '' && !isValidPhone(mobile.value, true);
+      setInvalid(mobile, badMobile);
+      if(badMobile) isValid = false;
+    }
+
+    const home = page1.querySelector('#fHome');
+    if(home){
+      const badHome = home.value.trim() !== '' && !isValidPhone(home.value, false);
+      setInvalid(home, badHome);
+      if(badHome) isValid = false;
+    }
+
+    const work = page1.querySelector('#fWork');
+    if(work){
+      const badWork = work.value.trim() !== '' && !isValidPhone(work.value, false);
+      setInvalid(work, badWork);
+      if(badWork) isValid = false;
+    }
+
+    const emailPersonal = page1.querySelector('#fEmailPersonal');
+    if(emailPersonal){
+      const badEmail = emailPersonal.value.trim() !== '' && !isValidEmail(emailPersonal.value.trim());
+      setInvalid(emailPersonal, badEmail);
+      if(badEmail) isValid = false;
+    }
+
+    const emailWork = page1.querySelector('#fEmailWork');
+    if(emailWork){
+      const badEmail = emailWork.value.trim() !== '' && !isValidEmail(emailWork.value.trim());
+      setInvalid(emailWork, badEmail);
+      if(badEmail) isValid = false;
+    }
+
+    return isValid;
+  }
+
+  function validatePage2(){
+    let isValid = true;
+    const page2 = document.querySelector('.edit-page[data-page="2"]');
+    if(!page2) return true;
+
+    const spouseFields = Array.from(page2.querySelectorAll('input'));
+    const hasAnySpouseData = spouseFields.some(input => (input.value || '').trim() !== '');
+
+    const requiredWhenUsed = ['fSpLast', 'fSpFirst', 'fSpMobile'];
+    requiredWhenUsed.forEach(id => {
+      const input = page2.querySelector('#' + id);
+      if(!input) return;
+      const missing = hasAnySpouseData && input.value.trim() === '';
+      setInvalid(input, missing);
+      if(missing) isValid = false;
+    });
+
+    const spBirth = page2.querySelector('#fSpBirth');
+    if(spBirth && spBirth.value){
+      const today = new Date().toISOString().split('T')[0];
+      const badBirth = spBirth.value > today;
+      setInvalid(spBirth, badBirth);
+      if(badBirth) isValid = false;
+    }
+
+    const spTIN = page2.querySelector('#fSpTIN');
+    if(spTIN){
+      const badTin = spTIN.value.trim() !== '' && !isValidTin(spTIN.value);
+      setInvalid(spTIN, badTin);
+      if(badTin) isValid = false;
+    }
+
+    const spMobile = page2.querySelector('#fSpMobile');
+    if(spMobile){
+      const badPhone = spMobile.value.trim() !== '' && !isValidPhone(spMobile.value, true);
+      setInvalid(spMobile, badPhone);
+      if(badPhone) isValid = false;
+    }
+
+    const spHome = page2.querySelector('#fSpHome');
+    if(spHome){
+      const badPhone = spHome.value.trim() !== '' && !isValidPhone(spHome.value, false);
+      setInvalid(spHome, badPhone);
+      if(badPhone) isValid = false;
+    }
+
+    const spWork = page2.querySelector('#fSpWork');
+    if(spWork){
+      const badPhone = spWork.value.trim() !== '' && !isValidPhone(spWork.value, false);
+      setInvalid(spWork, badPhone);
+      if(badPhone) isValid = false;
+    }
+
+    const spEmailPersonal = page2.querySelector('#fSpEmailPersonal');
+    if(spEmailPersonal){
+      const badEmail = spEmailPersonal.value.trim() !== '' && !isValidEmail(spEmailPersonal.value.trim());
+      setInvalid(spEmailPersonal, badEmail);
+      if(badEmail) isValid = false;
+    }
+
+    const spEmailWork = page2.querySelector('#fSpEmailWork');
+    if(spEmailWork){
+      const badEmail = spEmailWork.value.trim() !== '' && !isValidEmail(spEmailWork.value.trim());
+      setInvalid(spEmailWork, badEmail);
+      if(badEmail) isValid = false;
+    }
+
     return isValid;
   }
 
@@ -630,13 +767,13 @@ document.addEventListener('DOMContentLoaded', function(){
     const inputs = editModalEl.querySelectorAll('input[required]');
     inputs.forEach(input => {
       if(input.value.trim() === ''){
-        input.classList.add('is-invalid');
+        setInvalid(input, true);
         isValid = false;
       } else {
-        input.classList.remove('is-invalid');
+        setInvalid(input, false);
       }
     });
-    return isValid;
+    return isValid && validatePage1() && validatePage2();
   }
 
   function clearValidation(){
@@ -645,9 +782,15 @@ document.addEventListener('DOMContentLoaded', function(){
       input.classList.remove('is-invalid');
       if(input.dataset.validationBound === '1') return;
       input.addEventListener('input', function(){
-        if(this.value.trim() !== ''){
-          this.classList.remove('is-invalid');
+        if(currentPage === 1){
+          validatePage1();
+          return;
         }
+        if(currentPage === 2){
+          validatePage2();
+          return;
+        }
+        if(this.value.trim() !== '') this.classList.remove('is-invalid');
       });
       input.dataset.validationBound = '1';
     });
@@ -672,6 +815,7 @@ document.addEventListener('DOMContentLoaded', function(){
     // on pages 1 and 2, navigate to next page
     if(currentPage < 3){
       if(currentPage === 1 && !validatePage1()) return;
+      if(currentPage === 2 && !validatePage2()) return;
       currentPage++;
       showPage(currentPage);
       return;

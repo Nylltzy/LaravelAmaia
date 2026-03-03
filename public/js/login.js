@@ -32,18 +32,28 @@
     let touchedEmail = false;
     let touchedPwd = false;
 
+    function isValidEmail(value){
+        return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
+    }
+
     function validateInputs() {
         const emailVal = emailEl ? emailEl.value.trim() : '';
         const pwdVal = pwd ? pwd.value : '';
+        const emailOk = isValidEmail(emailVal);
         // show/hide per-field help only if field was touched
         if (emailHelp) {
-            if (!emailVal && touchedEmail) emailHelp.classList.remove('d-none'); else emailHelp.classList.add('d-none');
+            if (touchedEmail && (!emailVal || !emailOk)) {
+                emailHelp.textContent = !emailVal ? 'Please enter your email.' : 'Please enter a valid email.';
+                emailHelp.classList.remove('d-none');
+            } else {
+                emailHelp.classList.add('d-none');
+            }
         }
         if (pwdHelp) {
             if (!pwdVal && touchedPwd) pwdHelp.classList.remove('d-none'); else pwdHelp.classList.add('d-none');
         }
         // enable sign-in only when both fields have values
-        if (signInBtn) signInBtn.disabled = !(emailVal && pwdVal);
+        if (signInBtn) signInBtn.disabled = !(emailVal && emailOk && pwdVal);
     }
 
     if (emailEl) {
@@ -76,8 +86,8 @@
 
                 // Simple client-side check for demo purposes. Change to server-side check.
                 const DEMO_PASSWORD = 'demo';
-                if (!email || !pwdVal) {
-                    if (authMessage) authMessage.innerHTML = '<div class="alert alert-warning py-2" role="alert">Please enter email and password.</div>';
+                if (!email || !isValidEmail(email) || !pwdVal) {
+                    if (authMessage) authMessage.innerHTML = '<div class="alert alert-warning py-2" role="alert">Please enter a valid email and password.</div>';
                     this.innerHTML = originalHtml;
                     this.disabled = false;
                     this.classList.remove('loading');

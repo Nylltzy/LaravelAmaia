@@ -482,7 +482,7 @@
     const addUnitForm = document.getElementById('addUnitForm');
     const submitAddUnitBtn = document.getElementById('submitAddUnitBtn');
 
-    submitAddUnitBtn.addEventListener('click', function() {
+    submitAddUnitBtn.addEventListener('click', function(event) {
       if (addUnitForm.checkValidity() === false) {
         event.preventDefault();
         event.stopPropagation();

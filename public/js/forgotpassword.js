@@ -12,7 +12,7 @@
     let resendSecondsLeft = 0;
 
     function isValidEmail(v){
-        return typeof v === 'string' && v.indexOf('@') > 0 && v.indexOf('.') > v.indexOf('@') + 1;
+        return typeof v === 'string' && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);
     }
 
     let touchedEmail = false;
@@ -127,6 +127,10 @@
                             if (verifyMsgArea) verifyMsgArea.innerHTML = '<div class="alert alert-warning py-2">Please enter the verification code.</div>';
                             return;
                         }
+                        if (!/^\d{6}$/.test(code)) {
+                            if (verifyMsgArea) verifyMsgArea.innerHTML = '<div class="alert alert-warning py-2">Verification code must be 6 digits.</div>';
+                            return;
+                        }
 
                         verifyBtn.disabled = true;
                         verifyBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>Verifying...';
@@ -163,6 +167,10 @@
 
                                             if (!np || !cp) {
                                                 if (resetMsgArea) resetMsgArea.innerHTML = '<div class="alert alert-warning py-2">Please enter and confirm your new password.</div>';
+                                                return;
+                                            }
+                                            if (np.length < 8) {
+                                                if (resetMsgArea) resetMsgArea.innerHTML = '<div class="alert alert-warning py-2">Password must be at least 8 characters.</div>';
                                                 return;
                                             }
 
