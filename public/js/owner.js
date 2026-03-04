@@ -674,14 +674,14 @@ document.addEventListener('DOMContentLoaded', function(){
     const tin = page1.querySelector('#fTIN');
     if(tin){
       const badTin = tin.value.trim() !== '' && !isValidTin(tin.value);
-      setInvalid(tin, badTin, 'TIN must be 12 digits in XXX-XXX-XXX-XXX format.');
+      setInvalid(tin, badTin, 'TIN must be 12 digits.');
       if(badTin) isValid = false;
     }
 
     const acr = page1.querySelector('#fACR');
     if(acr){
       const badAcr = acr.value.trim() !== '' && !isValidTin(acr.value);
-      setInvalid(acr, badAcr, 'ACR must be 12 digits in XXX-XXX-XXX-XXX format.');
+      setInvalid(acr, badAcr, 'ACR must be 12 digits.');
       if(badAcr) isValid = false;
     }
 

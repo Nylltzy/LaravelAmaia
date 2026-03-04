@@ -478,28 +478,7 @@
   <script src="{{ asset('js/sidebar.js') }}"></script>
   <script src="{{ asset('js/units.js') }}"></script>
   <script>
-    // Handle Add Unit form submission
-    const addUnitForm = document.getElementById('addUnitForm');
-    const submitAddUnitBtn = document.getElementById('submitAddUnitBtn');
 
-    submitAddUnitBtn.addEventListener('click', function(event) {
-      if (addUnitForm.checkValidity() === false) {
-        event.preventDefault();
-        event.stopPropagation();
-        addUnitForm.classList.add('was-validated');
-      } else {
-        const tower = document.getElementById('addTower').value;
-        const unit = document.getElementById('addUnit').value;
-        const availability = document.getElementById('addAvailability').value;
-        
-        alert(`Unit added successfully!\n\nTower: ${tower}\nUnit: ${unit}\nStatus: ${availability}`);
-        
-        // Reset form and close modal
-        addUnitForm.classList.remove('was-validated');
-        addUnitForm.reset();
-        const modal = bootstrap.Modal.getInstance(document.getElementById('addUnitModal'));
-        modal.hide();
-      }
     });
   </script>
 
