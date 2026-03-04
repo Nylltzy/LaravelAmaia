@@ -1,0 +1,7 @@
+.content-wrapper {
+  min-height: calc(100vh - 72px);
+}
+
+.card-header {
+  border-bottom: 1px solid #edf2ef;
+}

@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\SettingsController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
@@ -25,3 +26,7 @@ Route::get('/tenant', function () {
 Route::get('/units', function () {
     return view('units');
 });
+
+Route::get('/settings', [SettingsController::class, 'index'])->name('settings.index');
+Route::post('/settings/email', [SettingsController::class, 'updateEmail'])->name('settings.email.update');
+Route::post('/settings/password', [SettingsController::class, 'updatePassword'])->name('settings.password.update');
