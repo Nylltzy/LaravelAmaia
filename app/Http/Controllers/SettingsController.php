@@ -4,22 +4,22 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\UpdateAdminEmailRequest;
 use App\Http\Requests\UpdateAdminPasswordRequest;
-use App\Models\User;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Illuminate\View\View;
 
 class SettingsController extends Controller
 {
-    public function index(): View
+    public function index(Request $request): View
     {
-        $admin = User::query()->first();
+        $admin = $request->user();
 
         return view('settings', ['admin' => $admin]);
     }
 
     public function updateEmail(UpdateAdminEmailRequest $request): RedirectResponse
     {
-        $admin = User::query()->first();
+        $admin = $request->user();
 
         if (! $admin) {
             return redirect()
@@ -37,7 +37,7 @@ class SettingsController extends Controller
 
     public function updatePassword(UpdateAdminPasswordRequest $request): RedirectResponse
     {
-        $admin = User::query()->first();
+        $admin = $request->user();
 
         if (! $admin) {
             return redirect()
