@@ -2,7 +2,6 @@
 
 namespace App\Http\Requests;
 
-use App\Models\User;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -15,7 +14,7 @@ class UpdateAdminEmailRequest extends FormRequest
 
     public function rules(): array
     {
-        $adminId = User::query()->value('id');
+        $adminId = $this->user()?->id;
 
         return [
             'email' => [
