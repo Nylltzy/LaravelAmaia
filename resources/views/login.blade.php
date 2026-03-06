@@ -18,16 +18,19 @@
                 </div>
                 <h2 class="login-title text-center mb-4">LOGIN</h2>
 
-                <form>
+                <form method="POST" action="{{ route('login.store') }}">
+                    @csrf
                     <div class="mb-3">
                         <label class="form-label small">Enter your email</label>
-                        <input id="email" type="email" class="form-control input-rounded" placeholder="">
-                        <div id="emailHelp" class="form-text text-danger d-none">Please enter your email.</div>
+                        <input id="email" name="email" type="email" class="form-control input-rounded @error('email') is-invalid @enderror" value="{{ old('email') }}" placeholder="" required autofocus>
+                        @error('email')
+                            <div class="form-text text-danger">{{ $message }}</div>
+                        @enderror
                     </div>
                     <div class="mb-3">
                         <label class="form-label small">Enter your password</label>
                         <div class="input-group">
-                            <input id="password" type="password" class="form-control input-rounded" placeholder="" aria-label="Password">
+                            <input id="password" name="password" type="password" class="form-control input-rounded @error('password') is-invalid @enderror" placeholder="" aria-label="Password" required>
                             <button id="togglePassword" class="btn btn-outline-secondary" type="button" tabindex="-1" title="Show password" style="border-top-left-radius:0;border-bottom-left-radius:0;">
                                 <svg id="eyeOpen" xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="currentColor" viewBox="0 0 16 16">
                                     <path d="M16 8s-3-5.5-8-5.5S0 8 0 8s3 5.5 8 5.5S16 8 16 8z"/>
@@ -40,16 +43,16 @@
                                 </svg>
                             </button>
                         </div>
-                        <div id="pwdHelp" class="form-text text-danger d-none">Please enter your password.</div>
+                        @error('password')
+                            <div class="form-text text-danger">{{ $message }}</div>
+                        @enderror
                     </div>
                     <div class="d-grid mt-3">
-                        <button type="button" class="btn btn-signin text-white">SIGN IN</button>
+                        <button type="submit" class="btn btn-signin text-white">SIGN IN</button>
                     </div>
                     <div class="text-center mt-3 login-footer">
                         <a href="{{ url('/forgot-password') }}">Forgot password?</a>
                     </div>
-
-                    <div id="authMessage" class="mt-3"></div>
                 </form>
             </div>
         </div>
