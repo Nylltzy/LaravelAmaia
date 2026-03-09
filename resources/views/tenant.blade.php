@@ -136,19 +136,19 @@
         </div>
         <div class="modal-body">
           <div class="tenant-details row g-3">
-            <div class="col-12 col-md-6"><strong>Unit No:</strong> <span id="miUnit">-</span></div>
-            <div class="col-12 col-md-6"><strong>Name:</strong> <span id="miName">-</span></div>
-            <div class="col-12 col-md-6"><strong>Contract Started:</strong> <span id="miContractStart">-</span></div>
-            <div class="col-12 col-md-6"><strong>Contract Ends:</strong> <span id="miContractEnd">-</span></div>
-            <div class="col-12 col-md-6"><strong>Tax Identification Number:</strong> <span id="miTIN">-</span></div>
-            <div class="col-12 col-md-6"><strong>ACR Number (for foreigners):</strong> <span id="miACR">-</span></div>
-            <div class="col-12 col-md-6"><strong>Spouse Name:</strong> <span id="miSpouse">-</span></div>
-            <div class="col-12"><strong>Kids' Information:</strong> <div id="miKids">-</div></div>
-            <div class="col-12 col-md-6"><strong>Contact Person in case of emergency:</strong> <div id="miContact">-</div></div>
-            <div class="col-12 col-md-6"><strong>Other Relatives Living in the Unit:</strong> <div id="miRelatives">-</div></div>
-            <div class="col-12 col-md-6"><strong>Domestic Helpers:</strong> <div id="miHelpers">-</div></div>
-            <div class="col-12 col-md-6"><strong>With Special Needs (During Emergencies):</strong> <div id="miNeeds">-</div></div>
-            <div class="col-12"><strong>Registered Vehicles:</strong> <div id="miVehicles">-</div></div>
+            <div class="col-12 col-md-6"><strong>Unit No:</strong> <span id="teUnit">-</span></div>
+            <div class="col-12 col-md-6"><strong>Name:</strong> <span id="teName">-</span></div>
+            <div class="col-12 col-md-6"><strong>Contract Started:</strong> <span id="teContractStart">-</span></div>
+            <div class="col-12 col-md-6"><strong>Contract Ends:</strong> <span id="teContractEnd">-</span></div>
+            <div class="col-12 col-md-6"><strong>Tax Identification Number:</strong> <span id="teTIN">-</span></div>
+            <div class="col-12 col-md-6"><strong>ACR Number (for foreigners):</strong> <span id="teACR">-</span></div>
+            <div class="col-12 col-md-6"><strong>Spouse Name:</strong> <span id="teSpouse">-</span></div>
+            <div class="col-12"><strong>Kids' Information:</strong> <div id="teKids">-</div></div>
+            <div class="col-12 col-md-6"><strong>Contact Person in case of emergency:</strong> <div id="teContact">-</div></div>
+            <div class="col-12 col-md-6"><strong>Other Relatives Living in the Unit:</strong> <div id="teRelatives">-</div></div>
+            <div class="col-12 col-md-6"><strong>Domestic Helpers:</strong> <div id="teHelpers">-</div></div>
+            <div class="col-12 col-md-6"><strong>With Special Needs (During Emergencies):</strong> <div id="teNeeds">-</div></div>
+            <div class="col-12"><strong>Registered Vehicles:</strong> <div id="teVehicles">-</div></div>
           </div>
 
         </div>

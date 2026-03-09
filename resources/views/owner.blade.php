@@ -136,17 +136,19 @@
         </div>
         <div class="modal-body">
           <div class="owner-details row g-3">
-            <div class="col-12 col-md-6"><strong>Unit No:</strong> <span id="miUnit">-</span></div>
-            <div class="col-12 col-md-6"><strong>Name:</strong> <span id="miName">-</span></div>
-            <div class="col-12 col-md-6"><strong>Tax Identification Number:</strong> <span id="miTIN">-</span></div>
-            <div class="col-12 col-md-6"><strong>ACR Number (for foreigners):</strong> <span id="miACR">-</span></div>
-            <div class="col-12 col-md-6"><strong>Spouse Name:</strong> <span id="miSpouse">-</span></div>
-            <div class="col-12"><strong>Kids' Information:</strong> <div id="miKids">-</div></div>
-            <div class="col-12 col-md-6"><strong>Contact Person in case of emergency:</strong> <div id="miContact">-</div></div>
-            <div class="col-12 col-md-6"><strong>Other Relatives Living in the Unit:</strong> <div id="miRelatives">-</div></div>
-            <div class="col-12 col-md-6"><strong>Domestic Helpers:</strong> <div id="miHelpers">-</div></div>
-            <div class="col-12 col-md-6"><strong>With Special Needs (During Emergencies):</strong> <div id="miNeeds">-</div></div>
-            <div class="col-12"><strong>Registered Vehicles:</strong> <div id="miVehicles">-</div></div>
+            <div class="col-12 col-md-6"><strong>Unit No:</strong> <span id="owUnit">-</span></div>
+            <div class="col-12 col-md-6"><strong>Name:</strong> <span id="owName">-</span></div>
+            <div class="col-12 col-md-6"><strong>Contract Started:</strong> <span id="owContractStart">-</span></div>
+            <div class="col-12 col-md-6"><strong>Contract Ends:</strong> <span id="owContractEnd">-</span></div>
+            <div class="col-12 col-md-6"><strong>Tax Identification Number:</strong> <span id="owTIN">-</span></div>
+            <div class="col-12 col-md-6"><strong>ACR Number (for foreigners):</strong> <span id="owACR">-</span></div>
+            <div class="col-12 col-md-6"><strong>Spouse Name:</strong> <span id="owSpouse">-</span></div>
+            <div class="col-12"><strong>Kids' Information:</strong> <div id="owKids">-</div></div>
+            <div class="col-12 col-md-6"><strong>Contact Person in case of emergency:</strong> <div id="owContact">-</div></div>
+            <div class="col-12 col-md-6"><strong>Other Relatives Living in the Unit:</strong> <div id="owRelatives">-</div></div>
+            <div class="col-12 col-md-6"><strong>Domestic Helpers:</strong> <div id="owHelpers">-</div></div>
+            <div class="col-12 col-md-6"><strong>With Special Needs (During Emergencies):</strong> <div id="owNeeds">-</div></div>
+            <div class="col-12"><strong>Registered Vehicles:</strong> <div id="owVehicles">-</div></div>
           </div>
 
         </div>
@@ -353,6 +355,16 @@
                   <label for="fParking" class="form-label fw-bold">Parking or Lot No.:</label>
                   <input type="text" id="fParking" placeholder="Parking" required class="form-control">
                   <div class="invalid-feedback">This field is required.</div>
+                </div>
+                <div class="row g-2">
+                  <div class="col-12 col-md-6">
+                    <label for="fContractStart" class="form-label fw-bold">Contract Started:</label>
+                    <input type="date" id="fContractStart" class="form-control">
+                  </div>
+                  <div class="col-12 col-md-6">
+                    <label for="fContractEnd" class="form-label fw-bold">Contract Ends:</label>
+                    <input type="date" id="fContractEnd" class="form-control">
+                  </div>
                 </div>
               </div>
               <hr/><h6><i class="bi bi-person-lines-fill me-2 text-primary"></i>Resident's Data</h6>

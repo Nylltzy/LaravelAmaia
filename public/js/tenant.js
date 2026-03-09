@@ -54,19 +54,19 @@ document.addEventListener('DOMContentLoaded', function(){
       const idx = viewBtn.dataset.idx;
       const tenant = sample[idx];
       // populate modal fields
-      document.getElementById('miUnit').textContent = tenant.unit || '-';
-      document.getElementById('miName').textContent = tenant.name || '-';
-      document.getElementById('miContractStart').textContent = tenant.contractStart || '-';
-      document.getElementById('miContractEnd').textContent = tenant.contractEnd || '-';
-      document.getElementById('miTIN').textContent = tenant.tin || '-';
-      document.getElementById('miACR').textContent = tenant.acr || '-';
-      document.getElementById('miSpouse').textContent = tenant.spouse || '-';
-      document.getElementById('miKids').textContent = tenant.kids || '-';
-      document.getElementById('miContact').textContent = tenant.contact || '-';
-      document.getElementById('miRelatives').textContent = tenant.relatives || '-';
-      document.getElementById('miHelpers').textContent = tenant.helpers || '-';
-      document.getElementById('miNeeds').textContent = tenant.needs || '-';
-      document.getElementById('miVehicles').textContent = tenant.vehicles || '-';
+      document.getElementById('teUnit').textContent = tenant.unit || '-';
+      document.getElementById('teName').textContent = tenant.name || '-';
+      document.getElementById('teContractStart').textContent = tenant.contractStart || '-';
+      document.getElementById('teContractEnd').textContent = tenant.contractEnd || '-';
+      document.getElementById('teTIN').textContent = tenant.tin || '-';
+      document.getElementById('teACR').textContent = tenant.acr || '-';
+      document.getElementById('teSpouse').textContent = tenant.spouse || '-';
+      document.getElementById('teKids').textContent = tenant.kids || '-';
+      document.getElementById('teContact').textContent = tenant.contact || '-';
+      document.getElementById('teRelatives').textContent = tenant.relatives || '-';
+      document.getElementById('teHelpers').textContent = tenant.helpers || '-';
+      document.getElementById('teNeeds').textContent = tenant.needs || '-';
+      document.getElementById('teVehicles').textContent = tenant.vehicles || '-';
 
       const modalEl = document.getElementById('viewInfoModal');
       const modal = bootstrap.Modal.getOrCreateInstance(modalEl);

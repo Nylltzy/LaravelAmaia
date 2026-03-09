@@ -54,17 +54,19 @@ document.addEventListener('DOMContentLoaded', function(){
       const idx = viewBtn.dataset.idx;
       const owner = sample[idx];
       // populate modal fields
-      document.getElementById('miUnit').textContent = owner.unit || '-';
-      document.getElementById('miName').textContent = owner.name || '-';
-      document.getElementById('miTIN').textContent = owner.tin || '-';
-      document.getElementById('miACR').textContent = owner.acr || '-';
-      document.getElementById('miSpouse').textContent = owner.spouse || '-';
-      document.getElementById('miKids').textContent = owner.kids || '-';
-      document.getElementById('miContact').textContent = owner.contact || '-';
-      document.getElementById('miRelatives').textContent = owner.relatives || '-';
-      document.getElementById('miHelpers').textContent = owner.helpers || '-';
-      document.getElementById('miNeeds').textContent = owner.needs || '-';
-      document.getElementById('miVehicles').textContent = owner.vehicles || '-';
+      document.getElementById('owUnit').textContent = owner.unit || '-';
+      document.getElementById('owName').textContent = owner.name || '-';
+      document.getElementById('owContractStart').textContent = owner.contractStart || '-';
+      document.getElementById('owContractEnd').textContent = owner.contractEnd || '-';
+      document.getElementById('owTIN').textContent = owner.tin || '-';
+      document.getElementById('owACR').textContent = owner.acr || '-';
+      document.getElementById('owSpouse').textContent = owner.spouse || '-';
+      document.getElementById('owKids').textContent = owner.kids || '-';
+      document.getElementById('owContact').textContent = owner.contact || '-';
+      document.getElementById('owRelatives').textContent = owner.relatives || '-';
+      document.getElementById('owHelpers').textContent = owner.helpers || '-';
+      document.getElementById('owNeeds').textContent = owner.needs || '-';
+      document.getElementById('owVehicles').textContent = owner.vehicles || '-';
 
       const modalEl = document.getElementById('viewInfoModal');
       const modal = bootstrap.Modal.getOrCreateInstance(modalEl);
