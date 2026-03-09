@@ -84,42 +84,43 @@
                 <i class="bi bi-search"></i>
               </button>
             </div>
+            <div class="unit-tower-filter">
+              <label for="towerFilter" class="visually-hidden">Filter by tower</label>
+              <select id="towerFilter" class="form-select" aria-label="Filter by tower">
+                <option value="" selected>All Towers</option>
+                <option value="Tower 1">Tower 1</option>
+                <option value="Tower 2">Tower 2</option>
+                <option value="Tower 3">Tower 3</option>
+              </select>
+            </div>
             <button class="btn btn-success text-nowrap" type="button" data-bs-toggle="modal" data-bs-target="#addUnitModal">
               <i class="bi bi-plus-circle me-1"></i>Add Unit
             </button>
           </div>
         </div>
 
-        <div class="row g-3 mb-4">
-          <div class="col-12 col-md-6 col-xl-3">
-            <div class="card border-0 shadow-sm rounded-4">
+        <div class="row g-3 mb-4 unit-overview-cards">
+          <div class="col-12 col-md-6 col-xl-4">
+            <div class="card border-0 shadow-sm rounded-4 h-100">
               <div class="card-body">
                 <p class="text-muted mb-1">Total Units</p>
                 <h3 class="mb-0 fw-bold text-success">120</h3>
               </div>
             </div>
           </div>
-          <div class="col-12 col-md-6 col-xl-3">
-            <div class="card border-0 shadow-sm rounded-4">
+          <div class="col-12 col-md-6 col-xl-4">
+            <div class="card border-0 shadow-sm rounded-4 h-100">
               <div class="card-body">
                 <p class="text-muted mb-1">Occupied</p>
                 <h3 class="mb-0 fw-bold text-success">94</h3>
               </div>
             </div>
           </div>
-          <div class="col-12 col-md-6 col-xl-3">
-            <div class="card border-0 shadow-sm rounded-4">
+          <div class="col-12 col-md-6 col-xl-4">
+            <div class="card border-0 shadow-sm rounded-4 h-100">
               <div class="card-body">
                 <p class="text-muted mb-1">Vacant</p>
                 <h3 class="mb-0 fw-bold text-success">26</h3>
-              </div>
-            </div>
-          </div>
-          <div class="col-12 col-md-6 col-xl-3">
-            <div class="card border-0 shadow-sm rounded-4">
-              <div class="card-body">
-                <p class="text-muted mb-1">Under Maintenance</p>
-                <h3 class="mb-0 fw-bold text-success">5</h3>
               </div>
             </div>
           </div>
@@ -162,18 +163,6 @@
                       <button class="btn btn-sm btn-outline-primary me-2 view-btn" data-idx="1" title="View"><i class="bi bi-eye"></i></button>
                       <button class="btn btn-sm btn-outline-secondary me-2 edit-btn" data-idx="1" title="Edit"><i class="bi bi-pencil"></i></button>
                       <button class="btn btn-sm btn-outline-danger delete-btn" data-idx="1" title="Delete"><i class="bi bi-trash"></i></button>
-                    </td>
-                  </tr>
-                  <tr>
-                    <td class="ps-3">C-307</td>
-                    <td>Tower C</td>
-                    <td><span class="badge text-bg-info">Maintenance</span></td>
-                    <td>Rina Flores</td>
-                    <td>-</td>
-                    <td class="text-end pe-3">
-                      <button class="btn btn-sm btn-outline-primary me-2 view-btn" data-idx="2" title="View"><i class="bi bi-eye"></i></button>
-                      <button class="btn btn-sm btn-outline-secondary me-2 edit-btn" data-idx="2" title="Edit"><i class="bi bi-pencil"></i></button>
-                      <button class="btn btn-sm btn-outline-danger delete-btn" data-idx="2" title="Delete"><i class="bi bi-trash"></i></button>
                     </td>
                   </tr>
                 </tbody>
@@ -413,7 +402,6 @@
                 <option value="" disabled>-- Select Status --</option>
                 <option value="Occupied">Occupied</option>
                 <option value="Vacant">Vacant</option>
-                <option value="Maintenance">Maintenance</option>
               </select>
               <div class="invalid-feedback">Please select an availability status.</div>
             </div>
@@ -463,7 +451,6 @@
               <select id="editStatus" class="form-select" required>
                 <option value="Occupied">Occupied</option>
                 <option value="Vacant">Vacant</option>
-                <option value="Maintenance">Maintenance</option>
               </select>
               <div class="invalid-feedback">Please select a status.</div>
             </div>
