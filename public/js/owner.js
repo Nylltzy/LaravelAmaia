@@ -1,4 +1,4 @@
-﻿document.addEventListener('DOMContentLoaded', function(){
+document.addEventListener('DOMContentLoaded', function(){
   const ownerList = document.getElementById('ownerList');
   const ownerRecords = [];
 
@@ -184,7 +184,7 @@
   }
 
   function syncKidsTableToHidden(){
-    const hidden = document.getElementById('fKids');
+    const hidden = document.getElementById('owKids');
     if(!hidden || !kidsTableBody) return;
     const rows = Array.from(kidsTableBody.querySelectorAll('tr'));
     const serialized = rows
@@ -247,7 +247,7 @@
   }
 
   function syncRelativesTableToHidden(){
-    const hidden = document.getElementById('fRelatives');
+    const hidden = document.getElementById('owRelatives');
     if(!hidden || !relativesTableBody) return;
     const rows = Array.from(relativesTableBody.querySelectorAll('tr'));
     const serialized = rows
@@ -310,7 +310,7 @@
   }
 
   function syncHelpersTableToHidden(){
-    const hidden = document.getElementById('fHelpers');
+    const hidden = document.getElementById('owHelpers');
     if(!hidden || !helpersTableBody) return;
     const rows = Array.from(helpersTableBody.querySelectorAll('tr'));
     const serialized = rows
@@ -367,7 +367,7 @@
   }
 
   function syncNeedsTableToHidden(){
-    const hidden = document.getElementById('fNeeds');
+    const hidden = document.getElementById('owNeeds');
     if(!hidden || !needsTableBody) return;
     const serialized = Array.from(needsTableBody.querySelectorAll('tr'))
       .map(row => ([
@@ -423,7 +423,7 @@
   }
 
   function syncVehiclesTableToHidden(){
-    const hidden = document.getElementById('fVehicles');
+    const hidden = document.getElementById('owVehicles');
     if(!hidden || !vehiclesTableBody) return;
     const serialized = Array.from(vehiclesTableBody.querySelectorAll('tr'))
       .map(row => ([
@@ -456,9 +456,9 @@
     if(!emergencyRowTemplate) return null;
     const row = emergencyRowTemplate.cloneNode(true);
     const data = values || [];
-    row.querySelector('.emergency-name').value = data[0] || '';
-    row.querySelector('.emergency-relation').value = data[1] || '';
-    row.querySelector('.emergency-contact').value = data[2] || '';
+    row.querySelector('.owEmergencyName').value = data[0] || '';
+    row.querySelector('.owEmergencyRelation').value = data[1] || '';
+    row.querySelector('.owEmergencyContact').value = data[2] || '';
     return row;
   }
 
@@ -483,16 +483,16 @@
   }
 
   function syncEmergencyTable(){
-    const listHidden = document.getElementById('fEmergencyList');
-    const nameHidden = document.getElementById('fEmergencyName');
-    const relationHidden = document.getElementById('fEmergencyRelation');
-    const contactHidden = document.getElementById('fEmergencyContact');
+    const listHidden = document.getElementById('owEmergencyList');
+    const nameHidden = document.getElementById('owEmergencyName');
+    const relationHidden = document.getElementById('owEmergencyRelation');
+    const contactHidden = document.getElementById('owEmergencyContact');
     if(!emergencyTableBody) return;
     const rows = Array.from(emergencyTableBody.querySelectorAll('tr'))
       .map(row => ([
-        row.querySelector('.emergency-name').value.trim(),
-        row.querySelector('.emergency-relation').value.trim(),
-        row.querySelector('.emergency-contact').value.trim()
+        row.querySelector('.owEmergencyName').value.trim(),
+        row.querySelector('.owEmergencyRelation').value.trim(),
+        row.querySelector('.owEmergencyContact').value.trim()
       ]))
       .filter(parts => parts.some(Boolean));
     if(listHidden) listHidden.value = rows.map(parts => parts.join('|')).join('\n');
@@ -521,68 +521,68 @@
     }
 
     // page 1
-    setVal('fTower', owner.tower);
-    setVal('fUnit', owner.unit);
-    setVal('fParking', owner.parking);
-    setVal('fTitle', owner.title);
-    setVal('fLast', owner.last || owner.name);
-    setVal('fFirst', owner.first);
-    setVal('fMiddle', owner.middle);
-    setVal('fBirth', owner.birth);
-    setVal('fGender', owner.gender);
-    setVal('fCivil', owner.civil);
-    setVal('fNationality', owner.nationality);
-    setVal('fCompany', owner.company);
-    setVal('fProfession', owner.profession);
-    setVal('fTIN', owner.tin);
-    setVal('fACR', owner.acr);
+    setVal('owTower', owner.tower);
+    setVal('owUnit', owner.unit);
+    setVal('owParking', owner.parking);
+    setVal('owTitle', owner.title);
+    setVal('owLast', owner.last || owner.name);
+    setVal('owFirst', owner.first);
+    setVal('owMiddle', owner.middle);
+    setVal('owBirth', owner.birth);
+    setVal('owGender', owner.gender);
+    setVal('owCivil', owner.civil);
+    setVal('owNationality', owner.nationality);
+    setVal('owCompany', owner.company);
+    setVal('owProfession', owner.profession);
+    setVal('owTIN', owner.tin);
+    setVal('owACR', owner.acr);
 
     // page 1 (continued): addresses/contacts
-    setVal('fPermanent', owner.permanent);
-    setVal('fMailing', owner.mailing);
-    setVal('fMobile', owner.mobile);
-    setVal('fHome', owner.home);
-    setVal('fWork', owner.work);
-    setVal('fEmailPersonal', owner.emailPersonal);
-    setVal('fEmailWork', owner.emailWork);
-    setVal('fHobbies', owner.hobbies);
-    setVal('fSports', owner.sports);
+    setVal('owPermanent', owner.permanent);
+    setVal('owMailing', owner.mailing);
+    setVal('owMobile', owner.mobile);
+    setVal('owHome', owner.home);
+    setVal('owWork', owner.work);
+    setVal('owEmailPersonal', owner.emailPersonal);
+    setVal('owEmailWork', owner.emailWork);
+    setVal('owHobbies', owner.hobbies);
+    setVal('owSports', owner.sports);
 
     // page 2 (spouse data)
-    setVal('fSpTitle', owner.spouseTitle);
-    setVal('fSpLast', owner.spouseLast);
-    setVal('fSpFirst', owner.spouseFirst);
-    setVal('fSpMiddle', owner.spouseMiddle);
-    setVal('fSpBirth', owner.spouseBirth);
-    setVal('fSpGender', owner.spouseGender);
-    setVal('fSpCivil', owner.spouseCivil);
-    setVal('fSpNationality', owner.spouseNationality);
-    setVal('fSpCompany', owner.spouseCompany);
-    setVal('fSpProfession', owner.spouseProfession);
-    setVal('fSpTIN', owner.spouseTIN);
-    setVal('fSpMobile', owner.spouseMobile);
-    setVal('fSpHome', owner.spouseHome);
-    setVal('fSpWork', owner.spouseWork);
-    setVal('fSpEmailPersonal', owner.spouseEmailPersonal);
-    setVal('fSpEmailWork', owner.spouseEmailWork);
-    setVal('fSpHobbies', owner.spouseHobbies);
-    setVal('fSpSports', owner.spouseSports);
+    setVal('owSpTitle', owner.spouseTitle);
+    setVal('owSpLast', owner.spouseLast);
+    setVal('owSpFirst', owner.spouseFirst);
+    setVal('owSpMiddle', owner.spouseMiddle);
+    setVal('owSpBirth', owner.spouseBirth);
+    setVal('owSpGender', owner.spouseGender);
+    setVal('owSpCivil', owner.spouseCivil);
+    setVal('owSpNationality', owner.spouseNationality);
+    setVal('owSpCompany', owner.spouseCompany);
+    setVal('owSpProfession', owner.spouseProfession);
+    setVal('owSpTIN', owner.spouseTIN);
+    setVal('owSpMobile', owner.spouseMobile);
+    setVal('owSpHome', owner.spouseHome);
+    setVal('owSpWork', owner.spouseWork);
+    setVal('owSpEmailPersonal', owner.spouseEmailPersonal);
+    setVal('owSpEmailWork', owner.spouseEmailWork);
+    setVal('owSpHobbies', owner.spouseHobbies);
+    setVal('owSpSports', owner.spouseSports);
 
     // page 3
-    setVal('fKids', owner.kids);
+    setVal('owKids', owner.kids);
     fillKidsTableFromHidden(owner.kids);
-    setVal('fRelatives', owner.relatives);
+    setVal('owRelatives', owner.relatives);
     fillRelativesTableFromHidden(owner.relatives);
-    setVal('fHelpers', owner.helpers);
+    setVal('owHelpers', owner.helpers);
     fillHelpersTableFromHidden(owner.helpers);
-    setVal('fNeeds', owner.needs);
+    setVal('owNeeds', owner.needs);
     fillNeedsTableFromHidden(owner.needs);
-    setVal('fVehicles', owner.vehicles);
+    setVal('owVehicles', owner.vehicles);
     fillVehiclesTableFromHidden(owner.vehicles);
-    setVal('fEmergencyList', owner.emergencyList);
-    setVal('fEmergencyName', owner.emergencyName);
-    setVal('fEmergencyRelation', owner.emergencyRelation);
-    setVal('fEmergencyContact', owner.emergencyContact);
+    setVal('owEmergencyList', owner.emergencyList);
+    setVal('owEmergencyName', owner.emergencyName);
+    setVal('owEmergencyRelation', owner.emergencyRelation);
+    setVal('owEmergencyContact', owner.emergencyContact);
     fillEmergencyTable(owner.emergencyList, owner.emergencyName, owner.emergencyRelation, owner.emergencyContact);
 
     // reset pagination
@@ -669,7 +669,7 @@
       if(invalid) isValid = false;
     });
 
-    const birth = page1.querySelector('#fBirth');
+    const birth = page1.querySelector('#owBirth');
     if(birth && birth.value){
       const today = new Date().toISOString().split('T')[0];
       const badBirth = birth.value > today;
@@ -677,49 +677,49 @@
       if(badBirth) isValid = false;
     }
 
-    const tin = page1.querySelector('#fTIN');
+    const tin = page1.querySelector('#owTIN');
     if(tin){
       const badTin = tin.value.trim() !== '' && !isValidTin(tin.value);
       setInvalid(tin, badTin, 'TIN must be 12 digits.');
       if(badTin) isValid = false;
     }
 
-    const acr = page1.querySelector('#fACR');
+    const acr = page1.querySelector('#owACR');
     if(acr){
       const badAcr = acr.value.trim() !== '' && !isValidTin(acr.value);
       setInvalid(acr, badAcr, 'ACR must be 12 digits.');
       if(badAcr) isValid = false;
     }
 
-    const mobile = page1.querySelector('#fMobile');
+    const mobile = page1.querySelector('#owMobile');
     if(mobile){
       const badMobile = mobile.value.trim() !== '' && !isValidPhone(mobile.value, true);
       setInvalid(mobile, badMobile, 'Mobile must be in 09XXXXXXXXX format.');
       if(badMobile) isValid = false;
     }
 
-    const home = page1.querySelector('#fHome');
+    const home = page1.querySelector('#owHome');
     if(home){
       const badHome = home.value.trim() !== '' && !isValidPhone(home.value, false);
       setInvalid(home, badHome, 'Phone must contain 7 to 15 digits.');
       if(badHome) isValid = false;
     }
 
-    const work = page1.querySelector('#fWork');
+    const work = page1.querySelector('#owWork');
     if(work){
       const badWork = work.value.trim() !== '' && !isValidPhone(work.value, false);
       setInvalid(work, badWork, 'Phone must contain 7 to 15 digits.');
       if(badWork) isValid = false;
     }
 
-    const emailPersonal = page1.querySelector('#fEmailPersonal');
+    const emailPersonal = page1.querySelector('#owEmailPersonal');
     if(emailPersonal){
       const badEmail = emailPersonal.value.trim() !== '' && !isValidEmail(emailPersonal.value.trim());
       setInvalid(emailPersonal, badEmail, 'Enter a valid email address.');
       if(badEmail) isValid = false;
     }
 
-    const emailWork = page1.querySelector('#fEmailWork');
+    const emailWork = page1.querySelector('#owEmailWork');
     if(emailWork){
       const badEmail = emailWork.value.trim() !== '' && !isValidEmail(emailWork.value.trim());
       setInvalid(emailWork, badEmail, 'Enter a valid email address.');
@@ -737,7 +737,7 @@
     const spouseFields = Array.from(page2.querySelectorAll('input'));
     const hasAnySpouseData = spouseFields.some(input => (input.value || '').trim() !== '');
 
-    const requiredWhenUsed = ['fSpLast', 'fSpFirst', 'fSpMobile'];
+    const requiredWhenUsed = ['owSpLast', 'owSpFirst', 'owSpMobile'];
     requiredWhenUsed.forEach(id => {
       const input = page2.querySelector('#' + id);
       if(!input) return;
@@ -747,7 +747,7 @@
       if(missing) isValid = false;
     });
 
-    const spBirth = page2.querySelector('#fSpBirth');
+    const spBirth = page2.querySelector('#owSpBirth');
     if(spBirth && spBirth.value){
       const today = new Date().toISOString().split('T')[0];
       const badBirth = spBirth.value > today;
@@ -755,42 +755,42 @@
       if(badBirth) isValid = false;
     }
 
-    const spTIN = page2.querySelector('#fSpTIN');
+    const spTIN = page2.querySelector('#owSpTIN');
     if(spTIN){
       const badTin = spTIN.value.trim() !== '' && !isValidTin(spTIN.value);
       setInvalid(spTIN, badTin, 'TIN must be 12 digits in XXX-XXX-XXX-XXX format.');
       if(badTin) isValid = false;
     }
 
-    const spMobile = page2.querySelector('#fSpMobile');
+    const spMobile = page2.querySelector('#owSpMobile');
     if(spMobile){
       const badPhone = spMobile.value.trim() !== '' && !isValidPhone(spMobile.value, true);
       setInvalid(spMobile, badPhone, 'Mobile must be in 09XXXXXXXXX format.');
       if(badPhone) isValid = false;
     }
 
-    const spHome = page2.querySelector('#fSpHome');
+    const spHome = page2.querySelector('#owSpHome');
     if(spHome){
       const badPhone = spHome.value.trim() !== '' && !isValidPhone(spHome.value, false);
       setInvalid(spHome, badPhone, 'Phone must contain 7 to 15 digits.');
       if(badPhone) isValid = false;
     }
 
-    const spWork = page2.querySelector('#fSpWork');
+    const spWork = page2.querySelector('#owSpWork');
     if(spWork){
       const badPhone = spWork.value.trim() !== '' && !isValidPhone(spWork.value, false);
       setInvalid(spWork, badPhone, 'Phone must contain 7 to 15 digits.');
       if(badPhone) isValid = false;
     }
 
-    const spEmailPersonal = page2.querySelector('#fSpEmailPersonal');
+    const spEmailPersonal = page2.querySelector('#owSpEmailPersonal');
     if(spEmailPersonal){
       const badEmail = spEmailPersonal.value.trim() !== '' && !isValidEmail(spEmailPersonal.value.trim());
       setInvalid(spEmailPersonal, badEmail, 'Enter a valid email address.');
       if(badEmail) isValid = false;
     }
 
-    const spEmailWork = page2.querySelector('#fSpEmailWork');
+    const spEmailWork = page2.querySelector('#owSpEmailWork');
     if(spEmailWork){
       const badEmail = spEmailWork.value.trim() !== '' && !isValidEmail(spEmailWork.value.trim());
       setInvalid(spEmailWork, badEmail, 'Enter a valid email address.');
@@ -843,7 +843,7 @@
       input.dataset.validationBound = '1';
     });
 
-    ['fTIN', 'fACR', 'fSpTIN'].forEach(id => {
+    ['owTIN', 'owACR', 'owSpTIN'].forEach(id => {
       const input = document.querySelector('#editInfoModal #' + id);
       if(!input || input.dataset.idFormatBound === '1') return;
       input.addEventListener('input', function(){
@@ -898,61 +898,61 @@
     return el ? el.value : '';
 };
     const updated = {
-      tower: get('fTower'),
-      unit: get('fUnit'),
-      parking: get('fParking'),
-      name: [get('fTitle'), get('fFirst'), get('fMiddle'), get('fLast')].filter(Boolean).join(' '),
+      tower: get('owTower'),
+      unit: get('owUnit'),
+      parking: get('owParking'),
+      name: [get('owTitle'), get('owFirst'), get('owMiddle'), get('owLast')].filter(Boolean).join(' '),
       date: new Date().toISOString().split('T')[0], // today's date
-      title: get('fTitle'),
-      last: get('fLast'),
-      first: get('fFirst'),
-      middle: get('fMiddle'),
-      birth: get('fBirth'),
-      civil: get('fCivil'),
-      nationality: get('fNationality'),
-      company: get('fCompany'),
-      profession: get('fProfession'),
-      tin: get('fTIN'),
-      acr: get('fACR'),
-      permanent: get('fPermanent'),
-      mailing: get('fMailing'),
-      mobile: get('fMobile'),
-      home: get('fHome'),
-      work: get('fWork'),
-      emailPersonal: get('fEmailPersonal'),
-      emailWork: get('fEmailWork'),
-      hobbies: get('fHobbies'),
-      sports: get('fSports'),
+      title: get('owTitle'),
+      last: get('owLast'),
+      first: get('owFirst'),
+      middle: get('owMiddle'),
+      birth: get('owBirth'),
+      civil: get('owCivil'),
+      nationality: get('owNationality'),
+      company: get('owCompany'),
+      profession: get('owProfession'),
+      tin: get('owTIN'),
+      acr: get('owACR'),
+      permanent: get('owPermanent'),
+      mailing: get('owMailing'),
+      mobile: get('owMobile'),
+      home: get('owHome'),
+      work: get('owWork'),
+      emailPersonal: get('owEmailPersonal'),
+      emailWork: get('owEmailWork'),
+      hobbies: get('owHobbies'),
+      sports: get('owSports'),
       // spouse
-      spouseTitle: get('fSpTitle'),
-      spouseLast: get('fSpLast'),
-      spouseFirst: get('fSpFirst'),
-      spouseMiddle: get('fSpMiddle'),
-      spouseBirth: get('fSpBirth'),
-      spouseGender: get('fSpGender'),
-      spouseCivil: get('fSpCivil'),
-      spouseNationality: get('fSpNationality'),
-      spouseCompany: get('fSpCompany'),
-      spouseProfession: get('fSpProfession'),
-      spouseTIN: get('fSpTIN'),
-      spouseMobile: get('fSpMobile'),
-      spouseHome: get('fSpHome'),
-      spouseWork: get('fSpWork'),
-      spouseEmailPersonal: get('fSpEmailPersonal'),
-      spouseEmailWork: get('fSpEmailWork'),
-      spouseHobbies: get('fSpHobbies'),
-      spouseSports: get('fSpSports'),
-      kids: get('fKids'),
-      relatives: get('fRelatives'),
-      helpers: get('fHelpers'),
-      needs: get('fNeeds'),
-      vehicles: get('fVehicles')
+      spouseTitle: get('owSpTitle'),
+      spouseLast: get('owSpLast'),
+      spouseFirst: get('owSpFirst'),
+      spouseMiddle: get('owSpMiddle'),
+      spouseBirth: get('owSpBirth'),
+      spouseGender: get('owSpGender'),
+      spouseCivil: get('owSpCivil'),
+      spouseNationality: get('owSpNationality'),
+      spouseCompany: get('owSpCompany'),
+      spouseProfession: get('owSpProfession'),
+      spouseTIN: get('owSpTIN'),
+      spouseMobile: get('owSpMobile'),
+      spouseHome: get('owSpHome'),
+      spouseWork: get('owSpWork'),
+      spouseEmailPersonal: get('owSpEmailPersonal'),
+      spouseEmailWork: get('owSpEmailWork'),
+      spouseHobbies: get('owSpHobbies'),
+      spouseSports: get('owSpSports'),
+      kids: get('owKids'),
+      relatives: get('owRelatives'),
+      helpers: get('owHelpers'),
+      needs: get('owNeeds'),
+      vehicles: get('owVehicles')
     };
     // emergency contact
-    updated.emergencyName = get('fEmergencyName');
-    updated.emergencyRelation = get('fEmergencyRelation');
-    updated.emergencyContact = get('fEmergencyContact');
-    updated.emergencyList = get('fEmergencyList');
+    updated.emergencyName = get('owEmergencyName');
+    updated.emergencyRelation = get('owEmergencyRelation');
+    updated.emergencyContact = get('owEmergencyContact');
+    updated.emergencyList = get('owEmergencyList');
     updated.contact = [updated.emergencyName, updated.emergencyRelation, updated.emergencyContact].filter(Boolean).join(' | ');
     if(editModalIndex >=0 && ownerRecords[editModalIndex]){
       ownerRecords[editModalIndex] = Object.assign({}, ownerRecords[editModalIndex], updated);
@@ -966,3 +966,4 @@
     editModal.hide();
   });
 });
+

@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="utf-8" />
@@ -93,8 +93,8 @@
             <option value="C">Tower C</option>
           </select>
           <select id="sortOrder" class="form-select form-select-sm">
-            <option value="newest">Newest → Oldest</option>
-            <option value="oldest">Oldest → Newest</option>
+            <option value="newest">Newest ? Oldest</option>
+            <option value="oldest">Oldest ? Newest</option>
           </select>
             </div>
           </div>
@@ -273,191 +273,192 @@
           <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
         </div>
         <div class="modal-body">
-          <form id="editOwnerForm">
+          <form id="editOwnerForm" method="POST" action="{{ route('api.owners.store') }}">
+            @csrf
             <div class="edit-page" data-page="1">
               <div class="mb-3">
                 <h5 class="text-center mb-4 fw-bold"><i class="bi bi-file-earmark-text me-2"></i>OWNERS' INFORMATION SHEET</h5>
                 <div class="mb-3">
-                  <label for="fTower" class="form-label fw-bold">Tower or Phase:</label>
-                  <input type="text" id="fTower" placeholder="Tower" required class="form-control">
+                  <label for="owTower" class="form-label fw-bold">Tower or Phase:</label>
+                  <input type="text" id="owTower" name="tower" placeholder="Tower" required class="form-control">
                   <div class="invalid-feedback">This field is required.</div>
                 </div>
                 <div class="mb-3">
-                  <label for="fUnit" class="form-label fw-bold">Unit No. or Block No.:</label>
-                  <input type="text" id="fUnit" placeholder="Unit No." required class="form-control">
+                  <label for="owUnit" class="form-label fw-bold">Unit No. or Block No.:</label>
+                  <input type="text" id="owUnit" name="unit" placeholder="Unit No." required class="form-control">
                   <div class="invalid-feedback">This field is required.</div>
                 </div>
                 <div class="mb-3">
-                  <label for="fParking" class="form-label fw-bold">Parking or Lot No.:</label>
-                  <input type="text" id="fParking" placeholder="Parking" required class="form-control">
+                  <label for="owParking" class="form-label fw-bold">Parking or Lot No.:</label>
+                  <input type="text" id="owParking" name="parking" placeholder="Parking" required class="form-control">
                   <div class="invalid-feedback">This field is required.</div>
                 </div>
                 <div class="row g-2">
                   <div class="col-12 col-md-6">
-                    <label for="fContractStart" class="form-label fw-bold">Contract Started:</label>
-                    <input type="date" id="fContractStart" class="form-control">
+                    <label for="owContractStart" class="form-label fw-bold">Contract Started:</label>
+                    <input type="date" id="owContractStart" name="contractStart" class="form-control">
                   </div>
                   <div class="col-12 col-md-6">
-                    <label for="fContractEnd" class="form-label fw-bold">Contract Ends:</label>
-                    <input type="date" id="fContractEnd" class="form-control">
+                    <label for="owContractEnd" class="form-label fw-bold">Contract Ends:</label>
+                    <input type="date" id="owContractEnd" name="contractEnd" class="form-control">
                   </div>
                 </div>
               </div>
               <hr/><h6><i class="bi bi-person-lines-fill me-2 text-primary"></i>Resident's Data</h6>
               <div class="mb-3">
-                <label for="fTitle" class="form-label fw-bold">Title:</label>
-                <input type="text" id="fTitle" required class="form-control">
+                <label for="owTitle" class="form-label fw-bold">Title:</label>
+                <input type="text" id="owTitle" name="title" required class="form-control">
               </div>
               <div class="mb-3">
-                <label for="fLast" class="form-label fw-bold">Last Name:</label>
-                <input type="text" id="fLast" required class="form-control">
+                <label for="owLast" class="form-label fw-bold">Last Name:</label>
+                <input type="text" id="owLast" name="last" required class="form-control">
               </div>
               <div class="mb-3">
-                <label for="fFirst" class="form-label fw-bold">First Name:</label>
-                <input type="text" id="fFirst" required class="form-control">
+                <label for="owFirst" class="form-label fw-bold">First Name:</label>
+                <input type="text" id="owFirst" name="first" required class="form-control">
               </div>
               <div class="mb-3">
-                <label for="fMiddle" class="form-label fw-bold">Middle Name:</label>
-                <input type="text" id="fMiddle" required class="form-control">
+                <label for="owMiddle" class="form-label fw-bold">Middle Name:</label>
+                <input type="text" id="owMiddle" name="middle" required class="form-control">
               </div>
               <div class="mb-3">
-                <label for="fBirth" class="form-label fw-bold">Birthdate (mm/dd/yyyy):</label>
-                <input id="fBirth" type="date" class="form-control">
+                <label for="owBirth" class="form-label fw-bold">Birthdate (mm/dd/yyyy):</label>
+                <input id="owBirth" type="date" name="birth" class="form-control">
               </div>
               <div class="mb-3">
-                <label for="fCivil" class="form-label fw-bold">Civil Status:</label>
-                <input type="text" id="fCivil" required class="form-control">
+                <label for="owCivil" class="form-label fw-bold">Civil Status:</label>
+                <input type="text" id="owCivil" name="civil" required class="form-control">
               </div>
               <div class="mb-3">
-                <label for="fNationality" class="form-label fw-bold">Nationality:</label>
-                <input type="text" id="fNationality" required class="form-control">
+                <label for="owNationality" class="form-label fw-bold">Nationality:</label>
+                <input type="text" id="owNationality" name="nationality" required class="form-control">
               </div>
               <div class="mb-3">
-                <label for="fACR" class="form-label fw-bold">ACR No. (for foreigners):</label>
-                <input type="text" id="fACR" required class="form-control">
+                <label for="owACR" class="form-label fw-bold">ACR No. (for foreigners):</label>
+                <input type="text" id="owACR" name="acr" required class="form-control">
               </div>
               <div class="mb-3">
-                <label for="fCompany" class="form-label fw-bold">Company Name:</label>
-                <input type="text" id="fCompany" required class="form-control">
+                <label for="owCompany" class="form-label fw-bold">Company Name:</label>
+                <input type="text" id="owCompany" name="company" required class="form-control">
               </div>
               <div class="mb-3">
-                <label for="fProfession" class="form-label fw-bold">Profession:</label>
-                <input type="text" id="fProfession" required class="form-control">
+                <label for="owProfession" class="form-label fw-bold">Profession:</label>
+                <input type="text" id="owProfession" name="profession" required class="form-control">
               </div>
               <div class="mb-3">
-                <label for="fTIN" class="form-label fw-bold">Tax Identification No.:</label>
-                <input type="text" id="fTIN" required class="form-control">
+                <label for="owTIN" class="form-label fw-bold">Tax Identification No.:</label>
+                <input type="text" id="owTIN" name="tin" required class="form-control">
               </div>
               <div class="mb-3">
-                <label for="fPermanent" class="form-label fw-bold">Permanent Address:</label>
-                <input type="text" id="fPermanent" required class="form-control">
+                <label for="owPermanent" class="form-label fw-bold">Permanent Address:</label>
+                <input type="text" id="owPermanent" name="permanent" required class="form-control">
               </div>
               <div class="mb-3">
-                <label for="fMailing" class="form-label fw-bold">Preferred Mailing Address:</label>
-                <input type="text" id="fMailing" required class="form-control">
+                <label for="owMailing" class="form-label fw-bold">Preferred Mailing Address:</label>
+                <input type="text" id="owMailing" name="mailing" required class="form-control">
               </div>
               <div class="mb-3">
-                <label for="fMobile" class="form-label fw-bold">Mobile Phone No.:</label>
-                <input type="tel" id="fMobile" required class="form-control">
+                <label for="owMobile" class="form-label fw-bold">Mobile Phone No.:</label>
+                <input type="tel" id="owMobile" name="mobile" required class="form-control">
               </div>
               <div class="mb-3">
-                <label for="fHome" class="form-label fw-bold">Home Phone No.:</label>
-                <input type="tel" id="fHome" required class="form-control">
+                <label for="owHome" class="form-label fw-bold">Home Phone No.:</label>
+                <input type="tel" id="owHome" name="home" required class="form-control">
               </div>
               <div class="mb-3">
-                <label for="fWork" class="form-label fw-bold">Work Phone No.:</label>
-                <input type="tel" id="fWork" required class="form-control">
+                <label for="owWork" class="form-label fw-bold">Work Phone No.:</label>
+                <input type="tel" id="owWork" name="work" required class="form-control">
               </div>
               <div class="mb-3">
-                <label for="fEmailPersonal" class="form-label fw-bold">Personal E-mail Address:</label>
-                <input type="email" id="fEmailPersonal" required class="form-control">
+                <label for="owEmailPersonal" class="form-label fw-bold">Personal E-mail Address:</label>
+                <input type="email" id="owEmailPersonal" name="emailPersonal" required class="form-control">
               </div>
               <div class="mb-3">
-                <label for="fEmailWork" class="form-label fw-bold">Work E-mail Address:</label>
-                <input type="email" id="fEmailWork" required class="form-control">
+                <label for="owEmailWork" class="form-label fw-bold">Work E-mail Address:</label>
+                <input type="email" id="owEmailWork" name="emailWork" required class="form-control">
               </div>
               <div class="mb-3">
-                <label for="fHobbies" class="form-label fw-bold">Hobbies / Interests:</label>
-                <input type="text" id="fHobbies" required class="form-control">
+                <label for="owHobbies" class="form-label fw-bold">Hobbies / Interests:</label>
+                <input type="text" id="owHobbies" name="hobbies" required class="form-control">
               </div>
               <div class="mb-3">
-                <label for="fSports" class="form-label fw-bold">Sports:</label>
-                <input type="text" id="fSports" required class="form-control">
+                <label for="owSports" class="form-label fw-bold">Sports:</label>
+                <input type="text" id="owSports" name="sports" required class="form-control">
               </div>
             </div>
             <div class="edit-page d-none" data-page="2">
               <h6><i class="bi bi-people-fill me-2 text-primary"></i>Spouse's Data</h6>
               <div class="mb-3">
-                <label for="fSpTitle" class="form-label fw-bold">Title:</label>
-                <input type="text" id="fSpTitle" class="form-control">
+                <label for="owSpTitle" class="form-label fw-bold">Title:</label>
+                <input type="text" id="owSpTitle" name="spouseTitle" class="form-control">
               </div>
               <div class="mb-3">
-                <label for="fSpLast" class="form-label fw-bold">Last Name:</label>
-                <input type="text" id="fSpLast" class="form-control">
+                <label for="owSpLast" class="form-label fw-bold">Last Name:</label>
+                <input type="text" id="owSpLast" name="spouseLast" class="form-control">
               </div>
               <div class="mb-3">
-                <label for="fSpFirst" class="form-label fw-bold">First Name:</label>
-                <input type="text" id="fSpFirst" class="form-control">
+                <label for="owSpFirst" class="form-label fw-bold">First Name:</label>
+                <input type="text" id="owSpFirst" name="spouseFirst" class="form-control">
               </div>
               <div class="mb-3">
-                <label for="fSpMiddle" class="form-label fw-bold">Middle Name:</label>
-                <input type="text" id="fSpMiddle" class="form-control">
+                <label for="owSpMiddle" class="form-label fw-bold">Middle Name:</label>
+                <input type="text" id="owSpMiddle" name="spouseMiddle" class="form-control">
               </div>
               <div class="mb-3">
-                <label for="fSpBirth" class="form-label fw-bold">Birthdate:</label>
-                <input id="fSpBirth" type="date" class="form-control">
+                <label for="owSpBirth" class="form-label fw-bold">Birthdate:</label>
+                <input id="owSpBirth" type="date" name="spouseBirth" class="form-control">
               </div>
               <div class="mb-3">
-                <label for="fSpGender" class="form-label fw-bold">Gender:</label>
-                <input type="text" id="fSpGender" class="form-control">
+                <label for="owSpGender" class="form-label fw-bold">Gender:</label>
+                <input type="text" id="owSpGender" name="spouseGender" class="form-control">
               </div>
               <div class="mb-3">
-                <label for="fSpCivil" class="form-label fw-bold">Civil Status:</label>
-                <input type="text" id="fSpCivil" class="form-control">
+                <label for="owSpCivil" class="form-label fw-bold">Civil Status:</label>
+                <input type="text" id="owSpCivil" name="spouseCivil" class="form-control">
               </div>
               <div class="mb-3">
-                <label for="fSpNationality" class="form-label fw-bold">Nationality:</label>
-                <input type="text" id="fSpNationality" class="form-control">
+                <label for="owSpNationality" class="form-label fw-bold">Nationality:</label>
+                <input type="text" id="owSpNationality" name="spouseNationality" class="form-control">
               </div>
               <div class="mb-3">
-                <label for="fSpCompany" class="form-label fw-bold">Company Name:</label>
-                <input type="text" id="fSpCompany" class="form-control">
+                <label for="owSpCompany" class="form-label fw-bold">Company Name:</label>
+                <input type="text" id="owSpCompany" name="spouseCompany" class="form-control">
               </div>
               <div class="mb-3">
-                <label for="fSpProfession" class="form-label fw-bold">Profession:</label>
-                <input type="text" id="fSpProfession" class="form-control">
+                <label for="owSpProfession" class="form-label fw-bold">Profession:</label>
+                <input type="text" id="owSpProfession" name="spouseProfession" class="form-control">
               </div>
               <div class="mb-3">
-                <label for="fSpTIN" class="form-label fw-bold">Tax Identification No.:</label>
-                <input type="text" id="fSpTIN" class="form-control">
+                <label for="owSpTIN" class="form-label fw-bold">Tax Identification No.:</label>
+                <input type="text" id="owSpTIN" name="spouseTIN" class="form-control">
               </div>
               <div class="mb-3">
-                <label for="fSpMobile" class="form-label fw-bold">Mobile Phone No.:</label>
-                <input type="tel" id="fSpMobile" class="form-control">
+                <label for="owSpMobile" class="form-label fw-bold">Mobile Phone No.:</label>
+                <input type="tel" id="owSpMobile" name="spouseMobile" class="form-control">
               </div>
               <div class="mb-3">
-                <label for="fSpHome" class="form-label fw-bold">Home Phone No.:</label>
-                <input type="tel" id="fSpHome" class="form-control">
+                <label for="owSpHome" class="form-label fw-bold">Home Phone No.:</label>
+                <input type="tel" id="owSpHome" name="spouseHome" class="form-control">
               </div>
               <div class="mb-3">
-                <label for="fSpWork" class="form-label fw-bold">Work Phone No.:</label>
-                <input type="tel" id="fSpWork" class="form-control">
+                <label for="owSpWork" class="form-label fw-bold">Work Phone No.:</label>
+                <input type="tel" id="owSpWork" name="spouseWork" class="form-control">
               </div>
               <div class="mb-3">
-                <label for="fSpEmailPersonal" class="form-label fw-bold">Personal E-mail Address:</label>
-                <input type="email" id="fSpEmailPersonal" class="form-control">
+                <label for="owSpEmailPersonal" class="form-label fw-bold">Personal E-mail Address:</label>
+                <input type="email" id="owSpEmailPersonal" name="spouseEmailPersonal" class="form-control">
               </div>
               <div class="mb-3">
-                <label for="fSpEmailWork" class="form-label fw-bold">Work E-mail Address:</label>
-                <input type="email" id="fSpEmailWork" class="form-control">
+                <label for="owSpEmailWork" class="form-label fw-bold">Work E-mail Address:</label>
+                <input type="email" id="owSpEmailWork" name="spouseEmailWork" class="form-control">
               </div>
               <div class="mb-3">
-                <label for="fSpHobbies" class="form-label fw-bold">Hobbies / Interests:</label>
-                <input type="text" id="fSpHobbies" class="form-control">
+                <label for="owSpHobbies" class="form-label fw-bold">Hobbies / Interests:</label>
+                <input type="text" id="owSpHobbies" name="spouseHobbies" class="form-control">
               </div>
               <div class="mb-3">
-                <label for="fSpSports" class="form-label fw-bold">Sports:</label>
-                <input type="text" id="fSpSports" class="form-control">
+                <label for="owSpSports" class="form-label fw-bold">Sports:</label>
+                <input type="text" id="owSpSports" name="spouseSports" class="form-control">
               </div>
             </div>
             <div class="edit-page d-none" data-page="3">
@@ -486,7 +487,7 @@
                   </table>
                 </div>
                 <button type="button" class="btn btn-outline-primary btn-sm mt-2" id="addKidRowBtn">Add</button>
-                <textarea id="fKids" class="form-control d-none" rows="3"></textarea>
+                <textarea id="owKids" name="kids" class="form-control d-none" rows="3"></textarea>
               </div>
               <div class="mb-3">
                 <div class="form-label fw-bold">Other Relatives Living in the Unit:</div>
@@ -509,7 +510,7 @@
                   </table>
                 </div>
                 <button type="button" class="btn btn-outline-primary btn-sm mt-2" id="addRelativeRowBtn">Add</button>
-                <textarea id="fRelatives" class="form-control d-none" rows="2"></textarea>
+                <textarea id="owRelatives" name="relatives" class="form-control d-none" rows="2"></textarea>
               </div>
               <div class="mb-3">
                 <div class="form-label fw-bold">Domestic Helpers;</div>
@@ -536,7 +537,7 @@
                   </table>
                 </div>
                 <button type="button" class="btn btn-outline-primary btn-sm mt-2" id="addHelperRowBtn">Add</button>
-                <textarea id="fHelpers" class="form-control d-none" rows="2"></textarea>
+                <textarea id="owHelpers" name="helpers" class="form-control d-none" rows="2"></textarea>
               </div>
               <div class="mb-3">
                 <div class="form-label fw-bold">With Special Needs (During Emergencies):</div>
@@ -561,7 +562,7 @@
                   </table>
                 </div>
                 <button type="button" class="btn btn-outline-primary btn-sm mt-2" id="addNeedRowBtn">Add</button>
-                <textarea id="fNeeds" class="form-control d-none" rows="2"></textarea>
+                <textarea id="owNeeds" name="needs" class="form-control d-none" rows="2"></textarea>
               </div>
               <div class="mb-3">
                 <div class="form-label fw-bold">Registered Vehicles:</div>
@@ -588,7 +589,7 @@
                   </table>
                 </div>
                 <button type="button" class="btn btn-outline-primary btn-sm mt-2" id="addVehicleRowBtn">Add</button>
-                <textarea id="fVehicles" class="form-control d-none" rows="2"></textarea>
+                <textarea id="owVehicles" name="vehicles" class="form-control d-none" rows="2"></textarea>
               </div>
               <div class="mb-3">
                 <h6><i class="bi bi-exclamation-triangle me-2 text-danger"></i>Contact Person In Case Of Emergency (should not be living in the unit):</h6>
@@ -605,18 +606,18 @@
                     </thead>
                     <tbody id="emergencyTableBody">
                       <tr>
-                        <td><input type="text" class="form-control form-control-sm emergency-name" name="emergency_name" placeholder="Full name"></td>
-                        <td><input type="text" class="form-control form-control-sm emergency-relation" name="emergency_relation" placeholder="Relation"></td>
-                        <td><input type="text" class="form-control form-control-sm emergency-contact" name="emergency_contact" placeholder="Contact numbers"></td>
+                        <td><input type="text" class="form-control form-control-sm owEmergencyName" name="emergency_name" placeholder="Full name"></td>
+                        <td><input type="text" class="form-control form-control-sm owEmergencyRelation" name="emergency_relation" placeholder="Relation"></td>
+                        <td><input type="text" class="form-control form-control-sm owEmergencyContact" name="emergency_contact" placeholder="Contact numbers"></td>
                       </tr>
                     </tbody>
                   </table>
                 </div>
                 <button type="button" class="btn btn-outline-primary btn-sm mt-2" id="addEmergencyRowBtn">Add</button>
-                <textarea id="fEmergencyList" class="form-control d-none" rows="2"></textarea>
-                <input type="text" id="fEmergencyName" class="form-control d-none">
-                <input type="text" id="fEmergencyRelation" class="form-control d-none">
-                <input type="text" id="fEmergencyContact" class="form-control d-none">
+                <textarea id="owEmergencyList" name="emergencyList" class="form-control d-none" rows="2"></textarea>
+                <input type="text" id="owEmergencyName" name="emergencyName" class="form-control d-none">
+                <input type="text" id="owEmergencyRelation" name="emergencyRelation" class="form-control d-none">
+                <input type="text" id="owEmergencyContact" name="emergencyContact" class="form-control d-none">
               </div>
             </div>
           </form>
@@ -646,6 +647,7 @@
 
 </body>
 </html>
+
 
 
 

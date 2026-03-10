@@ -1,6 +1,8 @@
 <?php
 
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
+use App\Http\Controllers\Api\OwnerController;
+use App\Http\Controllers\Api\TenantController;
 use App\Http\Controllers\SettingsController;
 use Illuminate\Support\Facades\Route;
 
@@ -35,4 +37,8 @@ Route::middleware('auth')->group(function (): void {
     Route::get('/settings', [SettingsController::class, 'index'])->name('settings.index');
     Route::post('/settings/email', [SettingsController::class, 'updateEmail'])->name('settings.email.update');
     Route::post('/settings/password', [SettingsController::class, 'updatePassword'])->name('settings.password.update');
+
+    // API endpoints used by web forms
+    Route::post('/api/tenants', [TenantController::class, 'store'])->name('api.tenants.store');
+    Route::post('/api/owners', [OwnerController::class, 'store'])->name('api.owners.store');
 });
