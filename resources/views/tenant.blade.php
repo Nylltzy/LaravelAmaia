@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="utf-8" />
@@ -93,8 +93,8 @@
             <option value="C">Tower C</option>
           </select>
           <select id="sortOrder" class="form-select form-select-sm">
-            <option value="newest">Newest → Oldest</option>
-            <option value="oldest">Oldest → Newest</option>
+            <option value="newest">Newest â†’ Oldest</option>
+            <option value="oldest">Oldest â†’ Newest</option>
           </select>
             </div>
           </div>
@@ -116,9 +116,7 @@
               <th scope="col" class="text-center">Actions</th>
             </tr>
           </thead>
-          <tbody id="tenantList">
-            <!-- sample rows inserted by JS -->
-          </tbody>
+          <tbody id="tenantList"></tbody>
         </table>
       </div>
     </div>
@@ -215,73 +213,11 @@
             </div>
           </div>
 
-          <div id="documentsContainer" class="documents-container list-group view-list">
-            <div class="doc-card list-group-item" data-category="ids" data-type="file">
-              <div class="doc-thumb bg-primary-subtle text-primary"><i class="bi bi-file-earmark-pdf"></i></div>
-              <div class="doc-info">
-                <div class="doc-title">Government ID.pdf</div>
-                <div class="doc-meta">PDF • 245 KB • Uploaded Jan 12, 2024</div>
-                <span class="badge text-bg-light border">ID</span>
-              </div>
-              <div class="doc-actions">
-                <button class="btn btn-sm btn-secondary me-2" title="Open"><i class="bi bi-folder-open"></i></button>
-                <button class="btn btn-sm btn-primary me-2" title="Download"><i class="bi bi-download"></i></button>
-                <button class="btn btn-sm btn-danger" title="Delete"><i class="bi bi-trash"></i></button>
-              </div>
-            </div>
-            <div class="doc-card list-group-item" data-category="contracts" data-type="file">
-              <div class="doc-thumb bg-primary-subtle text-primary"><i class="bi bi-file-earmark-text"></i></div>
-              <div class="doc-info">
-                <div class="doc-title">Lease Agreement.pdf</div>
-                <div class="doc-meta">PDF • 1.2 MB • Uploaded Mar 03, 2023</div>
-                <span class="badge text-bg-light border">Contract</span>
-              </div>
-              <div class="doc-actions">
-                <button class="btn btn-sm btn-secondary me-2" title="Open"><i class="bi bi-folder-open"></i></button>
-                <button class="btn btn-sm btn-primary me-2" title="Download"><i class="bi bi-download"></i></button>
-                <button class="btn btn-sm btn-danger" title="Delete"><i class="bi bi-trash"></i></button>
-              </div>
-            </div>
-            <div class="doc-card list-group-item" data-category="receipts" data-type="file">
-              <div class="doc-thumb bg-warning-subtle text-warning-emphasis"><i class="bi bi-receipt"></i></div>
-              <div class="doc-info">
-                <div class="doc-title">Rent Receipt_2024-01.png</div>
-                <div class="doc-meta">PNG • 410 KB • Uploaded Jan 25, 2024</div>
-                <span class="badge text-bg-light border">Receipt</span>
-              </div>
-              <div class="doc-actions">
-                <button class="btn btn-sm btn-secondary me-2" title="Open"><i class="bi bi-folder-open"></i></button>
-                <button class="btn btn-sm btn-primary me-2" title="Download"><i class="bi bi-download"></i></button>
-                <button class="btn btn-sm btn-danger" title="Delete"><i class="bi bi-trash"></i></button>
-              </div>
-            </div>
-            <div class="doc-card list-group-item" data-category="photos" data-type="photo">
-              <div class="doc-thumb bg-info-subtle text-info-emphasis"><i class="bi bi-image"></i></div>
-              <div class="doc-info">
-                <div class="doc-title">Unit Interior.jpg</div>
-                <div class="doc-meta">JPG • 2.4 MB • Uploaded Nov 18, 2023</div>
-                <span class="badge text-bg-light border">Photo</span>
-              </div>
-              <div class="doc-actions">
-                <button class="btn btn-sm btn-secondary me-2" title="Open"><i class="bi bi-folder-open"></i></button>
-                <button class="btn btn-sm btn-primary me-2" title="Download"><i class="bi bi-download"></i></button>
-                <button class="btn btn-sm btn-danger" title="Delete"><i class="bi bi-trash"></i></button>
-              </div>
-            </div>
-            <div class="doc-card list-group-item" data-category="photos" data-type="photo">
-              <div class="doc-thumb bg-info-subtle text-info-emphasis"><i class="bi bi-camera"></i></div>
-              <div class="doc-info">
-                <div class="doc-title">Move-in Photos.jpg</div>
-                <div class="doc-meta">JPG • 1.1 MB • Uploaded Sep 10, 2023</div>
-                <span class="badge text-bg-light border">Photo</span>
-              </div>
-              <div class="doc-actions">
-                <button class="btn btn-sm btn-secondary me-2" title="Open"><i class="bi bi-folder-open"></i></button>
-                <button class="btn btn-sm btn-primary me-2" title="Download"><i class="bi bi-download"></i></button>
-                <button class="btn btn-sm btn-danger" title="Delete"><i class="bi bi-trash"></i></button>
-              </div>
-            </div>
+                    <div id="documentsContainer" class="documents-container list-group view-list">
+            <div class="text-muted p-3">No documents uploaded yet.</div>
           </div>
+        </div>
+      </div>
         </div>
         <div class="modal-footer">
           <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
@@ -709,5 +645,7 @@
 
 </body>
 </html>
+
+
 
 

@@ -1,4 +1,4 @@
-document.addEventListener('DOMContentLoaded', function(){
+﻿document.addEventListener('DOMContentLoaded', function(){
   const tbody = document.querySelector('table tbody');
   const editUnitModalEl = document.getElementById('editUnitModal');
   const editUnitModal = editUnitModalEl ? new bootstrap.Modal(editUnitModalEl) : null;
@@ -67,56 +67,20 @@ document.addEventListener('DOMContentLoaded', function(){
     return { title, category, type, size, uploaded };
   }
 
-  const sample = [
-    {
-      unitNo:'A-101', tower:'Tower A', status:'Occupied', owner:'Maria Santos', tenant:'John Cruz',
-      currentDocs: [
-        createDoc('Proof of Ownership.pdf', 'ownership', 'PDF', '520 KB', 'Jan 12, 2024'),
-        createDoc('Lease Agreement.pdf', 'leases', 'PDF', '1.1 MB', 'Mar 03, 2023'),
-        createDoc('Move-in Billing Receipt.png', 'billing', 'PNG', '410 KB', 'Jan 25, 2024'),
-        createDoc('Unit Condition.jpg', 'photos', 'JPG', '2.4 MB', 'Nov 18, 2023')
-      ],
-      history: {
-        owners: [
-          {
-            name: 'Juan Dela Cruz', from: '2018', to: '2021',
-            docs: [
-              createDoc('Previous Deed of Sale.pdf', 'ownership', 'PDF', '460 KB', 'Apr 05, 2020'),
-              createDoc('Owner ID - Juan.png', 'ownership', 'PNG', '320 KB', 'Apr 10, 2020')
-            ]
-          }
-        ],
-        tenants: [
-          {
-            name: 'Maria Reyes', from: '2021', to: '2023',
-            docs: [
-              createDoc('Past Lease Contract.pdf', 'leases', 'PDF', '980 KB', 'Jun 12, 2021'),
-              createDoc('Utility Billing Receipt.pdf', 'billing', 'PDF', '210 KB', 'Dec 15, 2022')
-            ]
-          }
-        ]
-      }
-    },
-    {
-      unitNo:'B-208', tower:'Tower B', status:'Vacant', owner:'Peter Lim', tenant:'-',
-      currentDocs: [
-        createDoc('Title Transfer.pdf', 'ownership', 'PDF', '610 KB', 'Aug 11, 2022')
-      ],
-      history: { owners: [], tenants: [] }
-    },
-    {
-      unitNo:'C-307', tower:'Tower C', status:'Maintenance', owner:'Rina Flores', tenant:'-',
-      currentDocs: [
-        createDoc('Maintenance Inspection.jpg', 'photos', 'JPG', '1.5 MB', 'Jan 28, 2026')
-      ],
-      history: { owners: [], tenants: [] }
-    }
-  ];
+  const unitRecords = [];
 
   // Render table rows with action buttons
   function renderTableRows(){
     tbody.innerHTML = '';
-    sample.forEach((item, index) => {
+    if(!unitRecords.length){
+      const emptyRow = document.createElement('tr');
+      emptyRow.innerHTML = `
+        <td colspan="6" class="text-center text-muted py-4">No units found.</td>
+      `;
+      tbody.appendChild(emptyRow);
+      return;
+    }
+    unitRecords.forEach((item, index) => {
       const row = document.createElement('tr');
       row.innerHTML = `
         <td class="ps-3">${item.unitNo}</td>
@@ -145,7 +109,7 @@ document.addEventListener('DOMContentLoaded', function(){
 
     if(viewBtn){
       const idx = viewBtn.dataset.idx;
-      const unit = sample[idx];
+      const unit = unitRecords[idx];
       currentViewUnit = unit;
       if(vuUnitNo) vuUnitNo.textContent = unit.unitNo || '-';
       if(vuTower) vuTower.textContent = unit.tower || '-';
@@ -158,7 +122,7 @@ document.addEventListener('DOMContentLoaded', function(){
       if(unitViewInfoModal) unitViewInfoModal.show();
     } else if(editBtn){
       const idx = editBtn.dataset.idx;
-      const unit = sample[idx];
+      const unit = unitRecords[idx];
       if (!editUnitModal) return;
       editUnitIndex.value = idx;
       editOwnerName.textContent = unit.owner;
@@ -172,9 +136,9 @@ document.addEventListener('DOMContentLoaded', function(){
       editUnitModal.show();
     } else if(deleteBtn){
       const idx = deleteBtn.dataset.idx;
-      const unit = sample[idx];
+      const unit = unitRecords[idx];
       if(confirm(`Are you sure you want to delete Unit ${unit.unitNo}?`)){
-        sample.splice(idx, 1);
+        unitRecords.splice(idx, 1);
         renderTableRows();
       }
     }
@@ -188,9 +152,9 @@ document.addEventListener('DOMContentLoaded', function(){
       }
 
       const idx = Number(editUnitIndex.value);
-      if (Number.isNaN(idx) || !sample[idx]) return;
+      if (Number.isNaN(idx) || !unitRecords[idx]) return;
 
-      sample[idx].status = editStatus.value;
+      unitRecords[idx].status = editStatus.value;
       renderTableRows();
       editUnitModal.hide();
     });
@@ -389,7 +353,7 @@ document.addEventListener('DOMContentLoaded', function(){
           <div class="doc-thumb ${thumbClass}"><i class="bi ${getDocIcon(category, type)}"></i></div>
           <div class="doc-info">
             <div class="doc-title">${doc.title || 'Untitled Document'}</div>
-            <div class="doc-meta">${doc.type || 'FILE'} • ${doc.size || '-'} • Uploaded ${doc.uploaded || '-'}</div>
+            <div class="doc-meta">${doc.type || 'FILE'} â€¢ ${doc.size || '-'} â€¢ Uploaded ${doc.uploaded || '-'}</div>
             <span class="badge text-bg-light border">${(category || 'general').charAt(0).toUpperCase() + (category || 'general').slice(1)}</span>
           </div>
           <div class="doc-actions">

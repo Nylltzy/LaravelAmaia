@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="utf-8" />
@@ -104,7 +104,7 @@
             <div class="card border-0 shadow-sm rounded-4 h-100">
               <div class="card-body">
                 <p class="text-muted mb-1">Total Units</p>
-                <h3 class="mb-0 fw-bold text-success">120</h3>
+                <h3 class="mb-0 fw-bold text-success">0</h3>
               </div>
             </div>
           </div>
@@ -112,7 +112,7 @@
             <div class="card border-0 shadow-sm rounded-4 h-100">
               <div class="card-body">
                 <p class="text-muted mb-1">Occupied</p>
-                <h3 class="mb-0 fw-bold text-success">94</h3>
+                <h3 class="mb-0 fw-bold text-success">0</h3>
               </div>
             </div>
           </div>
@@ -120,7 +120,7 @@
             <div class="card border-0 shadow-sm rounded-4 h-100">
               <div class="card-body">
                 <p class="text-muted mb-1">Vacant</p>
-                <h3 class="mb-0 fw-bold text-success">26</h3>
+                <h3 class="mb-0 fw-bold text-success">0</h3>
               </div>
             </div>
           </div>
@@ -140,32 +140,7 @@
                     <th scope="col" class="text-end pe-5">Action</th>
                   </tr>
                 </thead>
-                <tbody>
-                  <tr>
-                    <td class="ps-3">A-101</td>
-                    <td>Tower A</td>
-                    <td><span class="badge text-bg-success">Occupied</span></td>
-                    <td>Maria Santos</td>
-                    <td>John Cruz</td>
-                    <td class="text-end pe-3">
-                      <button class="btn btn-sm btn-outline-primary me-2 view-btn" data-idx="0" title="View"><i class="bi bi-eye"></i></button>
-                      <button class="btn btn-sm btn-outline-secondary me-2 edit-btn" data-idx="0" title="Edit"><i class="bi bi-pencil"></i></button>
-                      <button class="btn btn-sm btn-outline-danger delete-btn" data-idx="0" title="Delete"><i class="bi bi-trash"></i></button>
-                    </td>
-                  </tr>
-                  <tr>
-                    <td class="ps-3">B-208</td>
-                    <td>Tower B</td>
-                    <td><span class="badge text-bg-warning">Vacant</span></td>
-                    <td>Peter Lim</td>
-                    <td>-</td>
-                    <td class="text-end pe-3">
-                      <button class="btn btn-sm btn-outline-primary me-2 view-btn" data-idx="1" title="View"><i class="bi bi-eye"></i></button>
-                      <button class="btn btn-sm btn-outline-secondary me-2 edit-btn" data-idx="1" title="Edit"><i class="bi bi-pencil"></i></button>
-                      <button class="btn btn-sm btn-outline-danger delete-btn" data-idx="1" title="Delete"><i class="bi bi-trash"></i></button>
-                    </td>
-                  </tr>
-                </tbody>
+                <tbody></tbody>
               </table>
             </div>
           </div>
@@ -476,3 +451,4 @@
 
 </body>
 </html>
+

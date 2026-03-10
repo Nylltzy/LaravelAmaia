@@ -1,14 +1,18 @@
-document.addEventListener('DOMContentLoaded', function(){
+﻿document.addEventListener('DOMContentLoaded', function(){
   const tenantList = document.getElementById('tenantList');
-  const sample = [
-    {name:'Juan Dela Cruz', unit:'A-101', date:'2024-01-12', tower:'A', status:'Occupied'},
-    {name:'Maria Santos', unit:'B-203', date:'2023-09-02', tower:'B', status:'Occupied'},
-    {name:'Pedro Reyes', unit:'A-305', date:'2022-11-21', tower:'A', status:'Maintenance'}
-  ];
+  const tenantRecords = [];
 
   // render list from an array of entries where each item has {item, index}
   function renderList(entries){
     tenantList.innerHTML='';
+    if(!entries.length){
+      const emptyRow = document.createElement('tr');
+      emptyRow.innerHTML = `
+        <td colspan="4" class="text-center text-muted py-4">No tenants found.</td>
+      `;
+      tenantList.appendChild(emptyRow);
+      return;
+    }
     entries.forEach(({item, index})=>{
       const row = document.createElement('tr');
       row.innerHTML = `
@@ -31,7 +35,7 @@ document.addEventListener('DOMContentLoaded', function(){
     const tower = document.getElementById('towerFilter') ? document.getElementById('towerFilter').value : 'all';
     const sort = document.getElementById('sortOrder') ? document.getElementById('sortOrder').value : 'newest';
 
-    let filtered = sample.map((it, idx)=> ({item: it, index: idx}));
+    let filtered = tenantRecords.map((it, idx)=> ({item: it, index: idx}));
     if(tower && tower !== 'all') filtered = filtered.filter(e=> e.item.tower === tower);
     if(q) filtered = filtered.filter(e=> (e.item.name||'').toLowerCase().includes(q) || (e.item.unit||'').toLowerCase().includes(q));
     filtered.sort((a,b)=>{
@@ -52,7 +56,7 @@ document.addEventListener('DOMContentLoaded', function(){
     
     if(viewBtn){
       const idx = viewBtn.dataset.idx;
-      const tenant = sample[idx];
+      const tenant = tenantRecords[idx];
       // populate modal fields
       document.getElementById('teUnit').textContent = tenant.unit || '-';
       document.getElementById('teName').textContent = tenant.name || '-';
@@ -77,12 +81,12 @@ document.addEventListener('DOMContentLoaded', function(){
       };
     } else if(editBtn){
       const idx = editBtn.dataset.idx;
-      const tenant = sample[idx];
+      const tenant = tenantRecords[idx];
       openEditModalWith(tenant);
     } else if(deleteBtn){
       const idx = deleteBtn.dataset.idx;
       if(confirm('Are you sure you want to delete this tenant record?')){
-        sample.splice(idx, 1);
+        tenantRecords.splice(idx, 1);
         applyFilters();
       }
     }
@@ -600,7 +604,7 @@ document.addEventListener('DOMContentLoaded', function(){
     document.getElementById('editInfoLabel').textContent = tenant.name ? 'Edit Tenant Information' : 'Add Tenant Information';
 
     // remember which tenant index we're editing
-    editModalIndex = sample.indexOf(tenant);
+    editModalIndex = tenantRecords.indexOf(tenant);
     const editModal = bootstrap.Modal.getOrCreateInstance(document.getElementById('editInfoModal'));
     editModal.show();
     clearValidation();
@@ -887,7 +891,7 @@ document.addEventListener('DOMContentLoaded', function(){
   }
 
 
-  // submit edits: collect all fields and update sample array (demo)
+  // submit edits: collect all fields and update tenantRecords array (demo)
   let editModalIndex = -1;
   document.getElementById('submitEditBtn').addEventListener('click', function(){
     // on pages 1 and 2, navigate to next page
@@ -973,11 +977,11 @@ document.addEventListener('DOMContentLoaded', function(){
     updated.emergencyContact = get('fEmergencyContact');
     updated.emergencyList = get('fEmergencyList');
     updated.contact = [updated.emergencyName, updated.emergencyRelation, updated.emergencyContact].filter(Boolean).join(' | ');
-    if(editModalIndex >=0 && sample[editModalIndex]){
-      sample[editModalIndex] = Object.assign({}, sample[editModalIndex], updated);
+    if(editModalIndex >=0 && tenantRecords[editModalIndex]){
+      tenantRecords[editModalIndex] = Object.assign({}, tenantRecords[editModalIndex], updated);
     } else {
       // add new tenant
-      sample.push(updated);
+      tenantRecords.push(updated);
     }
     // refresh list and close modal
     applyFilters(); 
