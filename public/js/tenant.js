@@ -17,6 +17,7 @@ document.addEventListener('DOMContentLoaded', function(){
       const row = document.createElement('tr');
       row.innerHTML = `
         <td class="fw-semibold">${item.name}</td>
+        <td class="text-center">${item.tower || ''}</td>
         <td class="text-center">${item.unit}</td>
         <td class="text-center">${item.date}</td>
         <td class="text-center tenant-actions">
@@ -58,6 +59,7 @@ document.addEventListener('DOMContentLoaded', function(){
       const idx = viewBtn.dataset.idx;
       const tenant = tenantRecords[idx];
       // populate modal fields
+      document.getElementById('teTower').textContent = tenant.tower || '-';
       document.getElementById('teUnit').textContent = tenant.unit || '-';
       document.getElementById('teName').textContent = tenant.name || '-';
       document.getElementById('teContractStart').textContent = tenant.contractStart || '-';

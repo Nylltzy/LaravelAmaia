@@ -111,6 +111,7 @@
           <thead class="table-light">
             <tr>
               <th scope="col">Name</th>
+              <th scope="col" class="text-center">Tower</th>
               <th scope="col" class="text-center">Unit</th>
               <th scope="col" class="text-center">Date Registered</th>
               <th scope="col" class="text-center">Actions</th>
@@ -134,6 +135,7 @@
         </div>
         <div class="modal-body">
           <div class="owner-details row g-3">
+            <div class="col-12 col-md-6"><strong>Tower:</strong> <span id="owTower">-</span></div>
             <div class="col-12 col-md-6"><strong>Unit No:</strong> <span id="owUnit">-</span></div>
             <div class="col-12 col-md-6"><strong>Name:</strong> <span id="owName">-</span></div>
             <div class="col-12 col-md-6"><strong>Contract Started:</strong> <span id="owContractStart">-</span></div>

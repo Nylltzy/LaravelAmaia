@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="utf-8" />
@@ -111,6 +111,7 @@
           <thead class="table-light">
             <tr>
               <th scope="col">Name</th>
+              <th scope="col" class="text-center">Tower</th>
               <th scope="col" class="text-center">Unit</th>
               <th scope="col" class="text-center">Date Registered</th>
               <th scope="col" class="text-center">Actions</th>
@@ -134,6 +135,7 @@
         </div>
         <div class="modal-body">
           <div class="tenant-details row g-3">
+            <div class="col-12 col-md-6"><strong>Tower:</strong> <span id="teTower">-</span></div>
             <div class="col-12 col-md-6"><strong>Unit No:</strong> <span id="teUnit">-</span></div>
             <div class="col-12 col-md-6"><strong>Name:</strong> <span id="teName">-</span></div>
             <div class="col-12 col-md-6"><strong>Contract Started:</strong> <span id="teContractStart">-</span></div>
