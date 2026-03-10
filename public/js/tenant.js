@@ -1,4 +1,4 @@
-﻿document.addEventListener('DOMContentLoaded', function(){
+document.addEventListener('DOMContentLoaded', function(){
   const tenantList = document.getElementById('tenantList');
   const tenantRecords = [];
 
@@ -194,7 +194,7 @@
   }
 
   function syncKidsTableToHidden(){
-    const hidden = document.getElementById('fKids');
+    const hidden = document.getElementById('teKids');
     if(!hidden || !kidsTableBody) return;
     const rows = Array.from(kidsTableBody.querySelectorAll('tr'));
     const serialized = rows
@@ -257,7 +257,7 @@
   }
 
   function syncRelativesTableToHidden(){
-    const hidden = document.getElementById('fRelatives');
+    const hidden = document.getElementById('teRelatives');
     if(!hidden || !relativesTableBody) return;
     const rows = Array.from(relativesTableBody.querySelectorAll('tr'));
     const serialized = rows
@@ -320,7 +320,7 @@
   }
 
   function syncHelpersTableToHidden(){
-    const hidden = document.getElementById('fHelpers');
+    const hidden = document.getElementById('teHelpers');
     if(!hidden || !helpersTableBody) return;
     const rows = Array.from(helpersTableBody.querySelectorAll('tr'));
     const serialized = rows
@@ -377,7 +377,7 @@
   }
 
   function syncNeedsTableToHidden(){
-    const hidden = document.getElementById('fNeeds');
+    const hidden = document.getElementById('teNeeds');
     if(!hidden || !needsTableBody) return;
     const serialized = Array.from(needsTableBody.querySelectorAll('tr'))
       .map(row => ([
@@ -433,7 +433,7 @@
   }
 
   function syncVehiclesTableToHidden(){
-    const hidden = document.getElementById('fVehicles');
+    const hidden = document.getElementById('teVehicles');
     if(!hidden || !vehiclesTableBody) return;
     const serialized = Array.from(vehiclesTableBody.querySelectorAll('tr'))
       .map(row => ([
@@ -466,9 +466,9 @@
     if(!emergencyRowTemplate) return null;
     const row = emergencyRowTemplate.cloneNode(true);
     const data = values || [];
-    row.querySelector('.emergency-name').value = data[0] || '';
-    row.querySelector('.emergency-relation').value = data[1] || '';
-    row.querySelector('.emergency-contact').value = data[2] || '';
+    row.querySelector('.teEmergencyName').value = data[0] || '';
+    row.querySelector('.teEmergencyRelation').value = data[1] || '';
+    row.querySelector('.teEmergencyContact').value = data[2] || '';
     return row;
   }
 
@@ -493,16 +493,16 @@
   }
 
   function syncEmergencyTable(){
-    const listHidden = document.getElementById('fEmergencyList');
-    const nameHidden = document.getElementById('fEmergencyName');
-    const relationHidden = document.getElementById('fEmergencyRelation');
-    const contactHidden = document.getElementById('fEmergencyContact');
+    const listHidden = document.getElementById('teEmergencyList');
+    const nameHidden = document.getElementById('teEmergencyName');
+    const relationHidden = document.getElementById('teEmergencyRelation');
+    const contactHidden = document.getElementById('teEmergencyContact');
     if(!emergencyTableBody) return;
     const rows = Array.from(emergencyTableBody.querySelectorAll('tr'))
       .map(row => ([
-        row.querySelector('.emergency-name').value.trim(),
-        row.querySelector('.emergency-relation').value.trim(),
-        row.querySelector('.emergency-contact').value.trim()
+        row.querySelector('.teEmergencyName').value.trim(),
+        row.querySelector('.teEmergencyRelation').value.trim(),
+        row.querySelector('.teEmergencyContact').value.trim()
       ]))
       .filter(parts => parts.some(Boolean));
     if(listHidden) listHidden.value = rows.map(parts => parts.join('|')).join('\n');
@@ -531,70 +531,69 @@
     }
 
     // page 1
-    setVal('fTower', tenant.tower);
-    setVal('fUnit', tenant.unit);
-    setVal('fParking', tenant.parking);
-    setVal('fContractStart', tenant.contractStart);
-    setVal('fContractEnd', tenant.contractEnd);
-    setVal('fTitle', tenant.title);
-    setVal('fLast', tenant.last || tenant.name);
-    setVal('fFirst', tenant.first);
-    setVal('fMiddle', tenant.middle);
-    setVal('fBirth', tenant.birth);
-    setVal('fGender', tenant.gender);
-    setVal('fCivil', tenant.civil);
-    setVal('fNationality', tenant.nationality);
-    setVal('fCompany', tenant.company);
-    setVal('fProfession', tenant.profession);
-    setVal('fTIN', tenant.tin);
-    setVal('fACR', tenant.acr);
+    setVal('teTower', tenant.tower);
+    setVal('teUnit', tenant.unit);
+    setVal('teParking', tenant.parking);
+    setVal('teContractStart', tenant.contractStart);
+    setVal('teContractEnd', tenant.contractEnd);
+    setVal('teTitle', tenant.title);
+    setVal('teLast', tenant.last || tenant.name);
+    setVal('teFirst', tenant.first);
+    setVal('teMiddle', tenant.middle);
+    setVal('teBirth', tenant.birth);
+    setVal('teCivil', tenant.civil);
+    setVal('teNationality', tenant.nationality);
+    setVal('teCompany', tenant.company);
+    setVal('teProfession', tenant.profession);
+    setVal('teTIN', tenant.tin);
+    setVal('teACR', tenant.acr);
 
     // page 1 (continued): addresses/contacts
-    setVal('fPermanent', tenant.permanent);
-    setVal('fMailing', tenant.mailing);
-    setVal('fMobile', tenant.mobile);
-    setVal('fHome', tenant.home);
-    setVal('fWork', tenant.work);
-    setVal('fEmailPersonal', tenant.emailPersonal);
-    setVal('fEmailWork', tenant.emailWork);
-    setVal('fHobbies', tenant.hobbies);
-    setVal('fSports', tenant.sports);
+    setVal('tePermanent', tenant.permanent);
+    setVal('teMailing', tenant.mailing);
+    setVal('teMobile', tenant.mobile);
+    setVal('teHome', tenant.home);
+    setVal('teWork', tenant.work);
+    setVal('teEmailPersonal', tenant.emailPersonal);
+    setVal('teEmailWork', tenant.emailWork);
+    setVal('teHobbies', tenant.hobbies);
+    setVal('teSports', tenant.sports);
 
     // page 2 (spouse data)
-    setVal('fSpTitle', tenant.spouseTitle);
-    setVal('fSpLast', tenant.spouseLast);
-    setVal('fSpFirst', tenant.spouseFirst);
-    setVal('fSpMiddle', tenant.spouseMiddle);
-    setVal('fSpBirth', tenant.spouseBirth);
-    setVal('fSpGender', tenant.spouseGender);
-    setVal('fSpCivil', tenant.spouseCivil);
-    setVal('fSpNationality', tenant.spouseNationality);
-    setVal('fSpCompany', tenant.spouseCompany);
-    setVal('fSpProfession', tenant.spouseProfession);
-    setVal('fSpTIN', tenant.spouseTIN);
-    setVal('fSpMobile', tenant.spouseMobile);
-    setVal('fSpHome', tenant.spouseHome);
-    setVal('fSpWork', tenant.spouseWork);
-    setVal('fSpEmailPersonal', tenant.spouseEmailPersonal);
-    setVal('fSpEmailWork', tenant.spouseEmailWork);
-    setVal('fSpHobbies', tenant.spouseHobbies);
-    setVal('fSpSports', tenant.spouseSports);
+    setVal('teSpouseTitle', tenant.spouseTitle);
+    setVal('teSpouseLast', tenant.spouseLast);
+    setVal('teSpouseFirst', tenant.spouseFirst);
+    setVal('teSpouseMiddle', tenant.spouseMiddle);
+    setVal('teSpouseBirth', tenant.spouseBirth);
+    setVal('teSpouseGender', tenant.spouseGender);
+    setVal('teSpouseCivil', tenant.spouseCivil);
+    setVal('teSpouseNationality', tenant.spouseNationality);
+    setVal('teSpouseCompany', tenant.spouseCompany);
+    setVal('teSpouseProfession', tenant.spouseProfession);
+    setVal('teSpouseTIN', tenant.spouseTIN);
+    setVal('teSpouseMobile', tenant.spouseMobile);
+    setVal('teSpouseHome', tenant.spouseHome);
+    setVal('teSpouseWork', tenant.spouseWork);
+    setVal('teSpouseEmailPersonal', tenant.spouseEmailPersonal);
+    setVal('teSpouseEmailWork', tenant.spouseEmailWork);
+    setVal('teSpouseHobbies', tenant.spouseHobbies);
+    setVal('teSpouseSports', tenant.spouseSports);
 
     // page 3
-    setVal('fKids', tenant.kids);
+    setVal('teKids', tenant.kids);
     fillKidsTableFromHidden(tenant.kids);
-    setVal('fRelatives', tenant.relatives);
+    setVal('teRelatives', tenant.relatives);
     fillRelativesTableFromHidden(tenant.relatives);
-    setVal('fHelpers', tenant.helpers);
+    setVal('teHelpers', tenant.helpers);
     fillHelpersTableFromHidden(tenant.helpers);
-    setVal('fNeeds', tenant.needs);
+    setVal('teNeeds', tenant.needs);
     fillNeedsTableFromHidden(tenant.needs);
-    setVal('fVehicles', tenant.vehicles);
+    setVal('teVehicles', tenant.vehicles);
     fillVehiclesTableFromHidden(tenant.vehicles);
-    setVal('fEmergencyList', tenant.emergencyList);
-    setVal('fEmergencyName', tenant.emergencyName);
-    setVal('fEmergencyRelation', tenant.emergencyRelation);
-    setVal('fEmergencyContact', tenant.emergencyContact);
+    setVal('teEmergencyList', tenant.emergencyList);
+    setVal('teEmergencyName', tenant.emergencyName);
+    setVal('teEmergencyRelation', tenant.emergencyRelation);
+    setVal('teEmergencyContact', tenant.emergencyContact);
     fillEmergencyTable(tenant.emergencyList, tenant.emergencyName, tenant.emergencyRelation, tenant.emergencyContact);
 
     // reset pagination
@@ -681,7 +680,7 @@
       if(invalid) isValid = false;
     });
 
-    const birth = page1.querySelector('#fBirth');
+    const birth = page1.querySelector('#teBirth');
     if(birth && birth.value){
       const today = new Date().toISOString().split('T')[0];
       const badBirth = birth.value > today;
@@ -689,8 +688,8 @@
       if(badBirth) isValid = false;
     }
 
-    const contractStart = page1.querySelector('#fContractStart');
-    const contractEnd = page1.querySelector('#fContractEnd');
+    const contractStart = page1.querySelector('#teContractStart');
+    const contractEnd = page1.querySelector('#teContractEnd');
     if(contractStart && contractEnd && contractStart.value && contractEnd.value){
       const badRange = contractEnd.value < contractStart.value;
       setInvalid(contractStart, badRange, 'Contract end must be on or after contract start.');
@@ -698,49 +697,49 @@
       if(badRange) isValid = false;
     }
 
-    const tin = page1.querySelector('#fTIN');
+    const tin = page1.querySelector('#teTIN');
     if(tin){
       const badTin = tin.value.trim() !== '' && !isValidTin(tin.value);
       setInvalid(tin, badTin, 'TIN must be 12 digits in XXX-XXX-XXX-XXX format.');
       if(badTin) isValid = false;
     }
 
-    const acr = page1.querySelector('#fACR');
+    const acr = page1.querySelector('#teACR');
     if(acr){
       const badAcr = acr.value.trim() !== '' && !isValidTin(acr.value);
       setInvalid(acr, badAcr, 'ACR must be 12 digits in XXX-XXX-XXX-XXX format.');
       if(badAcr) isValid = false;
     }
 
-    const mobile = page1.querySelector('#fMobile');
+    const mobile = page1.querySelector('#teMobile');
     if(mobile){
       const badMobile = mobile.value.trim() !== '' && !isValidPhone(mobile.value, true);
       setInvalid(mobile, badMobile, 'Mobile must be in 09XXXXXXXXX format.');
       if(badMobile) isValid = false;
     }
 
-    const home = page1.querySelector('#fHome');
+    const home = page1.querySelector('#teHome');
     if(home){
       const badHome = home.value.trim() !== '' && !isValidPhone(home.value, false);
       setInvalid(home, badHome, 'Phone must contain 7 to 15 digits.');
       if(badHome) isValid = false;
     }
 
-    const work = page1.querySelector('#fWork');
+    const work = page1.querySelector('#teWork');
     if(work){
       const badWork = work.value.trim() !== '' && !isValidPhone(work.value, false);
       setInvalid(work, badWork, 'Phone must contain 7 to 15 digits.');
       if(badWork) isValid = false;
     }
 
-    const emailPersonal = page1.querySelector('#fEmailPersonal');
+    const emailPersonal = page1.querySelector('#teEmailPersonal');
     if(emailPersonal){
       const badEmail = emailPersonal.value.trim() !== '' && !isValidEmail(emailPersonal.value.trim());
       setInvalid(emailPersonal, badEmail, 'Enter a valid email address.');
       if(badEmail) isValid = false;
     }
 
-    const emailWork = page1.querySelector('#fEmailWork');
+    const emailWork = page1.querySelector('#teEmailWork');
     if(emailWork){
       const badEmail = emailWork.value.trim() !== '' && !isValidEmail(emailWork.value.trim());
       setInvalid(emailWork, badEmail, 'Enter a valid email address.');
@@ -758,7 +757,7 @@
     const spouseFields = Array.from(page2.querySelectorAll('input'));
     const hasAnySpouseData = spouseFields.some(input => (input.value || '').trim() !== '');
 
-    const requiredWhenUsed = ['fSpLast', 'fSpFirst', 'fSpMobile'];
+    const requiredWhenUsed = ['teSpouseLast', 'teSpouseFirst', 'teSpouseMobile'];
     requiredWhenUsed.forEach(id => {
       const input = page2.querySelector('#' + id);
       if(!input) return;
@@ -768,7 +767,7 @@
       if(missing) isValid = false;
     });
 
-    const spBirth = page2.querySelector('#fSpBirth');
+    const spBirth = page2.querySelector('#teSpouseBirth');
     if(spBirth && spBirth.value){
       const today = new Date().toISOString().split('T')[0];
       const badBirth = spBirth.value > today;
@@ -776,42 +775,42 @@
       if(badBirth) isValid = false;
     }
 
-    const spTIN = page2.querySelector('#fSpTIN');
+    const spTIN = page2.querySelector('#teSpouseTIN');
     if(spTIN){
       const badTin = spTIN.value.trim() !== '' && !isValidTin(spTIN.value);
       setInvalid(spTIN, badTin, 'TIN must be 12 digits in XXX-XXX-XXX-XXX format.');
       if(badTin) isValid = false;
     }
 
-    const spMobile = page2.querySelector('#fSpMobile');
+    const spMobile = page2.querySelector('#teSpouseMobile');
     if(spMobile){
       const badPhone = spMobile.value.trim() !== '' && !isValidPhone(spMobile.value, true);
       setInvalid(spMobile, badPhone, 'Mobile must be in 09XXXXXXXXX format.');
       if(badPhone) isValid = false;
     }
 
-    const spHome = page2.querySelector('#fSpHome');
+    const spHome = page2.querySelector('#teSpouseHome');
     if(spHome){
       const badPhone = spHome.value.trim() !== '' && !isValidPhone(spHome.value, false);
       setInvalid(spHome, badPhone, 'Phone must contain 7 to 15 digits.');
       if(badPhone) isValid = false;
     }
 
-    const spWork = page2.querySelector('#fSpWork');
+    const spWork = page2.querySelector('#teSpouseWork');
     if(spWork){
       const badPhone = spWork.value.trim() !== '' && !isValidPhone(spWork.value, false);
       setInvalid(spWork, badPhone, 'Phone must contain 7 to 15 digits.');
       if(badPhone) isValid = false;
     }
 
-    const spEmailPersonal = page2.querySelector('#fSpEmailPersonal');
+    const spEmailPersonal = page2.querySelector('#teSpouseEmailPersonal');
     if(spEmailPersonal){
       const badEmail = spEmailPersonal.value.trim() !== '' && !isValidEmail(spEmailPersonal.value.trim());
       setInvalid(spEmailPersonal, badEmail, 'Enter a valid email address.');
       if(badEmail) isValid = false;
     }
 
-    const spEmailWork = page2.querySelector('#fSpEmailWork');
+    const spEmailWork = page2.querySelector('#teSpouseEmailWork');
     if(spEmailWork){
       const badEmail = spEmailWork.value.trim() !== '' && !isValidEmail(spEmailWork.value.trim());
       setInvalid(spEmailWork, badEmail, 'Enter a valid email address.');
@@ -864,7 +863,7 @@
       input.dataset.validationBound = '1';
     });
 
-    ['fTIN', 'fACR', 'fSpTIN'].forEach(id => {
+    ['teTIN', 'teACR', 'teSpouseTIN'].forEach(id => {
       const input = document.querySelector('#editInfoModal #' + id);
       if(!input || input.dataset.idFormatBound === '1') return;
       input.addEventListener('input', function(){
@@ -919,63 +918,63 @@
       return el ? el.value : '';
     };
     const updated = {
-      tower: get('fTower'),
-      unit: get('fUnit'),
-      parking: get('fParking'),
-      contractStart: get('fContractStart'),
-      contractEnd: get('fContractEnd'),
-      name: [get('fTitle'), get('fFirst'), get('fMiddle'), get('fLast')].filter(Boolean).join(' '),
+      tower: get('teTower'),
+      unit: get('teUnit'),
+      parking: get('teParking'),
+      contractStart: get('teContractStart'),
+      contractEnd: get('teContractEnd'),
+      name: [get('teTitle'), get('teFirst'), get('teMiddle'), get('teLast')].filter(Boolean).join(' '),
       date: new Date().toISOString().split('T')[0], // today's date
-      title: get('fTitle'),
-      last: get('fLast'),
-      first: get('fFirst'),
-      middle: get('fMiddle'),
-      birth: get('fBirth'),
-      civil: get('fCivil'),
-      nationality: get('fNationality'),
-      company: get('fCompany'),
-      profession: get('fProfession'),
-      tin: get('fTIN'),
-      acr: get('fACR'),
-      permanent: get('fPermanent'),
-      mailing: get('fMailing'),
-      mobile: get('fMobile'),
-      home: get('fHome'),
-      work: get('fWork'),
-      emailPersonal: get('fEmailPersonal'),
-      emailWork: get('fEmailWork'),
-      hobbies: get('fHobbies'),
-      sports: get('fSports'),
+      title: get('teTitle'),
+      last: get('teLast'),
+      first: get('teFirst'),
+      middle: get('teMiddle'),
+      birth: get('teBirth'),
+      civil: get('teCivil'),
+      nationality: get('teNationality'),
+      company: get('teCompany'),
+      profession: get('teProfession'),
+      tin: get('teTIN'),
+      acr: get('teACR'),
+      permanent: get('tePermanent'),
+      mailing: get('teMailing'),
+      mobile: get('teMobile'),
+      home: get('teHome'),
+      work: get('teWork'),
+      emailPersonal: get('teEmailPersonal'),
+      emailWork: get('teEmailWork'),
+      hobbies: get('teHobbies'),
+      sports: get('teSports'),
       // spouse
-      spouseTitle: get('fSpTitle'),
-      spouseLast: get('fSpLast'),
-      spouseFirst: get('fSpFirst'),
-      spouseMiddle: get('fSpMiddle'),
-      spouseBirth: get('fSpBirth'),
-      spouseGender: get('fSpGender'),
-      spouseCivil: get('fSpCivil'),
-      spouseNationality: get('fSpNationality'),
-      spouseCompany: get('fSpCompany'),
-      spouseProfession: get('fSpProfession'),
-      spouseTIN: get('fSpTIN'),
-      spouseMobile: get('fSpMobile'),
-      spouseHome: get('fSpHome'),
-      spouseWork: get('fSpWork'),
-      spouseEmailPersonal: get('fSpEmailPersonal'),
-      spouseEmailWork: get('fSpEmailWork'),
-      spouseHobbies: get('fSpHobbies'),
-      spouseSports: get('fSpSports'),
-      kids: get('fKids'),
-      relatives: get('fRelatives'),
-      helpers: get('fHelpers'),
-      needs: get('fNeeds'),
-      vehicles: get('fVehicles')
+      spouseTitle: get('teSpouseTitle'),
+      spouseLast: get('teSpouseLast'),
+      spouseFirst: get('teSpouseFirst'),
+      spouseMiddle: get('teSpouseMiddle'),
+      spouseBirth: get('teSpouseBirth'),
+      spouseGender: get('teSpouseGender'),
+      spouseCivil: get('teSpouseCivil'),
+      spouseNationality: get('teSpouseNationality'),
+      spouseCompany: get('teSpouseCompany'),
+      spouseProfession: get('teSpouseProfession'),
+      spouseTIN: get('teSpouseTIN'),
+      spouseMobile: get('teSpouseMobile'),
+      spouseHome: get('teSpouseHome'),
+      spouseWork: get('teSpouseWork'),
+      spouseEmailPersonal: get('teSpouseEmailPersonal'),
+      spouseEmailWork: get('teSpouseEmailWork'),
+      spouseHobbies: get('teSpouseHobbies'),
+      spouseSports: get('teSpouseSports'),
+      kids: get('teKids'),
+      relatives: get('teRelatives'),
+      helpers: get('teHelpers'),
+      needs: get('teNeeds'),
+      vehicles: get('teVehicles')
     };
     // emergency contact
-    updated.emergencyName = get('fEmergencyName');
-    updated.emergencyRelation = get('fEmergencyRelation');
-    updated.emergencyContact = get('fEmergencyContact');
-    updated.emergencyList = get('fEmergencyList');
+    updated.emergencyName = get('teEmergencyName');
+    updated.emergencyRelation = get('teEmergencyRelation');
+    updated.emergencyContact = get('teEmergencyContact');
+    updated.emergencyList = get('teEmergencyList');
     updated.contact = [updated.emergencyName, updated.emergencyRelation, updated.emergencyContact].filter(Boolean).join(' | ');
     if(editModalIndex >=0 && tenantRecords[editModalIndex]){
       tenantRecords[editModalIndex] = Object.assign({}, tenantRecords[editModalIndex], updated);
@@ -990,3 +989,4 @@
   });
 
 });
+
