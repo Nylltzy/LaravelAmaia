@@ -176,28 +176,8 @@
       </div>
     </main>
   </div>
-
   <script src="{{ asset('bootstrap_v5.3.8/js/bootstrap.bundle.min.js') }}"></script>
   <script src="{{ asset('js/sidebar.js') }}"></script>
-  <script>
-    document.addEventListener('DOMContentLoaded', function () {
-      const passwordInput = document.getElementById('password');
-      const confirmInput = document.getElementById('password_confirmation');
-      const feedback = document.getElementById('password_mismatch_feedback');
-
-      function checkMatch() {
-        const mismatch = confirmInput.value !== '' && passwordInput.value !== confirmInput.value;
-        confirmInput.classList.toggle('is-invalid', mismatch);
-        if (feedback) {
-          feedback.classList.toggle('d-none', !mismatch);
-        }
-      }
-
-      if (passwordInput && confirmInput) {
-        passwordInput.addEventListener('input', checkMatch);
-        confirmInput.addEventListener('input', checkMatch);
-      }
-    });
-  </script>
+  <script src="{{ asset('js/settings.js') }}"></script>
 </body>
 </html>
