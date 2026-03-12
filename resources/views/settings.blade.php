@@ -126,6 +126,20 @@
                 <form method="POST" action="{{ route('settings.password.update') }}">
                   @csrf
                   <div class="mb-3">
+                    <label for="current_password" class="form-label fw-semibold">Current Password</label>
+                    <input
+                      type="password"
+                      id="current_password"
+                      name="current_password"
+                      class="form-control @error('current_password') is-invalid @enderror"
+                      required
+                      autocomplete="current-password"
+                    />
+                    @error('current_password')
+                      <div class="invalid-feedback">{{ $message }}</div>
+                    @enderror
+                  </div>
+                  <div class="mb-3">
                     <label for="password" class="form-label fw-semibold">New Password</label>
                     <input
                       type="password"
@@ -133,6 +147,7 @@
                       name="password"
                       class="form-control @error('password') is-invalid @enderror"
                       required
+                      autocomplete="new-password"
                     />
                     @error('password')
                       <div class="invalid-feedback">{{ $message }}</div>
@@ -146,7 +161,9 @@
                       name="password_confirmation"
                       class="form-control"
                       required
+                      autocomplete="new-password"
                     />
+                    <div id="password_mismatch_feedback" class="invalid-feedback d-none">Passwords do not match.</div>
                   </div>
                   <button type="submit" class="btn btn-success" @if(!$admin) disabled @endif>
                     Save Password
@@ -162,5 +179,25 @@
 
   <script src="{{ asset('bootstrap_v5.3.8/js/bootstrap.bundle.min.js') }}"></script>
   <script src="{{ asset('js/sidebar.js') }}"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', function () {
+      const passwordInput = document.getElementById('password');
+      const confirmInput = document.getElementById('password_confirmation');
+      const feedback = document.getElementById('password_mismatch_feedback');
+
+      function checkMatch() {
+        const mismatch = confirmInput.value !== '' && passwordInput.value !== confirmInput.value;
+        confirmInput.classList.toggle('is-invalid', mismatch);
+        if (feedback) {
+          feedback.classList.toggle('d-none', !mismatch);
+        }
+      }
+
+      if (passwordInput && confirmInput) {
+        passwordInput.addEventListener('input', checkMatch);
+        confirmInput.addEventListener('input', checkMatch);
+      }
+    });
+  </script>
 </body>
 </html>

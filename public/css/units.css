@@ -13,6 +13,21 @@
   justify-content: center;
 }
 
+.unit-overview-cards .card:nth-child(1) h3,
+.unit-overview-cards .card:nth-child(1) .text-success {
+  color: #198754 !important; /* green for Total Units */
+}
+
+.unit-overview-cards .card:nth-child(2) h3,
+.unit-overview-cards .card:nth-child(2) .text-success {
+  color: #0d6efd !important; /* blue for Occupied */
+}
+
+.unit-overview-cards .card:nth-child(3) h3,
+.unit-overview-cards .card:nth-child(3) .text-success {
+  color: #f4b400 !important; /* yellow for Vacant */
+}
+
 .unit-tower-filter {
   width: 170px;
   flex: 0 0 170px;

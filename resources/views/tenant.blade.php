@@ -413,7 +413,7 @@
               <div class="mb-3">
                 <label for="teSpouseGender" class="form-label fw-bold">Gender:</label>
                 <input type="text" id="teSpouseGender" name="spouseGender" class="form-control">
-              </div>
+              </div>            
               <div class="mb-3">
                 <label for="teSpouseCivil" class="form-label fw-bold">Civil Status:</label>
                 <input type="text" id="teSpouseCivil" name="spouseCivil" class="form-control">

@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\UpdateAdminEmailRequest;
 use App\Http\Requests\UpdateAdminPasswordRequest;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -45,7 +46,7 @@ class SettingsController extends Controller
                 ->withErrors(['password' => 'Admin account not found.']);
         }
 
-        $admin->password = $request->validated('password');
+        $admin->password = Hash::make($request->validated('password'));
         $admin->save();
 
         return redirect()
