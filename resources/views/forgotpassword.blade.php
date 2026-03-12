@@ -29,8 +29,9 @@
                                     <div id="emailHelp" class="form-text text-danger d-none">Please enter a valid email.</div>
                                 </div>
 
-                                <div class="d-grid">
-                                    <button id="continueBtn" type="button" class="btn btn-continue">Continue</button>
+                                <div class="d-flex gap-2 flex-wrap">
+                                    <button id="continueBtn" type="button" class="btn btn-continue flex-fill">Continue</button>
+                                    <a href="{{ route('login') }}" class="btn btn-outline-secondary flex-fill text-center">Back to Login</a>
                                 </div>
 
                                 <div id="authMessage" class="mt-3"></div>
