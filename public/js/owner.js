@@ -632,9 +632,24 @@ document.addEventListener('DOMContentLoaded', function(){
   }
 
   function isValidPhone(value, strictMobile){
-    const clean = (value || '').replace(/[^\d+]/g, '');
-    if(strictMobile) return /^09\d{9}$/.test(clean);
-    return /^\+?\d{7,15}$/.test(clean);
+    const clean = (value || '').replace(/\D/g, '');
+    return /^09\d{9}$/.test(clean);
+  }
+  function bindPhoneSanitizers(){
+    const ids = ['owMobile','owHome','owWork','owSpMobile','owSpHome','owSpWork'];
+    ids.forEach(id => {
+      const input = document.querySelector('#editInfoModal #' + id);
+      if(!input || input.dataset.phoneSanitized === '1') return;
+      input.addEventListener('input', function(){
+        const digits = (this.value || '').replace(/\D/g, '').slice(0, 11);
+        if(this.value !== digits) this.value = digits;
+      });
+      input.setAttribute('maxlength','11');
+      input.setAttribute('minlength','11');
+      input.setAttribute('inputmode','numeric');
+      input.setAttribute('pattern','09\\d{9}');
+      input.dataset.phoneSanitized = '1';
+    });
   }
 
   function setInvalid(input, invalid, message){
@@ -703,14 +718,14 @@ document.addEventListener('DOMContentLoaded', function(){
     const home = page1.querySelector('#owHome');
     if(home){
       const badHome = home.value.trim() !== '' && !isValidPhone(home.value, false);
-      setInvalid(home, badHome, 'Phone must contain 7 to 15 digits.');
+      setInvalid(home, badHome, 'Phone must be in 09XXXXXXXXX format.');
       if(badHome) isValid = false;
     }
 
     const work = page1.querySelector('#owWork');
     if(work){
       const badWork = work.value.trim() !== '' && !isValidPhone(work.value, false);
-      setInvalid(work, badWork, 'Phone must contain 7 to 15 digits.');
+      setInvalid(work, badWork, 'Phone must be in 09XXXXXXXXX format.');
       if(badWork) isValid = false;
     }
 
@@ -774,14 +789,14 @@ document.addEventListener('DOMContentLoaded', function(){
     const spHome = page2.querySelector('#owSpHome');
     if(spHome){
       const badPhone = spHome.value.trim() !== '' && !isValidPhone(spHome.value, false);
-      setInvalid(spHome, badPhone, 'Phone must contain 7 to 15 digits.');
+      setInvalid(spHome, badPhone, 'Phone must be in 09XXXXXXXXX format.');
       if(badPhone) isValid = false;
     }
 
     const spWork = page2.querySelector('#owSpWork');
     if(spWork){
       const badPhone = spWork.value.trim() !== '' && !isValidPhone(spWork.value, false);
-      setInvalid(spWork, badPhone, 'Phone must contain 7 to 15 digits.');
+      setInvalid(spWork, badPhone, 'Phone must be in 09XXXXXXXXX format.');
       if(badPhone) isValid = false;
     }
 
@@ -818,6 +833,7 @@ document.addEventListener('DOMContentLoaded', function(){
   }
 
   function clearValidation(){
+    bindPhoneSanitizers();
     const inputs = document.querySelectorAll('#editInfoModal .edit-page[data-page="1"] input, #editInfoModal .edit-page[data-page="2"] input, #editInfoModal input[required]');
     inputs.forEach(input => {
       input.classList.remove('is-invalid');

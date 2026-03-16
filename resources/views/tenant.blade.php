@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="utf-8" />
@@ -93,8 +93,8 @@
             <option value="C">Tower C</option>
           </select>
           <select id="sortOrder" class="form-select form-select-sm">
-            <option value="newest">Newest → Oldest</option>
-            <option value="oldest">Oldest → Newest</option>
+            <option value="newest">Newest ? Oldest</option>
+            <option value="oldest">Oldest ? Newest</option>
           </select>
             </div>
           </div>
@@ -361,15 +361,15 @@
               </div>
               <div class="mb-3">
                 <label for="teMobile" class="form-label fw-bold">Mobile Phone No.:</label>
-                <input type="tel" id="teMobile" name="mobile" required class="form-control">
+                <input type="tel" id="teMobile" name="mobile" required class="form-control" pattern="09\d{9}" minlength="11" maxlength="11" inputmode="numeric">
               </div>
               <div class="mb-3">
                 <label for="teHome" class="form-label fw-bold">Home Phone No.:</label>
-                <input type="tel" id="teHome" name="home" required class="form-control">
+                <input type="tel" id="teHome" name="home" required class="form-control" pattern="09\d{9}" minlength="11" maxlength="11" inputmode="numeric">
               </div>
               <div class="mb-3">
                 <label for="teWork" class="form-label fw-bold">Work Phone No.:</label>
-                <input type="tel" id="teWork" name="work" required class="form-control">
+                <input type="tel" id="teWork" name="work" required class="form-control" pattern="09\d{9}" minlength="11" maxlength="11" inputmode="numeric">
               </div>
               <div class="mb-3">
                 <label for="teEmailPersonal" class="form-label fw-bold">Personal E-mail Address:</label>
@@ -436,15 +436,15 @@
               </div>
               <div class="mb-3">
                 <label for="teSpouseMobile" class="form-label fw-bold">Mobile Phone No.:</label>
-                <input type="tel" id="teSpouseMobile" name="spouseMobile" class="form-control">
+                <input type="tel" id="teSpouseMobile" name="spouseMobile" class="form-control" pattern="09\d{9}" minlength="11" maxlength="11" inputmode="numeric">
               </div>
               <div class="mb-3">
                 <label for="teSpouseHome" class="form-label fw-bold">Home Phone No.:</label>
-                <input type="tel" id="teSpouseHome" name="spouseHome" class="form-control">
+                <input type="tel" id="teSpouseHome" name="spouseHome" class="form-control" pattern="09\d{9}" minlength="11" maxlength="11" inputmode="numeric">
               </div>
               <div class="mb-3">
                 <label for="teSpouseWork" class="form-label fw-bold">Work Phone No.:</label>
-                <input type="tel" id="teSpouseWork" name="spouseWork" class="form-control">
+                <input type="tel" id="teSpouseWork" name="spouseWork" class="form-control" pattern="09\d{9}" minlength="11" maxlength="11" inputmode="numeric">
               </div>
               <div class="mb-3">
                 <label for="teSpouseEmailPersonal" class="form-label fw-bold">Personal E-mail Address:</label>

@@ -361,15 +361,15 @@
               </div>
               <div class="mb-3">
                 <label for="owMobile" class="form-label fw-bold">Mobile Phone No.:</label>
-                <input type="tel" id="owMobile" name="mobile" required class="form-control">
+                <input type="tel" id="owMobile" name="mobile" required class="form-control" pattern="09\d{9}" minlength="11" maxlength="11" inputmode="numeric">
               </div>
               <div class="mb-3">
                 <label for="owHome" class="form-label fw-bold">Home Phone No.:</label>
-                <input type="tel" id="owHome" name="home" required class="form-control">
+                <input type="tel" id="owHome" name="home" required class="form-control" pattern="09\d{9}" minlength="11" maxlength="11" inputmode="numeric">
               </div>
               <div class="mb-3">
                 <label for="owWork" class="form-label fw-bold">Work Phone No.:</label>
-                <input type="tel" id="owWork" name="work" required class="form-control">
+                <input type="tel" id="owWork" name="work" required class="form-control" pattern="09\d{9}" minlength="11" maxlength="11" inputmode="numeric">
               </div>
               <div class="mb-3">
                 <label for="owEmailPersonal" class="form-label fw-bold">Personal E-mail Address:</label>
@@ -436,15 +436,15 @@
               </div>
               <div class="mb-3">
                 <label for="owSpMobile" class="form-label fw-bold">Mobile Phone No.:</label>
-                <input type="tel" id="owSpMobile" name="spouseMobile" class="form-control">
+                <input type="tel" id="owSpMobile" name="spouseMobile" class="form-control" pattern="09\d{9}" minlength="11" maxlength="11" inputmode="numeric">
               </div>
               <div class="mb-3">
                 <label for="owSpHome" class="form-label fw-bold">Home Phone No.:</label>
-                <input type="tel" id="owSpHome" name="spouseHome" class="form-control">
+                <input type="tel" id="owSpHome" name="spouseHome" class="form-control" pattern="09\d{9}" minlength="11" maxlength="11" inputmode="numeric">
               </div>
               <div class="mb-3">
                 <label for="owSpWork" class="form-label fw-bold">Work Phone No.:</label>
-                <input type="tel" id="owSpWork" name="spouseWork" class="form-control">
+                <input type="tel" id="owSpWork" name="spouseWork" class="form-control" pattern="09\d{9}" minlength="11" maxlength="11" inputmode="numeric">
               </div>
               <div class="mb-3">
                 <label for="owSpEmailPersonal" class="form-label fw-bold">Personal E-mail Address:</label>

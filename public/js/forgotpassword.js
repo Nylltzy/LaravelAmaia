@@ -12,9 +12,9 @@
     let resendSecondsLeft = 0;
 
     function isValidEmail(v){
-        return typeof v === 'string' && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);
+        // basic email shape check: non-whitespace before/after @ and at least one dot in the domain
+        return typeof v === "string" && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);
     }
-
     let touchedEmail = false;
 
     function validate(){
@@ -127,7 +127,7 @@
                             if (verifyMsgArea) verifyMsgArea.innerHTML = '<div class="alert alert-warning py-2">Please enter the verification code.</div>';
                             return;
                         }
-                        if (!/^\d{6}$/.test(code)) {
+                        if (!/^\\d{6}$/.test(code)) {
                             if (verifyMsgArea) verifyMsgArea.innerHTML = '<div class="alert alert-warning py-2">Verification code must be 6 digits.</div>';
                             return;
                         }
