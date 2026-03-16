@@ -96,8 +96,15 @@
         const data = await res.json().catch(() => ({}));
         if (!res.ok) {
             const errs = data.errors ? Object.values(data.errors).flat().join(' ') : '';
-            const msg = data.message || 'Unable to complete request.';
-            throw new Error([msg, errs].filter(Boolean).join(' '));
+            let msg = data.message || 'Unable to complete request.';
+            if (errs) {
+                if (errs.trim() === msg.trim()) {
+                    msg = `${msg} Please try again.`;
+                } else {
+                    msg = `${msg} ${errs}`;
+                }
+            }
+            throw new Error(msg);
         }
         return data;
     }
