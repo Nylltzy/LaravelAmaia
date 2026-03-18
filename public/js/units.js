@@ -1,4 +1,4 @@
-﻿document.addEventListener('DOMContentLoaded', function(){
+document.addEventListener('DOMContentLoaded', function(){
   const tbody = document.querySelector('table tbody');
   const editUnitModalEl = document.getElementById('editUnitModal');
   const editUnitModal = editUnitModalEl ? new bootstrap.Modal(editUnitModalEl) : null;
@@ -353,7 +353,7 @@
           <div class="doc-thumb ${thumbClass}"><i class="bi ${getDocIcon(category, type)}"></i></div>
           <div class="doc-info">
             <div class="doc-title">${doc.title || 'Untitled Document'}</div>
-            <div class="doc-meta">${doc.type || 'FILE'} â€¢ ${doc.size || '-'} â€¢ Uploaded ${doc.uploaded || '-'}</div>
+            <div class="doc-meta">${doc.type || 'FILE'} • ${doc.size || '-'} • Uploaded ${doc.uploaded || '-'}</div>
             <span class="badge text-bg-light border">${(category || 'general').charAt(0).toUpperCase() + (category || 'general').slice(1)}</span>
           </div>
           <div class="doc-actions">
@@ -466,3 +466,6 @@
     });
   }
 });
+
+
+

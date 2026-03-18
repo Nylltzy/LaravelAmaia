@@ -37,7 +37,6 @@
 .sidebar-link i {
   font-size: 1rem;
 }
-
 .sidebar-link:hover,
 .sidebar-link.active {
   background: rgba(255, 255, 255, 0.16);
@@ -77,3 +76,4 @@
     padding-bottom: 1rem;
   }
 }
+

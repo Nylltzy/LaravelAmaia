@@ -20,11 +20,18 @@ Route::middleware('guest')->group(function (): void {
 });
 
 Route::middleware('auth')->group(function (): void {
+    Route::get('/dashboard', function () {
+        return view('dashboard');
+    })->name('dashboard.index');
     Route::post('/logout', [AuthenticatedSessionController::class, 'destroy'])->name('logout');
 
     Route::get('/owner', function () {
         return view('owner');
     })->name('owner.index');
+
+    Route::get('/reports', function () {
+        return view('reports');
+    })->name('reports.index');
 
     Route::get('/tenant', function () {
         return view('tenant');
@@ -42,3 +49,6 @@ Route::middleware('auth')->group(function (): void {
     Route::post('/api/tenants', [TenantController::class, 'store'])->name('api.tenants.store');
     Route::post('/api/owners', [OwnerController::class, 'store'])->name('api.owners.store');
 });
+
+
+
