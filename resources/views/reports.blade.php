@@ -9,6 +9,15 @@
   <link rel="stylesheet" href="{{ asset('css/navbar.css') }}" />
   <link rel="stylesheet" href="{{ asset('css/sidebar.css') }}" />
   <link rel="icon" type="image/x-icon" href="{{ asset('static/amaia_logo.png') }}">
+  <style>
+    .reports-card { border-radius: 16px; }
+    .filter-col { min-width: 180px; }
+    .search-col { min-width: 260px; }
+    .reports-table tbody tr:not(:last-child) td { border-bottom: 1px solid #f1f3f5; }
+    .reports-table thead th { color: #6c757d; font-weight: 600; }
+    .form-label { margin-bottom: 6px; }
+    .input-group-text.bg-white { background-color: #fff; }
+  </style>
 </head>
 <body class="bg-light">
   <nav class="navbar navbar-expand-lg navbar-light navbar-gradient">
@@ -47,26 +56,26 @@
       <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close"></button>
     </div>
     <div class="offcanvas-body p-0">
-                      <nav class="nav flex-column gap-1">
-      <a class="sidebar-link" href="{{ route('dashboard.index') }}"><i class="bi bi-speedometer2"></i><span>Dashboard</span></a>
-      <a class="sidebar-link" href="/tenant"><i class="bi bi-people"></i><span>Tenants</span></a>
-      <a class="sidebar-link" href="/owner"><i class="bi bi-person-badge"></i><span>Owners</span></a>
-      <a class="sidebar-link" href="/units"><i class="bi bi-building"></i><span>Units</span></a>
-      <a class="sidebar-link" href="{{ route('reports.index') }}"><i class="bi bi-file-earmark-text"></i><span>Reports</span></a>
-    </nav>
+      <nav class="nav flex-column gap-1">
+        <a class="sidebar-link" href="{{ route('dashboard.index') }}"><i class="bi bi-speedometer2"></i><span>Dashboard</span></a>
+        <a class="sidebar-link" href="/tenant"><i class="bi bi-people"></i><span>Tenants</span></a>
+        <a class="sidebar-link" href="/owner"><i class="bi bi-person-badge"></i><span>Owners</span></a>
+        <a class="sidebar-link" href="/units"><i class="bi bi-building"></i><span>Units</span></a>
+        <a class="sidebar-link active" href="{{ route('reports.index') }}"><i class="bi bi-file-earmark-text"></i><span>Reports</span></a>
+      </nav>
     </div>
   </div>
 
   <div class="page-shell">
     <aside class="app-sidebar d-none d-lg-flex flex-column">
       <div class="sidebar-brand">Property Records</div>
-                      <nav class="nav flex-column gap-1">
-      <a class="sidebar-link" href="{{ route('dashboard.index') }}"><i class="bi bi-speedometer2"></i><span>Dashboard</span></a>
-      <a class="sidebar-link" href="/tenant"><i class="bi bi-people"></i><span>Tenants</span></a>
-      <a class="sidebar-link" href="/owner"><i class="bi bi-person-badge"></i><span>Owners</span></a>
-      <a class="sidebar-link" href="/units"><i class="bi bi-building"></i><span>Units</span></a>
-      <a class="sidebar-link" href="{{ route('reports.index') }}"><i class="bi bi-file-earmark-text"></i><span>Reports</span></a>
-    </nav>
+      <nav class="nav flex-column gap-1">
+        <a class="sidebar-link" href="{{ route('dashboard.index') }}"><i class="bi bi-speedometer2"></i><span>Dashboard</span></a>
+        <a class="sidebar-link" href="/tenant"><i class="bi bi-people"></i><span>Tenants</span></a>
+        <a class="sidebar-link" href="/owner"><i class="bi bi-person-badge"></i><span>Owners</span></a>
+        <a class="sidebar-link" href="/units"><i class="bi bi-building"></i><span>Units</span></a>
+        <a class="sidebar-link active" href="{{ route('reports.index') }}"><i class="bi bi-file-earmark-text"></i><span>Reports</span></a>
+      </nav>
     </aside>
 
     <main class="content-wrapper">
@@ -77,43 +86,57 @@
       </div>
 
       <div class="container-xl px-3 py-4">
-        <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
-          <div>
-            <h2 class="mb-0 fw-bold text-success">Reports</h2>
-            <div class="text-muted">Central hub for documents across Owners, Tenants, and Units.</div>
-          </div>
+        <div class="mb-4">
+          <h2 class="mb-1 fw-bold text-success">Unit Reports</h2>
+          <div class="text-muted">Central hub for documents across Units, Owners, and Tenants.</div>
         </div>
 
-        <div class="card border-0 shadow-sm">
+        <div class="card reports-card border-0 shadow-sm">
           <div class="card-body">
-            <ul class="nav nav-pills gap-2 flex-wrap mb-3" id="reportsTabs" role="tablist">
-              <li class="nav-item" role="presentation">
-                <button class="nav-link active" id="owners-tab" data-bs-toggle="pill" data-bs-target="#owners-pane" type="button" role="tab" aria-controls="owners-pane" aria-selected="true">
-                  <i class="bi bi-person-badge me-1"></i> Owners
+            <div class="d-flex flex-wrap align-items-end gap-3 mb-3">
+              <div class="search-col flex-grow-1">
+                <label for="report-search" class="form-label text-muted small fw-semibold">Search</label>
+                <div class="input-group">
+                  <span class="input-group-text bg-white border-end-0"><i class="bi bi-search text-muted"></i></span>
+                  <input type="text" class="form-control border-start-0" id="report-search" placeholder="Search title or type" />
+                </div>
+              </div>
+              <div class="filter-col">
+                <label for="report-category" class="form-label text-muted small fw-semibold">Categories</label>
+                <select class="form-select" id="report-category">
+                  <option value="all">All Categories</option>
+                  <option value="ownership">Ownership</option>
+                  <option value="leases">Leases</option>
+                  <option value="billing">Billing</option>
+                </select>
+              </div>
+              <div class="filter-col">
+                <label for="report-resident" class="form-label text-muted small fw-semibold">Resident Type</label>
+                <select class="form-select" id="report-resident">
+                  <option value="all">All Resident Types</option>
+                  <option value="owner">Owner</option>
+                  <option value="tenant">Tenant</option>
+                </select>
+              </div>
+              <div class="ms-auto">
+                <button class="btn btn-success d-flex align-items-center gap-2 px-3" type="button" id="uploadBtn">
+                  <i class="bi bi-upload"></i><span>Upload</span>
                 </button>
-              </li>
-              <li class="nav-item" role="presentation">
-                <button class="nav-link" id="tenants-tab" data-bs-toggle="pill" data-bs-target="#tenants-pane" type="button" role="tab" aria-controls="tenants-pane" aria-selected="false">
-                  <i class="bi bi-people me-1"></i> Tenants
-                </button>
-              </li>
-              <li class="nav-item" role="presentation">
-                <button class="nav-link" id="units-tab" data-bs-toggle="pill" data-bs-target="#units-pane" type="button" role="tab" aria-controls="units-pane" aria-selected="false">
-                  <i class="bi bi-building me-1"></i> Units
-                </button>
-              </li>
-            </ul>
+              </div>
+            </div>
 
-            <div class="tab-content" id="reportsTabContent">
-              <div class="tab-pane fade show active" id="owners-pane" role="tabpanel" aria-labelledby="owners-tab">
-                @include('reports.partials.docs-section', ['sectionId' => 'owners', 'title' => 'Owner Documents', 'categories' => ['all' => 'All Categories', 'ids' => 'IDs', 'contracts' => 'Contracts', 'receipts' => 'Receipts', 'photos' => 'Photos']])
-              </div>
-              <div class="tab-pane fade" id="tenants-pane" role="tabpanel" aria-labelledby="tenants-tab">
-                @include('reports.partials.docs-section', ['sectionId' => 'tenants', 'title' => 'Tenant Documents', 'categories' => ['all' => 'All Categories', 'ids' => 'IDs', 'contracts' => 'Contracts', 'receipts' => 'Receipts', 'photos' => 'Photos']])
-              </div>
-              <div class="tab-pane fade" id="units-pane" role="tabpanel" aria-labelledby="units-tab">
-                @include('reports.partials.docs-section', ['sectionId' => 'units', 'title' => 'Unit Documents', 'categories' => ['all' => 'All Categories', 'ownership' => 'Ownership', 'leases' => 'Leases', 'billing' => 'Billing', 'photos' => 'Photos']])
-              </div>
+            <div class="table-responsive">
+              <table class="table align-middle mb-0 reports-table">
+                <thead class="table-light">
+                  <tr>
+                    <th scope="col">Unit Number</th>
+                    <th scope="col">Resident Name</th>
+                    <th scope="col">Resident Type</th>
+                    <th scope="col" class="text-end">Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="reports-table-body"></tbody>
+              </table>
             </div>
           </div>
         </div>
@@ -121,16 +144,47 @@
     </main>
   </div>
 
+  <!-- Reports Documents Modal -->
+  <div class="modal fade" id="reportsDocsModal" tabindex="-1" aria-labelledby="reportsDocsLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+      <div class="modal-content">
+        <div class="modal-header">
+          <div>
+            <h5 class="modal-title mb-0" id="reportsDocsLabel">Occupant Documents</h5>
+            <div class="text-muted small" id="reportsDocsSub">Unit - Resident Type</div>
+          </div>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <ul class="nav nav-pills gap-2 mb-3" id="reportsDocsTabs" role="tablist">
+            <li class="nav-item" role="presentation">
+              <button class="nav-link active" id="reports-current-tab" data-bs-toggle="pill" data-bs-target="#reportsCurrentPane" type="button" role="tab" aria-controls="reportsCurrentPane" aria-selected="true">Current Occupant</button>
+            </li>
+            <li class="nav-item" role="presentation">
+              <button class="nav-link" id="reports-history-tab" data-bs-toggle="pill" data-bs-target="#reportsHistoryPane" type="button" role="tab" aria-controls="reportsHistoryPane" aria-selected="false">Past Occupants</button>
+            </li>
+          </ul>
+          <div class="tab-content">
+            <div class="tab-pane fade show active" id="reportsCurrentPane" role="tabpanel" aria-labelledby="reports-current-tab">
+              <div id="reportsDocsList" class="list-group"></div>
+            </div>
+            <div class="tab-pane fade" id="reportsHistoryPane" role="tabpanel" aria-labelledby="reports-history-tab">
+              <div id="reportsHistoryList" class="vstack gap-2"></div>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <script src="{{ asset('bootstrap_v5.3.8/js/bootstrap.bundle.min.js') }}"></script>
   <script src="{{ asset('js/sidebar.js') }}"></script>
   <script src="{{ asset('js/reports.js') }}"></script>
 </body>
 </html>
-
-
-
-
-
 
 
 

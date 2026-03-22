@@ -48,10 +48,12 @@
       <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close"></button>
     </div>
     <div class="offcanvas-body p-0">
-      <nav class="nav flex-column p-3 gap-1">
+            <nav class="nav flex-column gap-1">
+        <a class="sidebar-link" href="{{ route('dashboard.index') }}"><i class="bi bi-speedometer2"></i><span>Dashboard</span></a>
         <a class="sidebar-link" href="/tenant"><i class="bi bi-people"></i><span>Tenants</span></a>
         <a class="sidebar-link" href="/owner"><i class="bi bi-person-badge"></i><span>Owners</span></a>
         <a class="sidebar-link" href="/units"><i class="bi bi-building"></i><span>Units</span></a>
+        <a class="sidebar-link" href="{{ route('reports.index') }}"><i class="bi bi-file-earmark-text"></i><span>Reports</span></a>
       </nav>
     </div>
   </div>
@@ -59,10 +61,12 @@
   <div class="page-shell">
     <aside class="app-sidebar d-none d-lg-flex flex-column">
       <div class="sidebar-brand">Property Records</div>
-      <nav class="nav flex-column gap-1">
+            <nav class="nav flex-column gap-1">
+        <a class="sidebar-link" href="{{ route('dashboard.index') }}"><i class="bi bi-speedometer2"></i><span>Dashboard</span></a>
         <a class="sidebar-link" href="/tenant"><i class="bi bi-people"></i><span>Tenants</span></a>
         <a class="sidebar-link" href="/owner"><i class="bi bi-person-badge"></i><span>Owners</span></a>
         <a class="sidebar-link" href="/units"><i class="bi bi-building"></i><span>Units</span></a>
+        <a class="sidebar-link" href="{{ route('reports.index') }}"><i class="bi bi-file-earmark-text"></i><span>Reports</span></a>
       </nav>
     </aside>
 
@@ -181,3 +185,6 @@
   <script src="{{ asset('js/settings.js') }}"></script>
 </body>
 </html>
+
+
+
