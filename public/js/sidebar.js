@@ -13,8 +13,9 @@
     return;
   }
 
-  const notificationDate = 'March 8, 2026';
-  const notificationText = "Tenant contract ended on " + notificationDate + ".";
+  const tenantName = '{nameoftenant}';
+  const contractEndDate = '{tenantcontractdateend}';
+  const notificationText = "The Tenant " + tenantName + " will end on " + contractEndDate + ".";
   let notificationPopover = null;
 
   notificationBtn.addEventListener('click', function () {
@@ -34,8 +35,12 @@
         html: true,
         placement: 'bottom',
         trigger: 'manual',
-        title: 'Contract Alert',
-        content: '<div class="small">' + notificationText + '</div>',
+        title: 'Contract Ending Soon',
+        content:
+          '<div class="alert alert-warning mb-0 small" role="alert">'
+          + '<div class="fw-semibold">Ends in 24 hours</div>'
+          + '<div>' + notificationText + '</div>'
+          + '</div>',
         sanitize: false,
       });
     }
