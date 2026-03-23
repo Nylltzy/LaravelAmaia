@@ -48,12 +48,6 @@
                             <div class="form-text text-danger">{{ $message }}</div>
                         @enderror
                     </div>
-                    <div class="d-flex align-items-center justify-content-between mb-3">
-                        <div class="form-check small">
-                            <input class="form-check-input" type="checkbox" value="1" id="remember" name="remember">
-                            <label class="form-check-label" for="remember">Remember me</label>
-                        </div>
-                    </div>
                     <div class="d-grid mt-2">
                         <button type="submit" class="btn btn-signin text-white">SIGN IN</button>
                     </div>

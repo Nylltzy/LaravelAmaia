@@ -142,8 +142,6 @@
             <div class="col-12 col-md-6"><strong>Tower:</strong> <span id="owTower">-</span></div>
             <div class="col-12 col-md-6"><strong>Unit No:</strong> <span id="owUnit">-</span></div>
             <div class="col-12 col-md-6"><strong>Name:</strong> <span id="owName">-</span></div>
-            <div class="col-12 col-md-6"><strong>Contract Started:</strong> <span id="owContractStart">-</span></div>
-            <div class="col-12 col-md-6"><strong>Contract Ends:</strong> <span id="owContractEnd">-</span></div>
             <div class="col-12 col-md-6"><strong>Tax Identification Number:</strong> <span id="owTIN">-</span></div>
             <div class="col-12 col-md-6"><strong>ACR Number (for foreigners):</strong> <span id="owACR">-</span></div>
             <div class="col-12 col-md-6"><strong>Spouse Name:</strong> <span id="owSpouse">-</span></div>
@@ -298,16 +296,6 @@
                   <label for="owParking" class="form-label fw-bold">Parking or Lot No.:</label>
                   <input type="text" id="owParking" name="parking" placeholder="Parking" required class="form-control">
                   <div class="invalid-feedback">This field is required.</div>
-                </div>
-                <div class="row g-2">
-                  <div class="col-12 col-md-6">
-                    <label for="owContractStart" class="form-label fw-bold">Contract Started:</label>
-                    <input type="date" id="owContractStart" name="contractStart" class="form-control">
-                  </div>
-                  <div class="col-12 col-md-6">
-                    <label for="owContractEnd" class="form-label fw-bold">Contract Ends:</label>
-                    <input type="date" id="owContractEnd" name="contractEnd" class="form-control">
-                  </div>
                 </div>
               </div>
               <hr/><h6><i class="bi bi-person-lines-fill me-2 text-primary"></i>Resident's Data</h6>

@@ -1,4 +1,4 @@
-﻿document.addEventListener('DOMContentLoaded', () => {
+document.addEventListener('DOMContentLoaded', () => {
   const reportData = [
     {
       towerNumber: '1',
@@ -62,6 +62,7 @@
   const historyList = document.getElementById('reportsHistoryList');
 
   const uploadModalEl = document.getElementById('uploadReportModal');
+  const uploadModalLabel = document.getElementById('uploadReportLabel');
   const uploadForm = document.getElementById('uploadReportForm');
   const uploadTowerSelect = document.getElementById('uploadTowerSelect');
   const uploadUnitSelect = document.getElementById('uploadUnitSelect');
@@ -69,6 +70,8 @@
   const uploadRole = document.getElementById('uploadRole');
   const uploadDocs = document.getElementById('uploadDocs');
   const uploadError = document.getElementById('uploadError');
+
+  let uploadMode = { type: 'new', targetIndex: null };
 
   function formatUnitLabel(entry) {
     if (entry.towerNumber) {
@@ -148,10 +151,22 @@
 
     if (uploadTowerSelect) {
       uploadTowerSelect.value = '';
+      uploadTowerSelect.disabled = false;
     }
 
     if (uploadUnitSelect) {
       uploadUnitSelect.value = '';
+      uploadUnitSelect.disabled = false;
+    }
+
+    if (uploadName) {
+      uploadName.value = '';
+      uploadName.disabled = false;
+    }
+
+    if (uploadRole) {
+      uploadRole.value = '';
+      uploadRole.disabled = false;
     }
   }
 
@@ -163,6 +178,40 @@
   function clearUploadError() {
     if (!uploadError) return;
     uploadError.innerHTML = '';
+  }
+
+  function setUploadMode(mode, targetIndex = null) {
+    uploadMode = { type: mode, targetIndex };
+    if (uploadModalLabel) {
+      uploadModalLabel.textContent = mode === 'append' ? 'Add Documents' : 'Upload Report Documents';
+    }
+  }
+
+  function prefillUploadForEntry(entry) {
+    if (!entry) return;
+
+    populateTowerOptions();
+    populateUnitOptions(entry.towerNumber);
+
+    if (uploadTowerSelect) {
+      uploadTowerSelect.value = entry.towerNumber || '';
+      uploadTowerSelect.disabled = true;
+    }
+
+    if (uploadUnitSelect) {
+      uploadUnitSelect.value = entry.unitNumber || '';
+      uploadUnitSelect.disabled = true;
+    }
+
+    if (uploadName) {
+      uploadName.value = entry.residentName || '';
+      uploadName.disabled = true;
+    }
+
+    if (uploadRole) {
+      uploadRole.value = entry.residentType || '';
+      uploadRole.disabled = true;
+    }
   }
 
   function matchesFilters(entry) {
@@ -277,8 +326,8 @@
           <td class="text-end">
             <div class="d-inline-flex gap-2">
               <button type="button" class="btn btn-sm btn-outline-primary view-btn" data-idx="${idx}" title="View"><i class="bi bi-eye"></i></button>
-              <button type="button" class="btn btn-sm btn-outline-secondary edit-btn" title="Edit"><i class="bi bi-pencil"></i></button>
-              <button type="button" class="btn btn-sm btn-outline-danger delete-btn" title="Delete"><i class="bi bi-trash"></i></button>
+              <button type="button" class="btn btn-sm btn-outline-success add-btn" data-idx="${idx}" title="Add documents"><i class="bi bi-plus-lg"></i></button>
+              <button type="button" class="btn btn-sm btn-outline-danger delete-btn" data-idx="${idx}" title="Delete"><i class="bi bi-trash"></i></button>
             </div>
           </td>
         </tr>`;
@@ -288,6 +337,7 @@
 
   function openUploadModal() {
     if (!uploadModalEl) return;
+    setUploadMode('new');
     populateTowerOptions();
     populateUnitOptions('');
     resetUploadForm();
@@ -296,12 +346,31 @@
     modal.show();
   }
 
+  function openAddDocumentsModal(entry, idx) {
+    if (!uploadModalEl) return;
+    setUploadMode('append', idx);
+    resetUploadForm();
+    prefillUploadForEntry(entry);
+
+    const modal = bootstrap.Modal.getOrCreateInstance(uploadModalEl);
+    modal.show();
+  }
+
   tableBody?.addEventListener('click', (e) => {
     const viewBtn = e.target.closest('.view-btn');
-    if (!viewBtn) return;
-    const idx = Number(viewBtn.dataset.idx);
-    const entry = reportData[idx];
-    if (entry) openDocs(entry);
+    if (viewBtn) {
+      const idx = Number(viewBtn.dataset.idx);
+      const entry = reportData[idx];
+      if (entry) openDocs(entry);
+      return;
+    }
+
+    const addBtn = e.target.closest('.add-btn');
+    if (addBtn) {
+      const idx = Number(addBtn.dataset.idx);
+      const entry = reportData[idx];
+      if (entry) openAddDocumentsModal(entry, idx);
+    }
   });
 
   searchInput?.addEventListener('input', renderRows);
@@ -310,6 +379,7 @@
 
   uploadBtn?.addEventListener('click', openUploadModal);
   uploadTowerSelect?.addEventListener('change', () => {
+    if (uploadTowerSelect?.disabled) return;
     const selectedTower = uploadTowerSelect.value;
     populateUnitOptions(selectedTower);
     if (uploadUnitSelect) {
@@ -337,17 +407,27 @@
       return;
     }
 
-    const newEntry = {
-      towerNumber: towerValue,
-      unitNumber: unitValue,
-      residentName: nameValue,
-      residentType: roleValue,
-      category: roleValue.toLowerCase() === 'owner' ? 'ownership' : 'leases',
-      documents: buildDocumentsFromFiles(files),
-      history: [],
-    };
+    const newDocs = buildDocumentsFromFiles(files);
 
-    reportData.unshift(newEntry);
+    if (uploadMode.type === 'append' && uploadMode.targetIndex !== null) {
+      const target = reportData[uploadMode.targetIndex];
+      if (target) {
+        target.documents = [...(target.documents || []), ...newDocs];
+      }
+    } else {
+      const newEntry = {
+        towerNumber: towerValue,
+        unitNumber: unitValue,
+        residentName: nameValue,
+        residentType: roleValue,
+        category: roleValue.toLowerCase() === 'owner' ? 'ownership' : 'leases',
+        documents: newDocs,
+        history: [],
+      };
+
+      reportData.unshift(newEntry);
+    }
+
     renderRows();
 
     if (uploadModalEl) {

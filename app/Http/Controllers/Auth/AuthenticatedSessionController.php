@@ -25,7 +25,7 @@ class AuthenticatedSessionController extends Controller
         $credentials = $request->safe()->only(['email', 'password']);
         $remember = $request->boolean('remember');
 
-        if (! Auth::attempt($credentials, $remember)) {
+        if (! Auth::attempt($credentials)) {
             return back()
                 ->withErrors(['email' => 'Invalid email or password.'])
                 ->onlyInput('email');

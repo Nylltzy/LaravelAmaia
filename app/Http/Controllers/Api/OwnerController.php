@@ -91,7 +91,7 @@ class OwnerController extends Controller
                 'nationality' => $data['spouseNationality'] ?? null,
                 'company_name' => $data['spouseCompany'] ?? null,
                 'profession' => $data['spouseProfession'] ?? null,
-                'tin' => $data['spouseTIN'] ?? null,
+                'tin' => $data['spouseTIN'] ?? null,    
                 'mobile_phone' => $data['spouseMobile'] ?? null,
                 'home_phone' => $data['spouseHome'] ?? null,
                 'work_phone' => $data['spouseWork'] ?? null,

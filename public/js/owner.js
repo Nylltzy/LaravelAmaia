@@ -108,8 +108,6 @@ document.addEventListener('DOMContentLoaded', function(){
       document.getElementById('owTower').textContent = owner.tower || '-';
       document.getElementById('owUnit').textContent = owner.unit || '-';
       document.getElementById('owName').textContent = owner.name || '-';
-      document.getElementById('owContractStart').textContent = owner.contractStart || '-';
-      document.getElementById('owContractEnd').textContent = owner.contractEnd || '-';
       document.getElementById('owTIN').textContent = owner.tin || '-';
       document.getElementById('owACR').textContent = owner.acr || '-';
       document.getElementById('owSpouse').textContent = owner.spouse || '-';
@@ -586,8 +584,6 @@ document.addEventListener('DOMContentLoaded', function(){
     setVal('owTower', owner.tower);
     setVal('owUnit', owner.unit);
     setVal('owParking', owner.parking);
-    setVal('owContractStart', owner.contractStart);
-    setVal('owContractEnd', owner.contractEnd);
     setVal('owTitle', owner.title);
     setVal('owLast', owner.last || owner.name);
     setVal('owFirst', owner.first);
@@ -981,8 +977,6 @@ document.addEventListener('DOMContentLoaded', function(){
       tower: get('owTower'),
       unit: get('owUnit'),
       parking: get('owParking'),
-      contractStart: get('owContractStart'),
-      contractEnd: get('owContractEnd'),
       name: [get('owTitle'), get('owFirst'), get('owMiddle'), get('owLast')].filter(Boolean).join(' '),
       date: new Date().toISOString().split('T')[0], // today's date
       title: get('owTitle'),
