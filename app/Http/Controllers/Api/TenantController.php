@@ -3,187 +3,308 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\TenantRecordRequest;
 use App\Models\Lease;
 use App\Models\Tenant;
 use App\Models\Unit;
-use Illuminate\Http\Request;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 
 class TenantController extends Controller
 {
-    public function store(Request $request)
+    public function index(): JsonResponse
     {
-        $data = $request->validate([
-            'tower' => ['nullable', 'string', 'max:20'],
-            'unit' => ['nullable', 'string', 'max:50'],
-            'parking' => ['nullable', 'string', 'max:50'],
-            'contractStart' => ['nullable', 'date'],
-            'contractEnd' => ['nullable', 'date', 'after_or_equal:contractStart'],
+        $tenants = Tenant::query()
+            ->with(['leases' => fn ($query) => $query->latest('contract_start')])
+            ->latest()
+            ->get();
 
-            'title' => ['nullable', 'string', 'max:30'],
-            'first' => ['nullable', 'string', 'max:100'],
-            'middle' => ['nullable', 'string', 'max:100'],
-            'last' => ['nullable', 'string', 'max:100'],
-            'birth' => ['nullable', 'date'],
-            'gender' => ['nullable', 'string', 'max:30'],
-            'civil' => ['nullable', 'string', 'max:50'],
-            'nationality' => ['nullable', 'string', 'max:80'],
-            'acr' => ['nullable', 'regex:/^\d{3}-\d{3}-\d{3}-\d{3}$/'],
-            'company' => ['nullable', 'string', 'max:150'],
-            'profession' => ['nullable', 'string', 'max:120'],
-            'tin' => ['nullable', 'regex:/^\d{3}-\d{3}-\d{3}-\d{3}$/'],
+        return response()->json($tenants->map(fn (Tenant $tenant): array => $this->transformTenant($tenant))->values());
+    }
 
-            'permanent' => ['nullable', 'string'],
-            'mailing' => ['nullable', 'string'],
-            'mobile' => ['nullable', 'string', 'max:30'],
-            'home' => ['nullable', 'string', 'max:30'],
-            'work' => ['nullable', 'string', 'max:30'],
-            'emailPersonal' => ['nullable', 'email', 'max:150'],
-            'emailWork' => ['nullable', 'email', 'max:150'],
-            'hobbies' => ['nullable', 'string'],
-            'sports' => ['nullable', 'string'],
-
-            'spouseTitle' => ['nullable', 'string', 'max:30'],
-            'spouseLast' => ['nullable', 'string', 'max:100'],
-            'spouseFirst' => ['nullable', 'string', 'max:100'],
-            'spouseMiddle' => ['nullable', 'string', 'max:100'],
-            'spouseBirth' => ['nullable', 'date'],
-            'spouseGender' => ['nullable', 'string', 'max:30'],
-            'spouseCivil' => ['nullable', 'string', 'max:50'],
-            'spouseNationality' => ['nullable', 'string', 'max:80'],
-            'spouseCompany' => ['nullable', 'string', 'max:150'],
-            'spouseProfession' => ['nullable', 'string', 'max:120'],
-            'spouseTIN' => ['nullable', 'regex:/^\d{3}-\d{3}-\d{3}-\d{3}$/'],
-            'spouseMobile' => ['nullable', 'string', 'max:30'],
-            'spouseHome' => ['nullable', 'string', 'max:30'],
-            'spouseWork' => ['nullable', 'string', 'max:30'],
-            'spouseEmailPersonal' => ['nullable', 'email', 'max:150'],
-            'spouseEmailWork' => ['nullable', 'email', 'max:150'],
-            'spouseHobbies' => ['nullable', 'string'],
-            'spouseSports' => ['nullable', 'string'],
-
-            'kids' => ['nullable', 'string'],
-            'relatives' => ['nullable', 'string'],
-            'helpers' => ['nullable', 'string'],
-            'needs' => ['nullable', 'string'],
-            'vehicles' => ['nullable', 'string'],
-            'emergencyList' => ['nullable', 'string'],
-            'emergencyName' => ['nullable', 'string'],
-            'emergencyRelation' => ['nullable', 'string'],
-            'emergencyContact' => ['nullable', 'string'],
-        ]);
-
-        $tenant = DB::transaction(function () use ($data, $request) {
-            $tenant = Tenant::create([
-                'unit_label' => $data['unit'] ?? null,
-                'tower' => $data['tower'] ?? null,
-                'parking' => $data['parking'] ?? null,
-
-                'title' => $data['title'] ?? null,
-                'first_name' => $data['first'] ?? null,
-                'middle_name' => $data['middle'] ?? null,
-                'last_name' => $data['last'] ?? null,
-                'birthdate' => $data['birth'] ?? null,
-                'civil_status' => $data['civil'] ?? null,
-                'nationality' => $data['nationality'] ?? null,
-                'acr_no' => $data['acr'] ?? null,
-                'company_name' => $data['company'] ?? null,
-                'profession' => $data['profession'] ?? null,
-                'tin' => $data['tin'] ?? null,
-
-                'permanent_address' => $data['permanent'] ?? null,
-                'mailing_address' => $data['mailing'] ?? null,
-                'mobile_phone' => $data['mobile'] ?? null,
-                'home_phone' => $data['home'] ?? null,
-                'work_phone' => $data['work'] ?? null,
-                'email_personal' => $data['emailPersonal'] ?? null,
-                'email_work' => $data['emailWork'] ?? null,
-                'hobbies' => $data['hobbies'] ?? null,
-                'sports' => $data['sports'] ?? null,
-
-                'spouse_data' => [
-                    'title' => $data['spouseTitle'] ?? null,
-                    'last_name' => $data['spouseLast'] ?? null,
-                    'first_name' => $data['spouseFirst'] ?? null,
-                    'middle_name' => $data['spouseMiddle'] ?? null,
-                    'birthdate' => $data['spouseBirth'] ?? null,
-                    'gender' => $data['spouseGender'] ?? null,
-                    'civil_status' => $data['spouseCivil'] ?? null,
-                    'nationality' => $data['spouseNationality'] ?? null,
-                    'company_name' => $data['spouseCompany'] ?? null,
-                    'profession' => $data['spouseProfession'] ?? null,
-                    'tin' => $data['spouseTIN'] ?? null,
-                    'mobile_phone' => $data['spouseMobile'] ?? null,
-                    'home_phone' => $data['spouseHome'] ?? null,
-                    'work_phone' => $data['spouseWork'] ?? null,
-                    'email_personal' => $data['spouseEmailPersonal'] ?? null,
-                    'email_work' => $data['spouseEmailWork'] ?? null,
-                    'hobbies' => $data['spouseHobbies'] ?? null,
-                    'sports' => $data['spouseSports'] ?? null,
-                ],
-
-                'kids' => $this->parsePipeRows($data['kids'] ?? '', ['name', 'gender', 'age', 'birthdate', 'grade']),
-                'relatives' => $this->parsePipeRows($data['relatives'] ?? '', ['name', 'age', 'relation']),
-                'helpers' => $this->parsePipeRows($data['helpers'] ?? '', ['name', 'position', 'stayin', 'stayout', 'dayoff']),
-                'special_needs' => $this->parsePipeRows($data['needs'] ?? '', ['name', 'pwd', 'others', 'description']),
-                'vehicles' => $this->parsePipeRows($data['vehicles'] ?? '', ['type', 'brand', 'model', 'color', 'plate']),
-                'emergency_contacts' => $this->buildEmergencyContacts($data),
-
-                'created_by' => $request->user()?->id,
-                'updated_by' => $request->user()?->id,
-            ]);
-
-            if (!empty($data['contractStart']) && !empty($data['contractEnd'])) {
-                $resolvedUnitId = $this->resolveUnitId($data['tower'] ?? null, $data['unit'] ?? null);
-                if ($resolvedUnitId) {
-                    Lease::create([
-                        'unit_id' => $resolvedUnitId,
-                        'tenant_id' => $tenant->id,
-                        'contract_start' => $data['contractStart'],
-                        'contract_end' => $data['contractEnd'],
-                        'is_active' => true,
-                        'created_by' => $request->user()?->id,
-                        'updated_by' => $request->user()?->id,
-                    ]);
-                }
-            }
+    public function store(TenantRecordRequest $request): JsonResponse
+    {
+        $tenant = DB::transaction(function () use ($request): Tenant {
+            $tenant = new Tenant;
+            $this->persistTenant($tenant, $request->validated(), $request->user()?->id);
 
             return $tenant;
         });
 
-        return response()->json($tenant, 201);
+        return response()->json($this->transformTenant($tenant), 201);
+    }
+
+    public function update(TenantRecordRequest $request, Tenant $tenant): JsonResponse
+    {
+        $tenant = DB::transaction(function () use ($request, $tenant): Tenant {
+            $this->persistTenant($tenant, $request->validated(), $request->user()?->id);
+
+            return $tenant;
+        });
+
+        return response()->json($this->transformTenant($tenant));
+    }
+
+    public function destroy(Tenant $tenant): JsonResponse
+    {
+        $tenant->delete();
+
+        return response()->json(['message' => 'Tenant record deleted.']);
+    }
+
+    private function persistTenant(Tenant $tenant, array $data, ?int $userId): void
+    {
+        $tenant->fill([
+            'unit_label' => $data['unit'] ?? null,
+            'tower' => $data['tower'] ?? null,
+            'parking' => $data['parking'] ?? null,
+            'title' => $data['title'] ?? null,
+            'first_name' => $data['first'] ?? null,
+            'middle_name' => $data['middle'] ?? null,
+            'last_name' => $data['last'] ?? null,
+            'birthdate' => $data['birth'] ?? null,
+            'civil_status' => $data['civil'] ?? null,
+            'nationality' => $data['nationality'] ?? null,
+            'acr_no' => $data['acr'] ?? null,
+            'company_name' => $data['company'] ?? null,
+            'profession' => $data['profession'] ?? null,
+            'tin' => $data['tin'] ?? null,
+            'permanent_address' => $data['permanent'] ?? null,
+            'mailing_address' => $data['mailing'] ?? null,
+            'mobile_phone' => $data['mobile'] ?? null,
+            'home_phone' => $data['home'] ?? null,
+            'work_phone' => $data['work'] ?? null,
+            'email_personal' => $data['emailPersonal'] ?? null,
+            'email_work' => $data['emailWork'] ?? null,
+            'hobbies' => $data['hobbies'] ?? null,
+            'sports' => $data['sports'] ?? null,
+            'spouse_data' => [
+                'title' => $data['spouseTitle'] ?? null,
+                'last_name' => $data['spouseLast'] ?? null,
+                'first_name' => $data['spouseFirst'] ?? null,
+                'middle_name' => $data['spouseMiddle'] ?? null,
+                'birthdate' => $data['spouseBirth'] ?? null,
+                'gender' => $data['spouseGender'] ?? null,
+                'civil_status' => $data['spouseCivil'] ?? null,
+                'nationality' => $data['spouseNationality'] ?? null,
+                'company_name' => $data['spouseCompany'] ?? null,
+                'profession' => $data['spouseProfession'] ?? null,
+                'tin' => $data['spouseTIN'] ?? null,
+                'mobile_phone' => $data['spouseMobile'] ?? null,
+                'home_phone' => $data['spouseHome'] ?? null,
+                'work_phone' => $data['spouseWork'] ?? null,
+                'email_personal' => $data['spouseEmailPersonal'] ?? null,
+                'email_work' => $data['spouseEmailWork'] ?? null,
+                'hobbies' => $data['spouseHobbies'] ?? null,
+                'sports' => $data['spouseSports'] ?? null,
+            ],
+            'kids' => $this->parsePipeRows($data['kids'] ?? '', ['name', 'gender', 'age', 'birthdate', 'grade']),
+            'relatives' => $this->parsePipeRows($data['relatives'] ?? '', ['name', 'age', 'relation']),
+            'helpers' => $this->parsePipeRows($data['helpers'] ?? '', ['name', 'position', 'stayin', 'stayout', 'dayoff']),
+            'special_needs' => $this->parsePipeRows($data['needs'] ?? '', ['name', 'pwd', 'others', 'description']),
+            'vehicles' => $this->parsePipeRows($data['vehicles'] ?? '', ['type', 'brand', 'model', 'color', 'plate']),
+            'emergency_contacts' => $this->buildEmergencyContacts($data),
+            'updated_by' => $userId,
+        ]);
+
+        if (! $tenant->exists) {
+            $tenant->created_by = $userId;
+        }
+
+        $tenant->save();
+
+        $this->syncLease($tenant, $data, $userId);
+
+        $tenant->load(['leases' => fn ($query) => $query->latest('contract_start')]);
+    }
+
+    private function syncLease(Tenant $tenant, array $data, ?int $userId): void
+    {
+        if (empty($data['contractStart']) || empty($data['contractEnd'])) {
+            return;
+        }
+
+        $unitId = $this->resolveUnitId($data['tower'] ?? null, $data['unit'] ?? null);
+        if ($unitId === null) {
+            return;
+        }
+
+        $activeLease = $tenant->leases()->where('is_active', true)->latest('contract_start')->first();
+        $lease = $activeLease ?? new Lease;
+        $lease->fill([
+            'unit_id' => $unitId,
+            'tenant_id' => $tenant->id,
+            'contract_start' => $data['contractStart'],
+            'contract_end' => $data['contractEnd'],
+            'is_active' => true,
+            'updated_by' => $userId,
+        ]);
+
+        if (! $lease->exists) {
+            $lease->created_by = $userId;
+        }
+
+        $lease->save();
+
+        if ($this->unitsHaveColumn('status')) {
+            Unit::query()->whereKey($unitId)->update(['status' => 'Occupied']);
+        }
+    }
+
+    private function transformTenant(Tenant $tenant): array
+    {
+        $tenant->loadMissing(['leases' => fn ($query) => $query->latest('contract_start')]);
+
+        $lease = $tenant->leases->first();
+        $spouse = collect($tenant->spouse_data ?? []);
+        $emergencyContacts = collect($tenant->emergency_contacts ?? []);
+        $primaryEmergency = $emergencyContacts->first() ?? [];
+
+        return [
+            'id' => $tenant->id,
+            'tower' => $tenant->tower,
+            'unit' => $tenant->unit_label,
+            'parking' => $tenant->parking,
+            'contractStart' => optional($lease?->contract_start)->format('Y-m-d'),
+            'contractEnd' => optional($lease?->contract_end)->format('Y-m-d'),
+            'name' => trim(implode(' ', array_filter([$tenant->title, $tenant->first_name, $tenant->middle_name, $tenant->last_name]))),
+            'date' => optional($tenant->created_at)->format('Y-m-d'),
+            'title' => $tenant->title,
+            'first' => $tenant->first_name,
+            'middle' => $tenant->middle_name,
+            'last' => $tenant->last_name,
+            'birth' => optional($tenant->birthdate)->format('Y-m-d'),
+            'civil' => $tenant->civil_status,
+            'nationality' => $tenant->nationality,
+            'acr' => $tenant->acr_no,
+            'company' => $tenant->company_name,
+            'profession' => $tenant->profession,
+            'tin' => $tenant->tin,
+            'permanent' => $tenant->permanent_address,
+            'mailing' => $tenant->mailing_address,
+            'mobile' => $tenant->mobile_phone,
+            'home' => $tenant->home_phone,
+            'work' => $tenant->work_phone,
+            'emailPersonal' => $tenant->email_personal,
+            'emailWork' => $tenant->email_work,
+            'hobbies' => $tenant->hobbies,
+            'sports' => $tenant->sports,
+            'spouseTitle' => $spouse->get('title'),
+            'spouseLast' => $spouse->get('last_name'),
+            'spouseFirst' => $spouse->get('first_name'),
+            'spouseMiddle' => $spouse->get('middle_name'),
+            'spouseBirth' => $spouse->get('birthdate'),
+            'spouseGender' => $spouse->get('gender'),
+            'spouseCivil' => $spouse->get('civil_status'),
+            'spouseNationality' => $spouse->get('nationality'),
+            'spouseCompany' => $spouse->get('company_name'),
+            'spouseProfession' => $spouse->get('profession'),
+            'spouseTIN' => $spouse->get('tin'),
+            'spouseMobile' => $spouse->get('mobile_phone'),
+            'spouseHome' => $spouse->get('home_phone'),
+            'spouseWork' => $spouse->get('work_phone'),
+            'spouseEmailPersonal' => $spouse->get('email_personal'),
+            'spouseEmailWork' => $spouse->get('email_work'),
+            'spouseHobbies' => $spouse->get('hobbies'),
+            'spouseSports' => $spouse->get('sports'),
+            'kids' => $this->stringifyRows($tenant->kids ?? [], ['name', 'gender', 'age', 'birthdate', 'grade']),
+            'relatives' => $this->stringifyRows($tenant->relatives ?? [], ['name', 'age', 'relation']),
+            'helpers' => $this->stringifyRows($tenant->helpers ?? [], ['name', 'position', 'stayin', 'stayout', 'dayoff']),
+            'needs' => $this->stringifyRows($tenant->special_needs ?? [], ['name', 'pwd', 'others', 'description']),
+            'vehicles' => $this->stringifyRows($tenant->vehicles ?? [], ['type', 'brand', 'model', 'color', 'plate']),
+            'emergencyList' => $this->stringifyRows($tenant->emergency_contacts ?? [], ['name', 'relation', 'contact']),
+            'emergencyName' => $primaryEmergency['name'] ?? null,
+            'emergencyRelation' => $primaryEmergency['relation'] ?? null,
+            'emergencyContact' => $primaryEmergency['contact'] ?? null,
+            'contact' => implode(' | ', array_filter([
+                $primaryEmergency['name'] ?? null,
+                $primaryEmergency['relation'] ?? null,
+                $primaryEmergency['contact'] ?? null,
+            ])),
+        ];
+    }
+
+    private function resolveUnitId(?string $tower, ?string $unit): ?int
+    {
+        if (! $tower || ! $unit) {
+            return null;
+        }
+
+        if (! $this->unitsHaveColumn('tower') || ! $this->unitsHaveColumn('unit_no')) {
+            return Unit::query()->value('id') ?? Unit::query()->create([])->id;
+        }
+
+        $normalizedTower = trim($tower);
+        $unit = trim($unit);
+
+        $found = Unit::query()->where('tower', $normalizedTower)->where('unit_no', $unit)->first();
+        if ($found) {
+            return $found->id;
+        }
+
+        if (stripos($normalizedTower, 'tower ') !== 0) {
+            $normalizedTower = 'Tower '.$normalizedTower;
+            $found = Unit::query()->where('tower', $normalizedTower)->where('unit_no', $unit)->first();
+            if ($found) {
+                return $found->id;
+            }
+        }
+
+        return Unit::query()->create([
+            'tower' => $normalizedTower,
+            'unit_no' => $unit,
+            'status' => 'Occupied',
+        ])->id;
+    }
+
+    private function unitsHaveColumn(string $column): bool
+    {
+        static $unitColumns = null;
+
+        if ($unitColumns === null) {
+            $unitColumns = Schema::getColumnListing('units');
+        }
+
+        return in_array($column, $unitColumns, true);
     }
 
     private function parsePipeRows(string $value, array $keys): array
     {
         $value = trim($value);
+
         if ($value === '') {
             return [];
         }
 
         $lines = preg_split('/\r\n|\r|\n/', $value) ?: [];
-        $out = [];
+        $rows = [];
 
         foreach ($lines as $line) {
             if ($line === '') {
                 continue;
             }
+
             $parts = array_map('trim', explode('|', $line));
             $row = [];
-            foreach ($keys as $i => $key) {
-                $row[$key] = $parts[$i] ?? null;
+
+            foreach ($keys as $index => $key) {
+                $row[$key] = $parts[$index] ?? null;
             }
-            $out[] = $row;
+
+            $rows[] = $row;
         }
 
-        return $out;
+        return $rows;
     }
 
     private function buildEmergencyContacts(array $data): array
     {
-        $fromList = $this->parsePipeRows($data['emergencyList'] ?? '', ['name', 'relation', 'contact']);
-        if (!empty($fromList)) {
-            return $fromList;
+        $rows = $this->parsePipeRows($data['emergencyList'] ?? '', ['name', 'relation', 'contact']);
+
+        if ($rows !== []) {
+            return $rows;
         }
 
         $single = [
@@ -195,34 +316,12 @@ class TenantController extends Controller
         return array_filter($single) ? [$single] : [];
     }
 
-    private function resolveUnitId(?string $tower, ?string $unit): ?int
+    private function stringifyRows(array $rows, array $keys): string
     {
-        if (!$tower || !$unit) {
-            return null;
-        }
-
-        $tower = trim($tower);
-        $unit = trim($unit);
-
-        $query = Unit::query()->where('tower', $tower)->where('unit_no', $unit);
-        $found = $query->first();
-        if ($found) {
-            return $found->id;
-        }
-
-        $normalizedTower = stripos($tower, 'tower ') === 0 ? $tower : 'Tower ' . $tower;
-        $found = Unit::query()->where('tower', $normalizedTower)->where('unit_no', $unit)->first();
-        if ($found) {
-            return $found->id;
-        }
-
-        $created = Unit::create([
-            'tower' => $normalizedTower,
-            'unit_no' => $unit,
-            'status' => 'Occupied',
-        ]);
-
-        return $created->id;
+        return Collection::make($rows)
+            ->map(function ($row) use ($keys): string {
+                return collect($keys)->map(fn (string $key): string => (string) ($row[$key] ?? ''))->implode('|');
+            })
+            ->implode("\n");
     }
 }
-

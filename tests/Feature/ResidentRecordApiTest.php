@@ -1,0 +1,154 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\Owner;
+use App\Models\Tenant;
+use App\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\TestCase;
+
+class ResidentRecordApiTest extends TestCase
+{
+    use RefreshDatabase;
+
+    public function test_owner_records_are_saved_listed_updated_and_deleted(): void
+    {
+        $user = User::factory()->create();
+
+        $createResponse = $this->actingAs($user)->postJson('/api/owners', [
+            'tower' => 'A',
+            'unit' => '101',
+            'parking' => 'P-01',
+            'contractStart' => '2026-03-01',
+            'contractEnd' => '2027-03-01',
+            'title' => 'Mr.',
+            'first' => 'Juan',
+            'middle' => 'Dela',
+            'last' => 'Cruz',
+            'tin' => '123-456-789-000',
+            'kids' => 'Kid One|F|9|2017-01-01|Grade 4',
+            'emergencyName' => 'Maria Cruz',
+            'emergencyRelation' => 'Sister',
+            'emergencyContact' => '09123456789',
+        ]);
+
+        $createResponse->assertCreated()->assertJsonPath('first', 'Juan');
+        $ownerId = $createResponse->json('id');
+
+        $this->assertDatabaseHas('owners', [
+            'id' => $ownerId,
+            'first_name' => 'Juan',
+            'last_name' => 'Cruz',
+            'unit_label' => '101',
+        ]);
+
+        $this->assertDatabaseHas('unit_owner_assignments', [
+            'owner_id' => $ownerId,
+            'assigned_start' => '2026-03-01 00:00:00',
+            'assigned_end' => '2027-03-01 00:00:00',
+            'is_active' => true,
+        ]);
+
+        $this->actingAs($user)->getJson('/api/owners')
+            ->assertOk()
+            ->assertJsonFragment([
+                'id' => $ownerId,
+                'first' => 'Juan',
+                'last' => 'Cruz',
+            ]);
+
+        $this->actingAs($user)->putJson('/api/owners/'.$ownerId, [
+            'tower' => 'A',
+            'unit' => '101',
+            'parking' => 'P-02',
+            'contractStart' => '2026-04-01',
+            'contractEnd' => '2027-04-01',
+            'title' => 'Mr.',
+            'first' => 'Juan',
+            'middle' => 'Dela',
+            'last' => 'Santos',
+            'tin' => '123-456-789-000',
+        ])->assertOk()->assertJsonPath('last', 'Santos');
+
+        $this->assertDatabaseHas('owners', [
+            'id' => $ownerId,
+            'last_name' => 'Santos',
+            'parking' => 'P-02',
+        ]);
+
+        $this->actingAs($user)->deleteJson('/api/owners/'.$ownerId)->assertOk();
+        $this->assertSoftDeleted('owners', ['id' => $ownerId]);
+        $this->assertNull(Owner::query()->find($ownerId));
+        $this->assertNotNull(Owner::withTrashed()->find($ownerId));
+    }
+
+    public function test_tenant_records_are_saved_listed_updated_and_deleted(): void
+    {
+        $user = User::factory()->create();
+
+        $createResponse = $this->actingAs($user)->postJson('/api/tenants', [
+            'tower' => 'B',
+            'unit' => '202',
+            'parking' => 'P-11',
+            'contractStart' => '2026-05-01',
+            'contractEnd' => '2027-05-01',
+            'title' => 'Ms.',
+            'first' => 'Ana',
+            'last' => 'Reyes',
+            'tin' => '321-654-987-000',
+            'vehicles' => 'Car|Toyota|Vios|White|ABC1234',
+            'emergencyName' => 'Leo Reyes',
+            'emergencyRelation' => 'Brother',
+            'emergencyContact' => '09987654321',
+        ]);
+
+        $createResponse->assertCreated()->assertJsonPath('first', 'Ana');
+        $tenantId = $createResponse->json('id');
+
+        $this->assertDatabaseHas('tenants', [
+            'id' => $tenantId,
+            'first_name' => 'Ana',
+            'last_name' => 'Reyes',
+            'unit_label' => '202',
+        ]);
+
+        $this->assertDatabaseHas('leases', [
+            'tenant_id' => $tenantId,
+            'contract_start' => '2026-05-01 00:00:00',
+            'contract_end' => '2027-05-01 00:00:00',
+            'is_active' => true,
+        ]);
+
+        $this->actingAs($user)->getJson('/api/tenants')
+            ->assertOk()
+            ->assertJsonFragment([
+                'id' => $tenantId,
+                'first' => 'Ana',
+                'last' => 'Reyes',
+            ]);
+
+        $this->actingAs($user)->putJson('/api/tenants/'.$tenantId, [
+            'tower' => 'B',
+            'unit' => '202',
+            'parking' => 'P-12',
+            'contractStart' => '2026-06-01',
+            'contractEnd' => '2027-06-01',
+            'title' => 'Ms.',
+            'first' => 'Ana',
+            'last' => 'Lopez',
+            'tin' => '321-654-987-000',
+        ])->assertOk()->assertJsonPath('last', 'Lopez');
+
+        $this->assertDatabaseHas('tenants', [
+            'id' => $tenantId,
+            'last_name' => 'Lopez',
+            'parking' => 'P-12',
+        ]);
+
+        $this->actingAs($user)->deleteJson('/api/tenants/'.$tenantId)->assertOk();
+        $this->assertSoftDeleted('tenants', ['id' => $tenantId]);
+        $this->assertNull(Tenant::query()->find($tenantId));
+        $this->assertNotNull(Tenant::withTrashed()->find($tenantId));
+    }
+}
