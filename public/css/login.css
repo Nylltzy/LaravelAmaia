@@ -1,49 +1,160 @@
-		html,body { height:100%; }
-		body {
-			margin:0;
-			font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
-			background-image: url('../static/AmaiaBackground.webp');
-			background-size: cover;
-			background-position: center;
-			background-repeat: no-repeat;
-		}
-		.overlay {
-			position: absolute;
-			inset: 0;
-			background: rgba(255,255,255,0.55);
-			backdrop-filter: blur(2px);
-		}
-		.login-card {
-			width: 420px;
-			max-width: 92%;
-			border-radius: 8px;
-			padding: 28px 30px;
-			box-shadow: 0 10px 30px rgba(0,0,0,0.18);
-		}
-		.login-title {
-			font-weight: 800;
-			color: #7a5c00;
-			letter-spacing: 1px;
-			font-size: 30px;
-		}
-		.input-rounded { border-radius: 22px; border:1.8px solid #b89b3d; padding:.5rem .9rem; }
-		.btn-signin { color:#fff; background:#2f8d3f; border:none; border-radius:18px; padding:.5rem 1.2rem; box-shadow: 0 4px 10px rgba(47,141,63,0.25); transition: background .12s ease,color .12s ease; }
-		.btn-signin:hover, .btn-signin:focus { color:#000 !important; background:#ffffff !important; }
-		/* Keep visible state when loading: override hover/focus while .loading is present */
-		.btn-signin.loading, .btn-signin.loading:hover, .btn-signin.loading:focus {
-			background: #2f8d3f !important;
-			color: #fff !important;
-			pointer-events: none;
-			opacity: 0.95;
-		}
-		.btn-signin.loading .spinner-border { color: #fff; }
-		/* Make disabled sign-in button visible (don't blend into background) */
-		.btn-signin:disabled, .btn-signin[disabled] {
-			background: #2f8d3f !important;
-			color: #fff !important;
-			opacity: 0.9;
-			cursor: not-allowed;
-			box-shadow: 0 4px 8px rgba(47,141,63,0.15) !important;
-		}
-		.brand-logo { height:62px; }
-		.login-footer a { color:#1f6b32; text-decoration:none; }
+﻿:root {
+    --brand-green: #1e7a3b;
+    --brand-green-dark: #165c2d;
+    --brand-gold: #b78e2a;
+    --card-bg: rgba(255, 255, 255, 0.84);
+}
+
+html,
+body {
+    height: 100%;
+}
+
+body.login-page {
+    margin: 0;
+    font-family: "Poppins", "Segoe UI", sans-serif;
+    background-image: url('../static/AmaiaBackground.webp');
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+}
+
+.login-hero {
+    position: relative;
+    min-height: 100vh;
+}
+
+.login-overlay {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(120deg, rgba(255, 255, 255, 0.5), rgba(0, 0, 0, 0.15));
+    backdrop-filter: blur(3px);
+}
+
+.login-card {
+    width: 420px;
+    max-width: 94vw;
+    border-radius: 20px;
+    padding: 32px 34px;
+    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.18);
+    background: var(--card-bg);
+    border: 1px solid rgba(255, 255, 255, 0.7);
+    position: relative;
+}
+
+.brand-line {
+    font-size: 22px;
+    letter-spacing: 0.6px;
+    font-weight: 600;
+}
+
+.brand-amaia {
+    color: var(--brand-green);
+}
+
+.brand-steps {
+    color: var(--brand-gold);
+}
+
+.brand-subtitle {
+    font-size: 12px;
+    letter-spacing: 1.8px;
+    color: #2d2d2d;
+    text-transform: uppercase;
+}
+
+.login-title {
+    font-weight: 700;
+    letter-spacing: 2px;
+    color: var(--brand-green-dark);
+    font-size: 30px;
+}
+
+.pill-input {
+    border-radius: 999px;
+    border: 1px solid #d8d8d8;
+    background: #f7f7f7;
+    padding: 0.7rem 1rem;
+}
+
+.pill-input:focus {
+    border-color: var(--brand-green);
+    box-shadow: 0 0 0 0.15rem rgba(30, 122, 59, 0.18);
+}
+
+.pill-group {
+    border-radius: 999px;
+    border: 1px solid #d8d8d8;
+    background: #f7f7f7;
+    overflow: hidden;
+}
+
+.pill-group .form-control {
+    border: 0;
+    background: transparent;
+    padding: 0.7rem 1rem;
+    box-shadow: none;
+}
+
+.pill-group .form-control:focus {
+    box-shadow: none;
+}
+
+.pill-group .btn-eye {
+    border: 0;
+    background: transparent;
+    color: #7d7d7d;
+    padding: 0 0.9rem;
+}
+
+.pill-group .btn-eye:focus {
+    box-shadow: none;
+}
+
+.btn-signin {
+    color: #fff;
+    background: var(--brand-green);
+    border: none;
+    border-radius: 999px;
+    padding: 0.7rem 1.2rem;
+    box-shadow: 0 6px 14px rgba(30, 122, 59, 0.28);
+    transition: background 0.15s ease, color 0.15s ease;
+}
+
+.btn-signin:hover,
+.btn-signin:focus {
+    color: #fff !important;
+    background: #176231 !important;
+}
+
+.btn-signin.loading,
+.btn-signin.loading:hover,
+.btn-signin.loading:focus {
+    background: var(--brand-green) !important;
+    color: #fff !important;
+    pointer-events: none;
+    opacity: 0.95;
+}
+
+.btn-signin.loading .spinner-border {
+    color: #fff;
+}
+
+.btn-signin:disabled,
+.btn-signin[disabled] {
+    background: var(--brand-green) !important;
+    color: #fff !important;
+    opacity: 0.9;
+    cursor: not-allowed;
+    box-shadow: 0 4px 8px rgba(30, 122, 59, 0.15) !important;
+}
+
+.login-footer a {
+    color: var(--brand-green-dark);
+    text-decoration: none;
+    font-weight: 500;
+}
+
+.login-footer a:hover {
+    color: var(--brand-green);
+}

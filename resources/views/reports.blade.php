@@ -94,7 +94,7 @@
         <div class="card reports-card border-0 shadow-sm">
           <div class="card-body">
             <div class="d-flex flex-wrap align-items-end gap-3 mb-3">
-              <div class="search-col flex-grow-1">
+              <div class="search-col grow">
                 <label for="report-search" class="form-label text-muted small fw-semibold">Search</label>
                 <div class="input-group">
                   <span class="input-group-text bg-white border-end-0"><i class="bi bi-search text-muted"></i></span>
@@ -129,7 +129,7 @@
               <table class="table align-middle mb-0 reports-table">
                 <thead class="table-light">
                   <tr>
-                    <th scope="col">Unit Number</th>
+                    <th scope="col">Tower / Unit Number</th>
                     <th scope="col">Resident Name</th>
                     <th scope="col">Resident Type</th>
                     <th scope="col" class="text-end">Actions</th>
@@ -151,7 +151,7 @@
         <div class="modal-header">
           <div>
             <h5 class="modal-title mb-0" id="reportsDocsLabel">Occupant Documents</h5>
-            <div class="text-muted small" id="reportsDocsSub">Unit - Resident Type</div>
+            <div class="text-muted small" id="reportsDocsSub">Tower / Unit - Resident Type</div>
           </div>
           <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
         </div>
@@ -180,6 +180,52 @@
     </div>
   </div>
 
+  <!-- Upload Report Modal -->
+  <div class="modal fade" id="uploadReportModal" tabindex="-1" aria-labelledby="uploadReportLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+      <div class="modal-content">
+        <form id="uploadReportForm" class="needs-validation" novalidate>
+          <div class="modal-header">
+            <h5 class="modal-title" id="uploadReportLabel">Upload Report Documents</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+          </div>
+          <div class="modal-body">
+            <div class="row g-3">              <div class="col-md-6">
+                <label for="uploadTowerSelect" class="form-label">Tower Number</label>
+                <select class="form-select" id="uploadTowerSelect" required></select>
+              </div>
+              <div class="col-md-6">
+                <label for="uploadUnitSelect" class="form-label">Unit Number</label>
+                <select class="form-select" id="uploadUnitSelect" required></select>
+              </div>
+              <div class="col-md-6">
+                <label for="uploadName" class="form-label">Resident Name</label>
+                <input type="text" class="form-control" id="uploadName" required>
+              </div>
+              <div class="col-md-6">
+                <label for="uploadRole" class="form-label">Resident Type</label>
+                <select class="form-select" id="uploadRole" required>
+                  <option value="">Select type</option>
+                  <option value="Owner">Owner</option>
+                  <option value="Tenant">Tenant</option>
+                </select>
+              </div>
+              <div class="col-12">
+                <label for="uploadDocs" class="form-label">Documents</label>
+                <input type="file" class="form-control" id="uploadDocs" multiple>
+                <div class="form-text">Upload PDFs or images for this resident.</div>
+              </div>
+            </div>
+            <div id="uploadError" class="mt-3"></div>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+            <button type="submit" class="btn btn-success">Upload</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
   <script src="{{ asset('bootstrap_v5.3.8/js/bootstrap.bundle.min.js') }}"></script>
   <script src="{{ asset('js/sidebar.js') }}"></script>
   <script src="{{ asset('js/reports.js') }}"></script>

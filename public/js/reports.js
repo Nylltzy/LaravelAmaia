@@ -1,6 +1,7 @@
-document.addEventListener('DOMContentLoaded', () => {
+ï»¿document.addEventListener('DOMContentLoaded', () => {
   const reportData = [
     {
+      towerNumber: '1',
       unitNumber: '101',
       residentName: 'Juan dela Cruz',
       residentType: 'Owner',
@@ -18,6 +19,7 @@ document.addEventListener('DOMContentLoaded', () => {
       ],
     },
     {
+      towerNumber: '1',
       unitNumber: '102',
       residentName: 'Maria Santos',
       residentType: 'Tenant',
@@ -35,6 +37,7 @@ document.addEventListener('DOMContentLoaded', () => {
       ],
     },
     {
+      towerNumber: '2',
       unitNumber: '103',
       residentName: 'Pedro Reyes',
       residentType: 'Owner',
@@ -58,12 +61,116 @@ document.addEventListener('DOMContentLoaded', () => {
   const docsList = document.getElementById('reportsDocsList');
   const historyList = document.getElementById('reportsHistoryList');
 
+  const uploadModalEl = document.getElementById('uploadReportModal');
+  const uploadForm = document.getElementById('uploadReportForm');
+  const uploadTowerSelect = document.getElementById('uploadTowerSelect');
+  const uploadUnitSelect = document.getElementById('uploadUnitSelect');
+  const uploadName = document.getElementById('uploadName');
+  const uploadRole = document.getElementById('uploadRole');
+  const uploadDocs = document.getElementById('uploadDocs');
+  const uploadError = document.getElementById('uploadError');
+
+  function formatUnitLabel(entry) {
+    if (entry.towerNumber) {
+      return `tower ${entry.towerNumber} - ${entry.unitNumber}`;
+    }
+
+    return entry.unitNumber;
+  }
+
+  function formatUploadedDate(date = new Date()) {
+    return date.toLocaleDateString('en-US', { month: 'short', day: '2-digit', year: 'numeric' });
+  }
+
+  function fileTypeFromName(name) {
+    const parts = name.split('.');
+    if (parts.length < 2) {
+      return 'FILE';
+    }
+
+    const ext = parts.pop();
+    return ext ? ext.toUpperCase() : 'FILE';
+  }
+
+  function buildDocumentsFromFiles(files) {
+    if (!files.length) {
+      return [];
+    }
+
+    const uploaded = formatUploadedDate();
+    return files.map((file) => ({
+      title: file.name,
+      type: fileTypeFromName(file.name),
+      category: 'Uploads',
+      uploaded,
+    }));
+  }
+
+  function uniqueSortedValues(values) {
+    return Array.from(new Set(values.filter((value) => value !== null && value !== undefined && value !== ''))).sort(
+      (a, b) => String(a).localeCompare(String(b), undefined, { numeric: true, sensitivity: 'base' })
+    );
+  }
+
+  function populateTowerOptions() {
+    if (!uploadTowerSelect) return;
+
+    const towers = uniqueSortedValues(reportData.map((entry) => entry.towerNumber));
+    uploadTowerSelect.innerHTML = `
+      <option value="">Select tower</option>
+      ${towers.map((tower) => `<option value="${tower}">${tower}</option>`).join('')}
+    `;
+  }
+
+  function populateUnitOptions(selectedTower) {
+    if (!uploadUnitSelect) return;
+
+    const units = uniqueSortedValues(
+      reportData
+        .filter((entry) => !selectedTower || entry.towerNumber === selectedTower)
+        .map((entry) => entry.unitNumber)
+    );
+
+    uploadUnitSelect.innerHTML = `
+      <option value="">Select unit</option>
+      ${units.map((unit) => `<option value="${unit}">${unit}</option>`).join('')}
+    `;
+  }
+
+  function resetUploadForm() {
+    if (uploadForm) {
+      uploadForm.reset();
+    }
+
+    if (uploadError) {
+      uploadError.innerHTML = '';
+    }
+
+    if (uploadTowerSelect) {
+      uploadTowerSelect.value = '';
+    }
+
+    if (uploadUnitSelect) {
+      uploadUnitSelect.value = '';
+    }
+  }
+
+  function showUploadError(message) {
+    if (!uploadError) return;
+    uploadError.innerHTML = `<div class="alert alert-danger mb-0">${message}</div>`;
+  }
+
+  function clearUploadError() {
+    if (!uploadError) return;
+    uploadError.innerHTML = '';
+  }
+
   function matchesFilters(entry) {
     const query = (searchInput?.value || '').toLowerCase().trim();
     const category = categorySelect?.value || 'all';
     const resident = residentSelect?.value || 'all';
 
-    const haystack = `${entry.unitNumber} ${entry.residentName} ${entry.residentType}`.toLowerCase();
+    const haystack = `${formatUnitLabel(entry)} ${entry.residentName} ${entry.residentType}`.toLowerCase();
     const matchesSearch = !query || haystack.includes(query);
     const matchesCategory = category === 'all' || entry.category === category;
     const matchesResident = resident === 'all' || entry.residentType.toLowerCase() === resident;
@@ -83,7 +190,7 @@ document.addEventListener('DOMContentLoaded', () => {
           <div class="list-group-item d-flex justify-content-between align-items-start">
             <div>
               <div class="fw-semibold">${doc.title}</div>
-              <div class="small text-muted">${doc.category || 'General'} · ${doc.type || 'FILE'} · Uploaded ${doc.uploaded || '-'} </div>
+              <div class="small text-muted">${doc.category || 'General'} Â· ${doc.type || 'FILE'} Â· Uploaded ${doc.uploaded || '-'} </div>
             </div>
             <div class="d-flex gap-2">
               <button class="btn btn-sm btn-outline-primary" type="button" title="View"><i class="bi bi-eye"></i></button>
@@ -120,7 +227,7 @@ document.addEventListener('DOMContentLoaded', () => {
                           <div class="list-group-item d-flex justify-content-between align-items-start">
                             <div>
                               <div class="fw-semibold">${doc.title}</div>
-                              <div class="small text-muted">${doc.category || 'General'} · ${doc.type || 'FILE'} · Uploaded ${doc.uploaded || '-'}</div>
+                              <div class="small text-muted">${doc.category || 'General'} Â· ${doc.type || 'FILE'} Â· Uploaded ${doc.uploaded || '-'}</div>
                             </div>
                           </div>`
                       )
@@ -135,7 +242,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   function openDocs(entry) {
     modalLabel.textContent = entry.residentName || 'Occupant Documents';
-    modalSub.textContent = `Unit ${entry.unitNumber} · ${entry.residentType}`;
+    modalSub.textContent = `${formatUnitLabel(entry)} Â· ${entry.residentType}`;
 
     renderDocs(entry.documents || [], docsList);
     renderHistory(entry.history || []);
@@ -164,7 +271,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const idx = reportData.indexOf(entry);
         return `
         <tr>
-          <td class="fw-semibold">${entry.unitNumber}</td>
+          <td class="fw-semibold">${formatUnitLabel(entry)}</td>
           <td>${entry.residentName}</td>
           <td>${entry.residentType}</td>
           <td class="text-end">
@@ -179,6 +286,16 @@ document.addEventListener('DOMContentLoaded', () => {
       .join('');
   }
 
+  function openUploadModal() {
+    if (!uploadModalEl) return;
+    populateTowerOptions();
+    populateUnitOptions('');
+    resetUploadForm();
+
+    const modal = bootstrap.Modal.getOrCreateInstance(uploadModalEl);
+    modal.show();
+  }
+
   tableBody?.addEventListener('click', (e) => {
     const viewBtn = e.target.closest('.view-btn');
     if (!viewBtn) return;
@@ -191,8 +308,51 @@ document.addEventListener('DOMContentLoaded', () => {
   categorySelect?.addEventListener('change', renderRows);
   residentSelect?.addEventListener('change', renderRows);
 
-  uploadBtn?.addEventListener('click', () => {
-    alert('Upload functionality coming soon.');
+  uploadBtn?.addEventListener('click', openUploadModal);
+  uploadTowerSelect?.addEventListener('change', () => {
+    const selectedTower = uploadTowerSelect.value;
+    populateUnitOptions(selectedTower);
+    if (uploadUnitSelect) {
+      uploadUnitSelect.value = '';
+    }
+  });
+
+  uploadForm?.addEventListener('submit', (e) => {
+    e.preventDefault();
+    clearUploadError();
+
+    const towerValue = uploadTowerSelect?.value || '';
+    const unitValue = uploadUnitSelect?.value || '';
+    const nameValue = uploadName?.value.trim() || '';
+    const roleValue = uploadRole?.value || '';
+    const files = uploadDocs ? Array.from(uploadDocs.files || []) : [];
+
+    if (!towerValue || !unitValue || !nameValue || !roleValue) {
+      showUploadError('Please complete the unit, name, and role fields.');
+      return;
+    }
+
+    if (!files.length) {
+      showUploadError('Please upload at least one document.');
+      return;
+    }
+
+    const newEntry = {
+      towerNumber: towerValue,
+      unitNumber: unitValue,
+      residentName: nameValue,
+      residentType: roleValue,
+      category: roleValue.toLowerCase() === 'owner' ? 'ownership' : 'leases',
+      documents: buildDocumentsFromFiles(files),
+      history: [],
+    };
+
+    reportData.unshift(newEntry);
+    renderRows();
+
+    if (uploadModalEl) {
+      bootstrap.Modal.getOrCreateInstance(uploadModalEl).hide();
+    }
   });
 
   renderRows();

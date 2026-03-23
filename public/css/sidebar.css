@@ -1,4 +1,4 @@
-.page-shell {
+﻿.page-shell {
   display: flex;
   min-height: calc(100vh - 72px);
 }
@@ -76,4 +76,3 @@
     padding-bottom: 1rem;
   }
 }
-
