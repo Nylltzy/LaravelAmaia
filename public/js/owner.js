@@ -1,6 +1,51 @@
 document.addEventListener('DOMContentLoaded', function(){
   const ownerList = document.getElementById('ownerList');
   const ownerRecords = [];
+  const csrfToken = document.querySelector('#editOwnerForm input[name="_token"]')?.value || '';
+
+  function openPrintWindow(ownerId, owner){
+    const params = new URLSearchParams();
+    Object.entries(owner || {}).forEach(([key, value]) => {
+      if(value === undefined || value === null || value === ''){
+        return;
+      }
+      params.set(key, String(value));
+    });
+    const query = params.toString();
+    const url = '/owner/print/' + encodeURIComponent(ownerId) + (query ? '?' + query : '');
+    window.open(url, '_blank');
+  }
+
+  async function requestJson(url, options){
+    const response = await fetch(url, {
+      headers: {
+        'Accept': 'application/json',
+        'Content-Type': 'application/json',
+        'X-CSRF-TOKEN': csrfToken
+      },
+      credentials: 'same-origin',
+      ...options
+    });
+
+    const payload = await response.json().catch(() => null);
+    if(!response.ok){
+      const message = payload && payload.message ? payload.message : 'Request failed.';
+      throw new Error(message);
+    }
+
+    return payload;
+  }
+
+  async function loadOwners(){
+    try{
+      const data = await requestJson('/api/owners');
+      ownerRecords.splice(0, ownerRecords.length, ...(Array.isArray(data) ? data : []));
+      applyFilters();
+    } catch(error){
+      console.error(error);
+      alert('Unable to load owner records from the database.');
+    }
+  }
 
   // render list from an array of entries where each item has {item, index}
   function renderList(entries){
@@ -49,6 +94,7 @@ document.addEventListener('DOMContentLoaded', function(){
 
   // initial render using filters (no search)
   applyFilters();
+  loadOwners();
 
   ownerList.addEventListener('click', function(e){
     const viewBtn = e.target.closest('.view-btn');
@@ -79,7 +125,8 @@ document.addEventListener('DOMContentLoaded', function(){
       modal.show();
       const printBtn = document.getElementById('printBtn');
       printBtn.onclick = function(){
-        window.print();
+        const ownerId = ownerRecords[idx].id || idx;
+        openPrintWindow(ownerId, ownerRecords[idx]);
       };
     } else if(editBtn){
       const idx = editBtn.dataset.idx;
@@ -88,8 +135,21 @@ document.addEventListener('DOMContentLoaded', function(){
     } else if(deleteBtn){
       const idx = deleteBtn.dataset.idx;
       if(confirm('Are you sure you want to delete this owner record?')){
-        ownerRecords.splice(idx, 1);
-        applyFilters();
+        const owner = ownerRecords[idx];
+        if(!owner || !owner.id){
+          ownerRecords.splice(idx, 1);
+          applyFilters();
+          return;
+        }
+        requestJson('/api/owners/' + encodeURIComponent(owner.id), {
+          method: 'DELETE'
+        }).then(() => {
+          ownerRecords.splice(idx, 1);
+          applyFilters();
+        }).catch(error => {
+          console.error(error);
+          alert('Unable to delete owner record.');
+        });
       }
     }
   });
@@ -526,6 +586,8 @@ document.addEventListener('DOMContentLoaded', function(){
     setVal('owTower', owner.tower);
     setVal('owUnit', owner.unit);
     setVal('owParking', owner.parking);
+    setVal('owContractStart', owner.contractStart);
+    setVal('owContractEnd', owner.contractEnd);
     setVal('owTitle', owner.title);
     setVal('owLast', owner.last || owner.name);
     setVal('owFirst', owner.first);
@@ -890,7 +952,7 @@ document.addEventListener('DOMContentLoaded', function(){
 
   // submit edits: collect all fields and update ownerRecords array (demo)
   let editModalIndex = -1;
-  document.getElementById('submitEditBtn').addEventListener('click', function(){
+  document.getElementById('submitEditBtn').addEventListener('click', async function(){
     // on pages 1 and 2, navigate to next page
     if(currentPage < 3){
       if(currentPage === 1 && !validatePage1(true)) return;
@@ -919,6 +981,8 @@ document.addEventListener('DOMContentLoaded', function(){
       tower: get('owTower'),
       unit: get('owUnit'),
       parking: get('owParking'),
+      contractStart: get('owContractStart'),
+      contractEnd: get('owContractEnd'),
       name: [get('owTitle'), get('owFirst'), get('owMiddle'), get('owLast')].filter(Boolean).join(' '),
       date: new Date().toISOString().split('T')[0], // today's date
       title: get('owTitle'),
@@ -972,19 +1036,30 @@ document.addEventListener('DOMContentLoaded', function(){
     updated.emergencyContact = get('owEmergencyContact');
     updated.emergencyList = get('owEmergencyList');
     updated.contact = [updated.emergencyName, updated.emergencyRelation, updated.emergencyContact].filter(Boolean).join(' | ');
-    if(editModalIndex >=0 && ownerRecords[editModalIndex]){
-      ownerRecords[editModalIndex] = Object.assign({}, ownerRecords[editModalIndex], updated);
-    } else {
-      // add new owner
-      ownerRecords.push(updated);
+    try{
+      const existingOwner = editModalIndex >= 0 ? ownerRecords[editModalIndex] : null;
+      const url = existingOwner && existingOwner.id
+        ? '/api/owners/' + encodeURIComponent(existingOwner.id)
+        : '/api/owners';
+      const method = existingOwner && existingOwner.id ? 'PUT' : 'POST';
+      const savedOwner = await requestJson(url, {
+        method,
+        body: JSON.stringify(updated)
+      });
+
+      if(editModalIndex >= 0 && ownerRecords[editModalIndex]){
+        ownerRecords[editModalIndex] = savedOwner;
+      } else {
+        ownerRecords.push(savedOwner);
+      }
+
+      applyFilters();
+      const editModal = bootstrap.Modal.getOrCreateInstance(document.getElementById('editInfoModal'));
+      editModal.hide();
+    } catch(error){
+      console.error(error);
+      alert('Unable to save owner record to the database.');
     }
-    // refresh list and close modal
-    applyFilters(); 
-    const editModal = bootstrap.Modal.getOrCreateInstance(document.getElementById('editInfoModal'));
-    editModal.hide();
   });
 });
-
-
-
 

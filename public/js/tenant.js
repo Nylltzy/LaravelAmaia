@@ -1,6 +1,51 @@
 document.addEventListener('DOMContentLoaded', function(){
   const tenantList = document.getElementById('tenantList');
   const tenantRecords = [];
+  const csrfToken = document.querySelector('#editTenantForm input[name="_token"]')?.value || '';
+
+  function openPrintWindow(tenantId, tenant){
+    const params = new URLSearchParams();
+    Object.entries(tenant || {}).forEach(([key, value]) => {
+      if(value === undefined || value === null || value === ''){
+        return;
+      }
+      params.set(key, String(value));
+     });
+    const query = params.toString();
+    const url = '/tenant/print/' + encodeURIComponent(tenantId) + (query ? '?' + query : '');
+    window.open(url, '_blank');
+  }
+
+  async function requestJson(url, options){
+    const response = await fetch(url, {
+      headers: {
+        'Accept': 'application/json',
+        'Content-Type': 'application/json',
+        'X-CSRF-TOKEN': csrfToken
+      },
+      credentials: 'same-origin',
+      ...options
+    });
+
+    const payload = await response.json().catch(() => null);
+    if(!response.ok){
+      const message = payload && payload.message ? payload.message : 'Request failed.';
+      throw new Error(message);
+    }
+
+    return payload;
+  }
+
+  async function loadTenants(){
+    try{
+      const data = await requestJson('/api/tenants');
+      tenantRecords.splice(0, tenantRecords.length, ...(Array.isArray(data) ? data : []));
+      applyFilters();
+    } catch(error){
+      console.error(error);
+      alert('Unable to load tenant records from the database.');
+    }
+  }
 
   // render list from an array of entries where each item has {item, index}
   function renderList(entries){
@@ -49,6 +94,7 @@ document.addEventListener('DOMContentLoaded', function(){
 
   // initial render using filters (no search)
   applyFilters();
+  loadTenants();
 
   tenantList.addEventListener('click', function(e){
     const viewBtn = e.target.closest('.view-btn');
@@ -79,7 +125,8 @@ document.addEventListener('DOMContentLoaded', function(){
       modal.show();
       const printBtn = document.getElementById('printBtn');
       printBtn.onclick = function(){
-        window.print();
+        const tenantId = tenantRecords[idx].id || idx;
+        openPrintWindow(tenantId, tenantRecords[idx]);
       };
     } else if(editBtn){
       const idx = editBtn.dataset.idx;
@@ -88,8 +135,21 @@ document.addEventListener('DOMContentLoaded', function(){
     } else if(deleteBtn){
       const idx = deleteBtn.dataset.idx;
       if(confirm('Are you sure you want to delete this tenant record?')){
-        tenantRecords.splice(idx, 1);
-        applyFilters();
+        const tenant = tenantRecords[idx];
+        if(!tenant || !tenant.id){
+          tenantRecords.splice(idx, 1);
+          applyFilters();
+          return;
+        }
+        requestJson('/api/tenants/' + encodeURIComponent(tenant.id), {
+          method: 'DELETE'
+        }).then(() => {
+          tenantRecords.splice(idx, 1);
+          applyFilters();
+        }).catch(error => {
+          console.error(error);
+          alert('Unable to delete tenant record.');
+        });
       }
     }
   });
@@ -910,7 +970,7 @@ document.addEventListener('DOMContentLoaded', function(){
 
   // submit edits: collect all fields and update tenantRecords array (demo)
   let editModalIndex = -1;
-  document.getElementById('submitEditBtn').addEventListener('click', function(){
+  document.getElementById('submitEditBtn').addEventListener('click', async function(){
     // on pages 1 and 2, navigate to next page
     if(currentPage < 3){
       if(currentPage === 1 && !validatePage1(true)) return;
@@ -994,20 +1054,31 @@ document.addEventListener('DOMContentLoaded', function(){
     updated.emergencyContact = get('teEmergencyContact');
     updated.emergencyList = get('teEmergencyList');
     updated.contact = [updated.emergencyName, updated.emergencyRelation, updated.emergencyContact].filter(Boolean).join(' | ');
-    if(editModalIndex >=0 && tenantRecords[editModalIndex]){
-      tenantRecords[editModalIndex] = Object.assign({}, tenantRecords[editModalIndex], updated);
-    } else {
-      // add new tenant
-      tenantRecords.push(updated);
+    try{
+      const existingTenant = editModalIndex >= 0 ? tenantRecords[editModalIndex] : null;
+      const url = existingTenant && existingTenant.id
+        ? '/api/tenants/' + encodeURIComponent(existingTenant.id)
+        : '/api/tenants';
+      const method = existingTenant && existingTenant.id ? 'PUT' : 'POST';
+      const savedTenant = await requestJson(url, {
+        method,
+        body: JSON.stringify(updated)
+      });
+
+      if(editModalIndex >= 0 && tenantRecords[editModalIndex]){
+        tenantRecords[editModalIndex] = savedTenant;
+      } else {
+        tenantRecords.push(savedTenant);
+      }
+
+      applyFilters();
+      const editModal = bootstrap.Modal.getOrCreateInstance(document.getElementById('editInfoModal'));
+      editModal.hide();
+    } catch(error){
+      console.error(error);
+      alert('Unable to save tenant record to the database.');
     }
-    // refresh list and close modal
-    applyFilters(); 
-    const editModal = bootstrap.Modal.getOrCreateInstance(document.getElementById('editInfoModal'));
-    editModal.hide();
   });
 
 });
-
-
-
 

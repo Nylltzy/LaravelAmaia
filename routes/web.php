@@ -1,9 +1,10 @@
 <?php
 
-use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\Api\OwnerController;
 use App\Http\Controllers\Api\TenantController;
+use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\SettingsController;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
@@ -29,6 +30,12 @@ Route::middleware('auth')->group(function (): void {
         return view('owner');
     })->name('owner.index');
 
+    Route::get('/owner/print/{id}', function (Request $request, string $id) {
+        return view('owner-print', [
+            'owner' => (object) array_merge(['id' => $id], $request->query()),
+        ]);
+    })->name('owner.print');
+
     Route::get('/reports', function () {
         return view('reports');
     })->name('reports.index');
@@ -36,6 +43,12 @@ Route::middleware('auth')->group(function (): void {
     Route::get('/tenant', function () {
         return view('tenant');
     })->name('tenant.index');
+
+    Route::get('/tenant/print/{id}', function (Request $request, string $id) {
+        return view('tenant-print', [
+            'tenant' => (object) array_merge(['id' => $id], $request->query()),
+        ]);
+    })->name('tenant.print');
 
     Route::get('/units', function () {
         return view('units');
@@ -46,9 +59,12 @@ Route::middleware('auth')->group(function (): void {
     Route::post('/settings/password', [SettingsController::class, 'updatePassword'])->name('settings.password.update');
 
     // API endpoints used by web forms
+    Route::get('/api/tenants', [TenantController::class, 'index'])->name('api.tenants.index');
     Route::post('/api/tenants', [TenantController::class, 'store'])->name('api.tenants.store');
+    Route::put('/api/tenants/{tenant}', [TenantController::class, 'update'])->name('api.tenants.update');
+    Route::delete('/api/tenants/{tenant}', [TenantController::class, 'destroy'])->name('api.tenants.destroy');
+    Route::get('/api/owners', [OwnerController::class, 'index'])->name('api.owners.index');
     Route::post('/api/owners', [OwnerController::class, 'store'])->name('api.owners.store');
+    Route::put('/api/owners/{owner}', [OwnerController::class, 'update'])->name('api.owners.update');
+    Route::delete('/api/owners/{owner}', [OwnerController::class, 'destroy'])->name('api.owners.destroy');
 });
-
-
-
