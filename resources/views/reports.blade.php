@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+  <html lang="en">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -8,16 +8,8 @@
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css" />
   <link rel="stylesheet" href="{{ asset('css/navbar.css') }}" />
   <link rel="stylesheet" href="{{ asset('css/sidebar.css') }}" />
-  <link rel="icon" type="image/x-icon" href="{{ asset('static/amaia_logo.png') }}">
-  <style>
-    .reports-card { border-radius: 16px; }
-    .filter-col { min-width: 180px; }
-    .search-col { min-width: 260px; }
-    .reports-table tbody tr:not(:last-child) td { border-bottom: 1px solid #f1f3f5; }
-    .reports-table thead th { color: #6c757d; font-weight: 600; }
-    .form-label { margin-bottom: 6px; }
-    .input-group-text.bg-white { background-color: #fff; }
-  </style>
+<link rel="icon" type="image/x-icon" href="{{ asset('static/amaia_logo.png') }}">
+  <link rel="stylesheet" href="{{ asset('css/reports.css') }}" />
 </head>
 <body class="bg-light">
   <nav class="navbar navbar-expand-lg navbar-light navbar-gradient">
@@ -26,7 +18,7 @@
         <img src="{{ asset('static/amaia_logo.png') }}" alt="Amaia Logo" height="44" class="d-inline-block align-text-top me-2">
       </a>
       <div class="d-flex align-items-center ms-auto">
-        <span class="me-3 d-none d-sm-inline">Hi, Admin</span>
+        <span class="me-3 d-none d-sm-inline">Hi, {{ $user->name ?? 'Admin' }}</span>
         <button type="button" class="btn notification-btn me-2" id="notificationBtn" aria-label="Notifications" title="Notifications">
           <i class="bi bi-bell"></i>
           <span class="notification-dot" aria-hidden="true"></span>
@@ -97,8 +89,10 @@
               <div class="search-col grow">
                 <label for="report-search" class="form-label text-muted small fw-semibold">Search</label>
                 <div class="input-group">
-                  <span class="input-group-text bg-white border-end-0"><i class="bi bi-search text-muted"></i></span>
-                  <input type="text" class="form-control border-start-0" id="report-search" placeholder="Search title or type" />
+                  <input type="search" class="form-control" id="report-search" placeholder="Search title or type" aria-label="Search reports" />
+                  <button class="btn btn-outline-secondary" type="button" aria-label="Search">
+                    <i class="bi bi-search"></i>
+                  </button>
                 </div>
               </div>
               <div class="filter-col">
@@ -231,6 +225,8 @@
   <script src="{{ asset('js/reports.js') }}"></script>
 </body>
 </html>
+
+
 
 
 

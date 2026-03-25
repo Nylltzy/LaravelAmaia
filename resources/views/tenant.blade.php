@@ -87,8 +87,12 @@
       <div class="card-body">
         <div class="row g-2 align-items-center justify-content-between">
           <div class="col-12 col-xl d-flex flex-column flex-md-row align-items-stretch align-items-md-center gap-2">
-            <input id="tenantSearch" class="form-control grow" placeholder="Enter name or unit number..." />
-            <button id="searchBtn" class="btn btn-outline-secondary"><i class="bi bi-search"></i></button>
+            <div class="input-group flex-grow-1">
+              <input id="tenantSearch" class="form-control" type="search" placeholder="Enter name or unit number..." aria-label="Search tenants" />
+              <button id="searchBtn" class="btn btn-outline-secondary" type="button" aria-label="Search">
+                <i class="bi bi-search"></i>
+              </button>
+            </div>
             <div class="d-flex flex-column flex-sm-row align-items-stretch align-items-sm-center gap-2">
           <select id="towerFilter" class="form-select form-select-sm">
             <option value="all">All Towers</option>
@@ -333,7 +337,14 @@
               </div>  
               <div class="mb-3">
                 <label for="teCivil" class="form-label fw-bold">Civil Status:</label>
-                <input type="text" id="teCivil" name="civil" required class="form-control">
+                <select id="teCivil" name="civil" required class="form-select">
+                    <option value="">-- Select Civil Status --</option>
+                    <option value="Single">Single</option>
+                    <option value="Married">Married</option>
+                    <option value="Widowed">Widowed</option>
+                    <option value="Separated">Separated</option>
+                    <option value="Divorced">Divorced</option>
+                </select>
               </div>
               <div class="mb-3">
                 <label for="teNationality" class="form-label fw-bold">Nationality:</label>
@@ -420,7 +431,14 @@
               </div>            
               <div class="mb-3">
                 <label for="teSpouseCivil" class="form-label fw-bold">Civil Status:</label>
-                <input type="text" id="teSpouseCivil" name="spouseCivil" class="form-control">
+                <select id="teSpouseCivil" name="spouseCivil" class="form-select">
+                    <option value="">-- Select Civil Status --</option>
+                    <option value="Single">Single</option>
+                    <option value="Married">Married</option>
+                    <option value="Widowed">Widowed</option>
+                    <option value="Separated">Separated</option>
+                    <option value="Divorced">Divorced</option>
+                </select>
               </div>
               <div class="mb-3">
                 <label for="teSpouseNationality" class="form-label fw-bold">Nationality:</label>
@@ -652,6 +670,13 @@
 
 </body>
 </html>
+
+
+
+
+
+
+
 
 
 
