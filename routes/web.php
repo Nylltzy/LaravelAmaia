@@ -42,7 +42,8 @@ Route::middleware('auth')->group(function (): void {
     })->name('owner.print');
 
     Route::get('/reports', function () {
-        return view('reports');
+        $user = auth()->user();
+        return view('reports', compact('user'));
     })->name('reports.index');
 
     Route::get('/tenant', function () {

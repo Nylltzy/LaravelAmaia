@@ -6,8 +6,10 @@
     </div>
     <div class="d-flex flex-wrap gap-2 align-items-center">
       <div class="input-group input-group-sm" style="min-width: 220px;">
-        <span class="input-group-text"><i class="bi bi-search"></i></span>
         <input type="search" class="form-control" id="{{ $sectionId }}-search" placeholder="Search title or type" aria-label="Search documents">
+        <button class="btn btn-outline-secondary btn-sm" type="button" aria-label="Search">
+          <i class="bi bi-search"></i>
+        </button>
       </div>
       <select class="form-select form-select-sm" id="{{ $sectionId }}-category">
         @foreach($categories as $value => $label)
@@ -52,3 +54,5 @@
     <div class="text-muted border rounded p-3 bg-light">No documents available.</div>
   </div>
 </div>
+
+
