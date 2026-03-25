@@ -89,7 +89,7 @@
             <div class="card border-0 shadow-sm rounded-4 h-100">
               <div class="card-body">
                 <p class="text-muted mb-1">Total Tenants</p>
-                <h3 class="mb-0 fw-bold text-success" id="dashTenants">0</h3>
+                <h3 class="mb-0 fw-bold text-success" id="dashTenants">{{ $tenantCount }}</h3>
               </div>
             </div>
           </div>
@@ -97,7 +97,7 @@
             <div class="card border-0 shadow-sm rounded-4 h-100">
               <div class="card-body">
                 <p class="text-muted mb-1">Total Owners</p>
-                <h3 class="mb-0 fw-bold text-success" id="dashOwners">0</h3>
+                <h3 class="mb-0 fw-bold text-success" id="dashOwners">{{ $ownerCount }}</h3>
               </div>
             </div>
           </div>
@@ -125,7 +125,6 @@
   <script src="{{ asset('js/sidebar.js') }}"></script>
 </body>
 </html>
-
 
 
 

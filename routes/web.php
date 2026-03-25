@@ -4,6 +4,8 @@ use App\Http\Controllers\Api\OwnerController;
 use App\Http\Controllers\Api\TenantController;
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\SettingsController;
+use App\Models\Owner;
+use App\Models\Tenant;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
@@ -22,7 +24,10 @@ Route::middleware('guest')->group(function (): void {
 
 Route::middleware('auth')->group(function (): void {
     Route::get('/dashboard', function () {
-        return view('dashboard');
+        return view('dashboard', [
+            'ownerCount' => Owner::query()->count(),
+            'tenantCount' => Tenant::query()->count(),
+        ]);
     })->name('dashboard.index');
     Route::post('/logout', [AuthenticatedSessionController::class, 'destroy'])->name('logout');
 

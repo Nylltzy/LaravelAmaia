@@ -156,9 +156,18 @@ document.addEventListener('DOMContentLoaded', function(){
 
   const searchInput = document.getElementById('tenantSearch');
   const searchBtn = document.getElementById('searchBtn');
-  searchBtn.addEventListener('click', function(){ applyFilters(); });
-
-  searchInput.addEventListener('keypress', function(e){ if(e.key === 'Enter') searchBtn.click(); });
+  if(searchBtn){
+    searchBtn.addEventListener('click', function(){ applyFilters(); });
+  }
+  if(searchInput){
+    searchInput.addEventListener('input', function(){ applyFilters(); });
+    searchInput.addEventListener('keypress', function(e){
+      if(e.key === 'Enter'){
+        e.preventDefault();
+        applyFilters();
+      }
+    });
+  }
 
   // wire tower and sort selects
   const towerSelect = document.getElementById('towerFilter');
