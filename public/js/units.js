@@ -536,13 +536,416 @@ document.addEventListener('DOMContentLoaded', function(){
     ].filter(Boolean).join(' ');
   };
 
-  const initOccupantEditPager = function (modalEl, onSave) {
+  const createOccupantValidator = function (modalEl, role, getCurrentPage) {
+    const isOwner = role === 'Owner';
+
+    const ids = {
+      birth: isOwner ? 'owBirth' : 'teBirth',
+      contractStart: isOwner ? null : 'teContractStart',
+      contractEnd: isOwner ? null : 'teContractEnd',
+      tin: isOwner ? 'owTIN' : 'teTIN',
+      acr: isOwner ? 'owACR' : 'teACR',
+      mobile: isOwner ? 'owMobile' : 'teMobile',
+      home: isOwner ? 'owHome' : 'teHome',
+      work: isOwner ? 'owWork' : 'teWork',
+      emailPersonal: isOwner ? 'owEmailPersonal' : 'teEmailPersonal',
+      emailWork: isOwner ? 'owEmailWork' : 'teEmailWork',
+
+      spouseLast: isOwner ? 'owSpLast' : 'teSpouseLast',
+      spouseFirst: isOwner ? 'owSpFirst' : 'teSpouseFirst',
+      spouseMobile: isOwner ? 'owSpMobile' : 'teSpouseMobile',
+      spouseBirth: isOwner ? 'owSpBirth' : 'teSpouseBirth',
+      spouseTin: isOwner ? 'owSpTIN' : 'teSpouseTIN',
+      spouseHome: isOwner ? 'owSpHome' : 'teSpouseHome',
+      spouseWork: isOwner ? 'owSpWork' : 'teSpouseWork',
+      spouseEmailPersonal: isOwner ? 'owSpEmailPersonal' : 'teSpouseEmailPersonal',
+      spouseEmailWork: isOwner ? 'owSpEmailWork' : 'teSpouseEmailWork',
+    };
+
+    const phoneIds = isOwner
+      ? ['owMobile', 'owHome', 'owWork', 'owSpMobile', 'owSpHome', 'owSpWork']
+      : ['teMobile', 'teHome', 'teWork', 'teSpouseMobile', 'teSpouseHome', 'teSpouseWork'];
+
+    const idFormatIds = isOwner
+      ? ['owTIN', 'owACR', 'owSpTIN']
+      : ['teTIN', 'teACR', 'teSpouseTIN'];
+
+    const spouseRequiredWhenUsed = [ids.spouseLast, ids.spouseFirst, ids.spouseMobile];
+
+    const isValidEmail = function (value) {
+      return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
+    };
+
+    const isValidTin = function (value) {
+      return /^\d{3}-\d{3}-\d{3}-\d{3}$/.test((value || '').trim());
+    };
+
+    const formatId12 = function (value) {
+      const digits = (value || '').replace(/\D/g, '').slice(0, 12);
+      const parts = digits.match(/.{1,3}/g) || [];
+      return parts.join('-');
+    };
+
+    const isValidPhone = function (value) {
+      const clean = (value || '').replace(/\D/g, '');
+      return /^09\d{9}$/.test(clean);
+    };
+
+    const bindPhoneSanitizers = function () {
+      phoneIds.forEach(function (id) {
+        const input = modalEl.querySelector('#' + id);
+        if (! input || input.dataset.phoneSanitized === '1') {
+          return;
+        }
+
+        input.addEventListener('input', function () {
+          const digits = (this.value || '').replace(/\D/g, '').slice(0, 11);
+          if (this.value !== digits) {
+            this.value = digits;
+          }
+        });
+
+        input.setAttribute('maxlength', '11');
+        input.setAttribute('minlength', '11');
+        input.setAttribute('inputmode', 'numeric');
+        input.setAttribute('pattern', '09\\d{9}');
+        input.dataset.phoneSanitized = '1';
+      });
+    };
+
+    const setInvalid = function (input, invalid, message) {
+      if (! input) {
+        return;
+      }
+
+      input.classList.toggle('is-invalid', !!invalid);
+
+      const next = input.nextElementSibling;
+      if (next && next.classList.contains('invalid-feedback') && ! next.classList.contains('field-error')) {
+        if (invalid && message) {
+          next.textContent = message;
+        }
+        return;
+      }
+
+      let feedback = null;
+      if (next && next.classList.contains('field-error')) {
+        feedback = next;
+      }
+
+      if (invalid) {
+        if (! feedback) {
+          feedback = document.createElement('div');
+          feedback.className = 'invalid-feedback d-block field-error';
+          input.insertAdjacentElement('afterend', feedback);
+        }
+        feedback.textContent = message || 'Invalid input.';
+        return;
+      }
+
+      if (feedback) {
+        feedback.remove();
+      }
+    };
+
+    const validatePage1 = function (isSubmit) {
+      let isValid = true;
+      const page1 = modalEl.querySelector('.edit-page[data-page="1"]');
+      if (! page1) {
+        return true;
+      }
+
+      const inputs = page1.querySelectorAll('input[required], select[required], textarea[required]');
+      inputs.forEach(function (input) {
+        const shouldCheckRequired = !!isSubmit || input.dataset.touched === '1';
+        const empty = (input.value || '').trim() === '';
+        const invalid = shouldCheckRequired && empty;
+        setInvalid(input, invalid, 'This field is required.');
+        if (invalid) {
+          isValid = false;
+        }
+      });
+
+      const birth = page1.querySelector('#' + ids.birth);
+      if (birth && birth.value) {
+        const today = new Date().toISOString().split('T')[0];
+        const badBirth = birth.value > today;
+        setInvalid(birth, badBirth, 'Birthdate cannot be in the future.');
+        if (badBirth) {
+          isValid = false;
+        }
+      }
+
+      if (ids.contractStart && ids.contractEnd) {
+        const contractStart = page1.querySelector('#' + ids.contractStart);
+        const contractEnd = page1.querySelector('#' + ids.contractEnd);
+        if (contractStart && contractEnd && contractStart.value && contractEnd.value) {
+          const badRange = contractEnd.value < contractStart.value;
+          setInvalid(contractStart, badRange, 'Contract end must be on or after contract start.');
+          setInvalid(contractEnd, badRange, 'Contract end must be on or after contract start.');
+          if (badRange) {
+            isValid = false;
+          }
+        }
+      }
+
+      const tin = page1.querySelector('#' + ids.tin);
+      if (tin) {
+        const badTin = tin.value.trim() !== '' && ! isValidTin(tin.value);
+        setInvalid(tin, badTin, isOwner ? 'TIN must be 12 digits.' : 'TIN must be 12 digits in XXX-XXX-XXX-XXX format.');
+        if (badTin) {
+          isValid = false;
+        }
+      }
+
+      const acr = page1.querySelector('#' + ids.acr);
+      if (acr) {
+        const badAcr = acr.value.trim() !== '' && ! isValidTin(acr.value);
+        setInvalid(acr, badAcr, isOwner ? 'ACR must be 12 digits.' : 'ACR must be 12 digits in XXX-XXX-XXX-XXX format.');
+        if (badAcr) {
+          isValid = false;
+        }
+      }
+
+      const mobile = page1.querySelector('#' + ids.mobile);
+      if (mobile) {
+        const badMobile = mobile.value.trim() !== '' && ! isValidPhone(mobile.value);
+        setInvalid(mobile, badMobile, 'Mobile must be in 09XXXXXXXXX format.');
+        if (badMobile) {
+          isValid = false;
+        }
+      }
+
+      const home = page1.querySelector('#' + ids.home);
+      if (home) {
+        const badHome = home.value.trim() !== '' && ! isValidPhone(home.value);
+        setInvalid(home, badHome, 'Phone must be in 09XXXXXXXXX format.');
+        if (badHome) {
+          isValid = false;
+        }
+      }
+
+      const work = page1.querySelector('#' + ids.work);
+      if (work) {
+        const badWork = work.value.trim() !== '' && ! isValidPhone(work.value);
+        setInvalid(work, badWork, 'Phone must be in 09XXXXXXXXX format.');
+        if (badWork) {
+          isValid = false;
+        }
+      }
+
+      const emailPersonal = page1.querySelector('#' + ids.emailPersonal);
+      if (emailPersonal) {
+        const badEmail = emailPersonal.value.trim() !== '' && ! isValidEmail(emailPersonal.value.trim());
+        setInvalid(emailPersonal, badEmail, 'Enter a valid email address.');
+        if (badEmail) {
+          isValid = false;
+        }
+      }
+
+      const emailWork = page1.querySelector('#' + ids.emailWork);
+      if (emailWork) {
+        const badEmail = emailWork.value.trim() !== '' && ! isValidEmail(emailWork.value.trim());
+        setInvalid(emailWork, badEmail, 'Enter a valid email address.');
+        if (badEmail) {
+          isValid = false;
+        }
+      }
+
+      return isValid;
+    };
+
+    const validatePage2 = function (isSubmit) {
+      let isValid = true;
+      const page2 = modalEl.querySelector('.edit-page[data-page="2"]');
+      if (! page2) {
+        return true;
+      }
+
+      const spouseFields = Array.from(page2.querySelectorAll('input, select, textarea'));
+      const hasAnySpouseData = spouseFields.some(function (input) { return (input.value || '').trim() !== ''; });
+
+      spouseRequiredWhenUsed.forEach(function (id) {
+        const input = page2.querySelector('#' + id);
+        if (! input) {
+          return;
+        }
+
+        const shouldCheckRequired = !!isSubmit || input.dataset.touched === '1' || hasAnySpouseData;
+        const missing = shouldCheckRequired && hasAnySpouseData && input.value.trim() === '';
+        setInvalid(input, missing, 'This field is required when spouse data is provided.');
+        if (missing) {
+          isValid = false;
+        }
+      });
+
+      const spBirth = page2.querySelector('#' + ids.spouseBirth);
+      if (spBirth && spBirth.value) {
+        const today = new Date().toISOString().split('T')[0];
+        const badBirth = spBirth.value > today;
+        setInvalid(spBirth, badBirth, 'Birthdate cannot be in the future.');
+        if (badBirth) {
+          isValid = false;
+        }
+      }
+
+      const spTIN = page2.querySelector('#' + ids.spouseTin);
+      if (spTIN) {
+        const badTin = spTIN.value.trim() !== '' && ! isValidTin(spTIN.value);
+        setInvalid(spTIN, badTin, 'TIN must be 12 digits in XXX-XXX-XXX-XXX format.');
+        if (badTin) {
+          isValid = false;
+        }
+      }
+
+      const spMobile = page2.querySelector('#' + ids.spouseMobile);
+      if (spMobile) {
+        const badPhone = spMobile.value.trim() !== '' && ! isValidPhone(spMobile.value);
+        setInvalid(spMobile, badPhone, 'Mobile must be in 09XXXXXXXXX format.');
+        if (badPhone) {
+          isValid = false;
+        }
+      }
+
+      const spHome = page2.querySelector('#' + ids.spouseHome);
+      if (spHome) {
+        const badPhone = spHome.value.trim() !== '' && ! isValidPhone(spHome.value);
+        setInvalid(spHome, badPhone, 'Phone must be in 09XXXXXXXXX format.');
+        if (badPhone) {
+          isValid = false;
+        }
+      }
+
+      const spWork = page2.querySelector('#' + ids.spouseWork);
+      if (spWork) {
+        const badPhone = spWork.value.trim() !== '' && ! isValidPhone(spWork.value);
+        setInvalid(spWork, badPhone, 'Phone must be in 09XXXXXXXXX format.');
+        if (badPhone) {
+          isValid = false;
+        }
+      }
+
+      const spEmailPersonal = page2.querySelector('#' + ids.spouseEmailPersonal);
+      if (spEmailPersonal) {
+        const badEmail = spEmailPersonal.value.trim() !== '' && ! isValidEmail(spEmailPersonal.value.trim());
+        setInvalid(spEmailPersonal, badEmail, 'Enter a valid email address.');
+        if (badEmail) {
+          isValid = false;
+        }
+      }
+
+      const spEmailWork = page2.querySelector('#' + ids.spouseEmailWork);
+      if (spEmailWork) {
+        const badEmail = spEmailWork.value.trim() !== '' && ! isValidEmail(spEmailWork.value.trim());
+        setInvalid(spEmailWork, badEmail, 'Enter a valid email address.');
+        if (badEmail) {
+          isValid = false;
+        }
+      }
+
+      return isValid;
+    };
+
+    const validateAllRequired = function () {
+      let isValid = true;
+      const inputs = modalEl.querySelectorAll('input[required], select[required], textarea[required]');
+      inputs.forEach(function (input) {
+        if ((input.value || '').trim() === '') {
+          setInvalid(input, true, 'This field is required.');
+          isValid = false;
+        } else {
+          setInvalid(input, false);
+        }
+      });
+      return isValid && validatePage1(true) && validatePage2(true);
+    };
+
+    const clearValidation = function () {
+      bindPhoneSanitizers();
+
+      const inputs = modalEl.querySelectorAll('.edit-page[data-page="1"] input, .edit-page[data-page="2"] input, input[required], select[required], textarea[required]');
+      inputs.forEach(function (input) {
+        input.classList.remove('is-invalid');
+        input.dataset.touched = '0';
+
+        const next = input.nextElementSibling;
+        if (next && next.classList.contains('field-error')) {
+          next.remove();
+        }
+
+        if (input.dataset.validationBound === '1') {
+          return;
+        }
+
+        input.addEventListener('input', function () {
+          if ((this.value || '').trim() !== '') {
+            this.dataset.touched = '1';
+          }
+
+          const page = getCurrentPage ? getCurrentPage() : 1;
+          if (page === 1) {
+            validatePage1(false);
+            return;
+          }
+          if (page === 2) {
+            validatePage2(false);
+            return;
+          }
+
+          if (this.value.trim() !== '') {
+            this.classList.remove('is-invalid');
+          }
+        });
+
+        input.addEventListener('blur', function () {
+          this.dataset.touched = '1';
+          const page = getCurrentPage ? getCurrentPage() : 1;
+          if (page === 1) {
+            validatePage1(false);
+          }
+          if (page === 2) {
+            validatePage2(false);
+          }
+        });
+
+        input.dataset.validationBound = '1';
+      });
+
+      idFormatIds.forEach(function (id) {
+        const input = modalEl.querySelector('#' + id);
+        if (! input || input.dataset.idFormatBound === '1') {
+          return;
+        }
+
+        input.addEventListener('input', function () {
+          const formatted = formatId12(this.value);
+          if (this.value !== formatted) {
+            this.value = formatted;
+          }
+          this.dataset.touched = '1';
+
+          const page = getCurrentPage ? getCurrentPage() : 1;
+          if (page === 1) {
+            validatePage1(false);
+          }
+          if (page === 2) {
+            validatePage2(false);
+          }
+        });
+
+        input.dataset.idFormatBound = '1';
+      });
+    };
+
+    return { validatePage1, validatePage2, validateAllRequired, clearValidation };
+  };
+
+  const initOccupantEditPager = function (modalEl, role, onSave) {
     const pages = Array.from(modalEl.querySelectorAll('.edit-page'));
     if (pages.length === 0) {
       return;
     }
 
-    const form = modalEl.querySelector('form');
     const backBtn = modalEl.querySelector('#backEditBtn');
     const nextBtn = modalEl.querySelector('#submitEditBtn');
     const pageNums = Array.from(modalEl.querySelectorAll('.page-num'));
@@ -553,23 +956,15 @@ document.addEventListener('DOMContentLoaded', function(){
       pages.forEach(function (el) { el.classList.add('d-none'); });
       const currentEl = modalEl.querySelector('.edit-page[data-page="' + page + '"]');
       if (currentEl) { currentEl.classList.remove('d-none'); }
-      pageNums.forEach(function (btn) { btn.classList.remove('active'); });
-      const activeBtn = modalEl.querySelector('.page-num[data-page="' + page + '"]');
-      if (activeBtn) { activeBtn.classList.add('active'); }
-      if (backBtn) { backBtn.classList.toggle('d-none', page <= 1); }
-      if (nextBtn) { nextBtn.textContent = page >= pages.length ? 'SAVE' : 'NEXT'; }
+      pageNums.forEach(function (btn) {
+        btn.classList.toggle('active', btn.getAttribute('data-page') === String(page));
+      });
+      if (backBtn) { backBtn.classList.toggle('d-none', page === 1); }
+      if (nextBtn) { nextBtn.textContent = page === pages.length ? 'SUBMIT' : 'NEXT'; }
     };
 
-    const validatePage = function (page) {
-      const currentEl = modalEl.querySelector('.edit-page[data-page="' + page + '"]');
-      if (! currentEl) {
-        return true;
-      }
-
-      if (form) { form.classList.add('was-validated'); }
-      const controls = Array.from(currentEl.querySelectorAll('input, select, textarea'));
-      return controls.every(function (control) { return control.checkValidity(); });
-    };
+    const validator = createOccupantValidator(modalEl, role, function () { return currentPage; });
+    validator.clearValidation();
 
     if (backBtn) {
       backBtn.addEventListener('click', function () {
@@ -579,14 +974,34 @@ document.addEventListener('DOMContentLoaded', function(){
 
     if (nextBtn) {
       nextBtn.addEventListener('click', function () {
-        if (currentPage < pages.length) {
-          if (! validatePage(currentPage)) { return; }
-          showPage(currentPage + 1);
+        if (currentPage === 1) {
+          if (! validator.validatePage1(true)) {
+            const firstInvalid = modalEl.querySelector('.edit-page[data-page="1"] .is-invalid');
+            if (firstInvalid) { try { firstInvalid.focus(); } catch (e) { } }
+            return;
+          }
+          showPage(2);
           return;
         }
 
-        if (form && form.checkValidity() === false) {
-          form.classList.add('was-validated');
+        if (currentPage === 2) {
+          if (! validator.validatePage2(true)) {
+            const firstInvalid = modalEl.querySelector('.edit-page[data-page="2"] .is-invalid');
+            if (firstInvalid) { try { firstInvalid.focus(); } catch (e) { } }
+            return;
+          }
+          showPage(3);
+          return;
+        }
+
+        if (! validator.validateAllRequired()) {
+          const firstInvalid = modalEl.querySelector('.is-invalid');
+          if (firstInvalid) {
+            const pageEl = firstInvalid.closest('.edit-page');
+            const pageAttr = pageEl ? parseInt(pageEl.getAttribute('data-page') || '1', 10) : 1;
+            if (! Number.isNaN(pageAttr)) { showPage(pageAttr); }
+            try { firstInvalid.focus(); } catch (e) { }
+          }
           return;
         }
 
@@ -598,18 +1013,8 @@ document.addEventListener('DOMContentLoaded', function(){
       });
     }
 
-    pageNums.forEach(function (btn) {
-      btn.addEventListener('click', function () {
-        const target = parseInt(btn.getAttribute('data-page') || '1', 10);
-        if (Number.isNaN(target)) { return; }
-        if (target > currentPage && ! validatePage(currentPage)) { return; }
-        showPage(target);
-      });
-    });
-
     showPage(1);
   };
-
   const openOccupantInfoModal = function (role) {
     if (! occupantInfoModal || ! occupantInfoModalElement || ! occupantInfoModalDialog) {
       return;
@@ -632,7 +1037,7 @@ document.addEventListener('DOMContentLoaded', function(){
     if (towerInput) { towerInput.value = towerValue; }
     if (unitInput) { unitInput.value = unitValue; }
 
-    initOccupantEditPager(occupantInfoModalElement, function () {
+    initOccupantEditPager(occupantInfoModalElement, role, function () {
       if (! pendingAddUnitData) {
         return;
       }

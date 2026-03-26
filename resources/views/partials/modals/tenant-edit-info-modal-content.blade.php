@@ -73,7 +73,7 @@
               </div>
               <div class="mb-3">
                 <label for="teACR" class="form-label fw-bold">ACR No. (for foreigners):</label>
-                <input type="text" id="teACR" name="acr" required class="form-control">
+                <input type="text" id="teACR" name="acr" class="form-control">
               </div>
               <div class="mb-3">
                 <label for="teCompany" class="form-label fw-bold">Company Name:</label>
