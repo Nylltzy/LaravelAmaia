@@ -162,7 +162,7 @@
           <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
         </div>
         <div class="modal-body">
-          <div class="row g-3">
+          <div class="row g-3 align-items-stretch">
             <div class="col-12 col-md-6"><strong>Unit No:</strong> <span id="vuUnitNo">-</span></div>
             <div class="col-12 col-md-6"><strong>Tower:</strong> <span id="vuTower">-</span></div>
             <div class="col-12 col-md-6"><strong>Status:</strong> <span id="vuStatus" class="badge text-bg-secondary">-</span></div>
@@ -353,32 +353,30 @@
             <div class="mb-4">
               <label for="addTower" class="form-label fw-bold text-dark">Tower:</label>
               <select id="addTower" class="form-select form-select-lg" required>
-                <option value="" disabled>-- Select Tower --</option>
-                <option value="Tower A">Tower A</option>
-                <option value="Tower B">Tower B</option>
-                <option value="Tower C">Tower C</option>
+                <option value="" selected disabled>-- Select Tower --</option>
+                <option value="Tower 1">Tower 1</option>
+                <option value="Tower 2">Tower 2</option>
+                <option value="Tower 3">Tower 3</option>
               </select>
               <div class="invalid-feedback">Please select a tower.</div>
             </div>
 
             <div class="mb-4">
               <label for="addUnit" class="form-label fw-bold text-dark">Unit Number:</label>
-              <select id="addUnit" class="form-select form-select-lg" required>
-                <option value="" disabled>-- Select Unit --</option>
-                <option value="101">Unit 101</option>
-                <option value="102">Unit 102</option>
-                <option value="201">Unit 201</option>
-                <option value="202">Unit 202</option>
-                <option value="301">Unit 301</option>
-                <option value="302">Unit 302</option>
-              </select>
-              <div class="invalid-feedback">Please select a unit.</div>
+              <input
+                type="text"
+                id="addUnit"
+                class="form-control form-control-lg"
+                placeholder="Enter unit number (e.g. 101)"
+                required
+              />
+              <div class="invalid-feedback">Please enter a unit number.</div>
             </div>
 
             <div class="mb-4">
               <label for="addAvailability" class="form-label fw-bold text-dark">Availability Status:</label>
               <select id="addAvailability" class="form-select form-select-lg" required>
-                <option value="" disabled>-- Select Status --</option>
+                <option value="" selected disabled>-- Select Status --</option>
                 <option value="Occupied">Occupied</option>
                 <option value="Vacant">Vacant</option>
               </select>
@@ -388,7 +386,7 @@
         </div>
         <div class="modal-footer border-top bg-light p-3">
           <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
-          <button type="button" class="btn btn-success btn-lg" id="submitAddUnitBtn">
+          <button type="button" class="btn btn-success" id="submitAddUnitBtn">
             <i class="bi bi-plus-circle me-2"></i>Add Unit
           </button>
         </div>
@@ -396,6 +394,58 @@
     </div>
   </div>
 
+
+  <!-- Occupied By Modal -->
+  <div class="modal fade" id="occupiedByModal" tabindex="-1" aria-labelledby="occupiedByLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content border-0 shadow-lg">
+        <div class="modal-header bg-success bg-opacity-10 border-bottom">
+          <h5 class="modal-title fw-bold text-success" id="occupiedByLabel">
+            <i class="bi bi-person-check me-2"></i>Select Occupant Type
+          </h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body p-4">
+          <div class="row g-3 align-items-stretch">
+            <div class="col-12 col-md-4 d-flex">
+              <button type="button" class="btn btn-outline-secondary w-100 py-4 d-flex flex-column justify-content-center text-center flex-fill" data-occupied-by="Owner" data-bs-dismiss="modal">
+                <i class="bi bi-person-badge fs-1 d-block mb-2"></i>
+                <span class="fw-semibold">Owner</span>
+              </button>
+            </div>
+            <div class="col-12 col-md-4 d-flex">
+              <button type="button" class="btn btn-outline-secondary w-100 py-4 d-flex flex-column justify-content-center text-center flex-fill" data-occupied-by="Tenant" data-bs-dismiss="modal">
+                <i class="bi bi-people fs-1 d-block mb-2"></i>
+                <span class="fw-semibold">Tenant</span>
+              </button>
+            </div>
+            <div class="col-12 col-md-4 d-flex">
+              <button type="button" class="btn btn-outline-secondary w-100 py-4 d-flex flex-column justify-content-center text-center flex-fill" data-occupied-by="OwnerTenant" data-bs-dismiss="modal">
+                <i class="bi bi-people-fill fs-1 d-block mb-2"></i>
+                <span class="fw-semibold">Owner & Tenant</span>
+              </button>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer border-top bg-light p-3">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Occupant Info Modal -->
+  <div class="modal fade" id="occupantInfoModal" tabindex="-1" aria-labelledby="editInfoLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-scrollable modal-dialog-centered" id="occupantInfoModalDialog"></div>
+  </div>
+
+  <template id="occupantOwnerTemplate">
+    @include('partials.modals.owner-edit-info-modal-content')
+  </template>
+
+  <template id="occupantTenantTemplate">
+    @include('partials.modals.tenant-edit-info-modal-content')
+  </template>
   <!-- Edit Unit Modal -->
   <div class="modal fade" id="editUnitModal" tabindex="-1" aria-labelledby="editUnitLabel" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered">
@@ -448,11 +498,6 @@
   <script src="{{ asset('bootstrap_v5.3.8/js/bootstrap.bundle.min.js') }}"></script>
   <script src="{{ asset('js/sidebar.js') }}"></script>
   <script src="{{ asset('js/units.js') }}"></script>
-  <script>
-
-    });
-  </script>
-
 </body>
 </html>
 

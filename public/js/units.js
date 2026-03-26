@@ -439,33 +439,347 @@ document.addEventListener('DOMContentLoaded', function(){
       if(unitDocUploadDesc) unitDocUploadDesc.value = '';
     });
   }
-  // Handle Add Unit form submission
+
+  // Handle Add Unit form submission (multi-step when occupied)
   const addUnitForm = document.getElementById('addUnitForm');
   const submitAddUnitBtn = document.getElementById('submitAddUnitBtn');
+  const addAvailability = document.getElementById('addAvailability');
+
+  const occupiedByModalElement = document.getElementById('occupiedByModal');
+  const occupiedByModal = occupiedByModalElement ? new bootstrap.Modal(occupiedByModalElement) : null;
+
+  const addUnitModalElement = document.getElementById('addUnitModal');
+  const addUnitModal = addUnitModalElement
+    ? bootstrap.Modal.getInstance(addUnitModalElement) ?? new bootstrap.Modal(addUnitModalElement)
+    : null;
+
+  const occupantInfoModalElement = document.getElementById('occupantInfoModal');
+  const occupantInfoModalDialog = document.getElementById('occupantInfoModalDialog');
+  const occupantOwnerTemplate = document.getElementById('occupantOwnerTemplate');
+  const occupantTenantTemplate = document.getElementById('occupantTenantTemplate');
+  const occupantInfoModal = occupantInfoModalElement ? new bootstrap.Modal(occupantInfoModalElement) : null;
+
+  let shouldRestoreAddUnitModal = false;
+  let pendingAddUnitData = null;
+  let pendingOccupantRoles = [];
+  let advanceToNextOccupantRole = false;
+
+  const updateAddUnitCta = function () {
+    if (! submitAddUnitBtn || ! addAvailability) {
+      return;
+    }
+
+    const isOccupied = addAvailability.value === 'Occupied';
+
+    submitAddUnitBtn.innerHTML = isOccupied
+      ? '<i class="bi bi-arrow-right-circle me-2"></i>Next Step'
+      : '<i class="bi bi-plus-circle me-2"></i>Add Unit';
+
+    if (! isOccupied) {
+      pendingAddUnitData = null;
+      pendingOccupantRoles = [];
+      advanceToNextOccupantRole = false;
+    }
+  };
+
+  const setOccupantRole = function (role) {
+    advanceToNextOccupantRole = false;
+
+    if (role === 'OwnerTenant') {
+      pendingOccupantRoles = ['Owner', 'Tenant'];
+    } else {
+      pendingOccupantRoles = [role];
+    }
+
+    if (occupiedByModal) {
+      occupiedByModal.hide();
+    }
+  };
+
+  const openOccupiedByModal = function () {
+    if (! occupiedByModal) {
+      return;
+    }
+
+    if (addUnitModal && addUnitModalElement && addUnitModalElement.classList.contains('show')) {
+      shouldRestoreAddUnitModal = true;
+      addUnitModalElement.addEventListener('hidden.bs.modal', function () {
+        occupiedByModal.show();
+      }, { once: true });
+      addUnitModal.hide();
+      return;
+    }
+
+    occupiedByModal.show();
+  };
+
+  const getTrimmedValue = function (root, selector) {
+    const el = root.querySelector(selector);
+    return el ? (el.value || '').trim() : '';
+  };
+
+  const buildOccupantName = function (modalEl, role) {
+    if (role === 'Owner') {
+      return [
+        getTrimmedValue(modalEl, '#owTitle'),
+        getTrimmedValue(modalEl, '#owFirst'),
+        getTrimmedValue(modalEl, '#owMiddle'),
+        getTrimmedValue(modalEl, '#owLast'),
+      ].filter(Boolean).join(' ');
+    }
+
+    return [
+      getTrimmedValue(modalEl, '#teTitle'),
+      getTrimmedValue(modalEl, '#teFirst'),
+      getTrimmedValue(modalEl, '#teMiddle'),
+      getTrimmedValue(modalEl, '#teLast'),
+    ].filter(Boolean).join(' ');
+  };
+
+  const initOccupantEditPager = function (modalEl, onSave) {
+    const pages = Array.from(modalEl.querySelectorAll('.edit-page'));
+    if (pages.length === 0) {
+      return;
+    }
+
+    const form = modalEl.querySelector('form');
+    const backBtn = modalEl.querySelector('#backEditBtn');
+    const nextBtn = modalEl.querySelector('#submitEditBtn');
+    const pageNums = Array.from(modalEl.querySelectorAll('.page-num'));
+    let currentPage = 1;
+
+    const showPage = function (page) {
+      currentPage = page;
+      pages.forEach(function (el) { el.classList.add('d-none'); });
+      const currentEl = modalEl.querySelector('.edit-page[data-page="' + page + '"]');
+      if (currentEl) { currentEl.classList.remove('d-none'); }
+      pageNums.forEach(function (btn) { btn.classList.remove('active'); });
+      const activeBtn = modalEl.querySelector('.page-num[data-page="' + page + '"]');
+      if (activeBtn) { activeBtn.classList.add('active'); }
+      if (backBtn) { backBtn.classList.toggle('d-none', page <= 1); }
+      if (nextBtn) { nextBtn.textContent = page >= pages.length ? 'SAVE' : 'NEXT'; }
+    };
+
+    const validatePage = function (page) {
+      const currentEl = modalEl.querySelector('.edit-page[data-page="' + page + '"]');
+      if (! currentEl) {
+        return true;
+      }
+
+      if (form) { form.classList.add('was-validated'); }
+      const controls = Array.from(currentEl.querySelectorAll('input, select, textarea'));
+      return controls.every(function (control) { return control.checkValidity(); });
+    };
+
+    if (backBtn) {
+      backBtn.addEventListener('click', function () {
+        if (currentPage > 1) { showPage(currentPage - 1); }
+      });
+    }
+
+    if (nextBtn) {
+      nextBtn.addEventListener('click', function () {
+        if (currentPage < pages.length) {
+          if (! validatePage(currentPage)) { return; }
+          showPage(currentPage + 1);
+          return;
+        }
+
+        if (form && form.checkValidity() === false) {
+          form.classList.add('was-validated');
+          return;
+        }
+
+        if (typeof onSave === 'function') {
+          onSave();
+        }
+
+        if (occupantInfoModal) { occupantInfoModal.hide(); }
+      });
+    }
+
+    pageNums.forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        const target = parseInt(btn.getAttribute('data-page') || '1', 10);
+        if (Number.isNaN(target)) { return; }
+        if (target > currentPage && ! validatePage(currentPage)) { return; }
+        showPage(target);
+      });
+    });
+
+    showPage(1);
+  };
+
+  const openOccupantInfoModal = function (role) {
+    if (! occupantInfoModal || ! occupantInfoModalElement || ! occupantInfoModalDialog) {
+      return;
+    }
+
+    const template = role === 'Owner' ? occupantOwnerTemplate : occupantTenantTemplate;
+    if (! template) {
+      return;
+    }
+
+    occupantInfoModalDialog.innerHTML = template.innerHTML;
+
+    const label = occupantInfoModalElement.querySelector('#editInfoLabel');
+    if (label) { label.textContent = role === 'Owner' ? 'Add Owner Information' : 'Add Tenant Information'; }
+
+    const towerValue = document.getElementById('addTower') ? document.getElementById('addTower').value : '';
+    const unitValue = document.getElementById('addUnit') ? document.getElementById('addUnit').value : '';
+    const towerInput = occupantInfoModalElement.querySelector(role === 'Owner' ? '#owTower' : '#teTower');
+    const unitInput = occupantInfoModalElement.querySelector(role === 'Owner' ? '#owUnit' : '#teUnit');
+    if (towerInput) { towerInput.value = towerValue; }
+    if (unitInput) { unitInput.value = unitValue; }
+
+    initOccupantEditPager(occupantInfoModalElement, function () {
+      if (! pendingAddUnitData) {
+        return;
+      }
+
+      const occupantName = buildOccupantName(occupantInfoModalElement, role) || '-';
+
+      if (role === 'Owner') {
+        pendingAddUnitData.ownerName = occupantName;
+      } else if (role === 'Tenant') {
+        pendingAddUnitData.tenantName = occupantName;
+      }
+
+      if (pendingOccupantRoles.length > 0) {
+        advanceToNextOccupantRole = true;
+        return;
+      }
+
+      const record = {
+        unitNo: pendingAddUnitData.unitNo,
+        tower: pendingAddUnitData.tower,
+        status: pendingAddUnitData.status,
+        owner: pendingAddUnitData.ownerName || '-',
+        tenant: pendingAddUnitData.tenantName || '-',
+      };
+
+      unitRecords.push(record);
+      renderTableRows();
+
+      shouldRestoreAddUnitModal = false;
+      pendingAddUnitData = null;
+      pendingOccupantRoles = [];
+      advanceToNextOccupantRole = false;
+
+      if (addUnitForm) {
+        addUnitForm.classList.remove('was-validated');
+        addUnitForm.reset();
+      }
+
+      updateAddUnitCta();
+
+      const occupiedByLabel = record.owner !== '-' && record.tenant !== '-' ? 'Owner & Tenant' : record.owner !== '-' ? 'Owner' : 'Tenant';
+
+      alert(
+        `Unit added successfully!\n\nTower: ${record.tower}\nUnit: ${record.unitNo}\nStatus: ${record.status}`
+        + `\nOccupied By: ${occupiedByLabel}`
+        + (record.owner !== '-' ? `\nOwner: ${record.owner}` : '')
+        + (record.tenant !== '-' ? `\nTenant: ${record.tenant}` : '')
+      );
+    });
+
+    occupantInfoModal.show();
+  };
+
+  if (addAvailability) {
+    addAvailability.addEventListener('change', function () {
+      updateAddUnitCta();
+    });
+  }
+
+  updateAddUnitCta();
+
+  if (occupiedByModalElement) {
+    occupiedByModalElement.addEventListener('hidden.bs.modal', function () {
+      if (pendingOccupantRoles.length > 0) {
+        const role = pendingOccupantRoles.shift();
+        openOccupantInfoModal(role);
+        return;
+      }
+
+      if (shouldRestoreAddUnitModal && addUnitModal) {
+        shouldRestoreAddUnitModal = false;
+        addUnitModal.show();
+      }
+    });
+
+    occupiedByModalElement.querySelectorAll('[data-occupied-by]').forEach(function (button) {
+      button.addEventListener('click', function () {
+        setOccupantRole(button.getAttribute('data-occupied-by'));
+      });
+    });
+  }
+
+  if (occupantInfoModalElement) {
+    occupantInfoModalElement.addEventListener('hidden.bs.modal', function () {
+      if (advanceToNextOccupantRole && pendingOccupantRoles.length > 0) {
+        advanceToNextOccupantRole = false;
+        const role = pendingOccupantRoles.shift();
+        setTimeout(function () {
+          openOccupantInfoModal(role);
+        }, 0);
+        return;
+      }
+
+      if (pendingAddUnitData) {
+        pendingAddUnitData = null;
+        pendingOccupantRoles = [];
+        advanceToNextOccupantRole = false;
+      }
+
+      if (shouldRestoreAddUnitModal && addUnitModal) {
+        shouldRestoreAddUnitModal = false;
+        addUnitModal.show();
+      }
+    });
+  }
 
   if (submitAddUnitBtn && addUnitForm) {
-    submitAddUnitBtn.addEventListener('click', function(event) {
+    submitAddUnitBtn.addEventListener('click', function (event) {
+      const availability = addAvailability ? addAvailability.value : '';
+
+      addUnitForm.classList.add('was-validated');
       if (addUnitForm.checkValidity() === false) {
         event.preventDefault();
         event.stopPropagation();
-        addUnitForm.classList.add('was-validated');
-      } else {
-        const tower = document.getElementById('addTower').value;
-        const unit = document.getElementById('addUnit').value;
-        const availability = document.getElementById('addAvailability').value;
+        return;
+      }
 
-        alert(`Unit added successfully!\n\nTower: ${tower}\nUnit: ${unit}\nStatus: ${availability}`);
+      const tower = document.getElementById('addTower') ? document.getElementById('addTower').value : '';
+      const unit = document.getElementById('addUnit') ? document.getElementById('addUnit').value : '';
 
-        addUnitForm.classList.remove('was-validated');
-        addUnitForm.reset();
-        const modal = bootstrap.Modal.getInstance(document.getElementById('addUnitModal'));
-        if (modal) {
-          modal.hide();
-        }
+      if (availability === 'Occupied') {
+        pendingAddUnitData = { tower, unitNo: unit, status: availability };
+        openOccupiedByModal();
+        return;
+      }
+
+      const record = {
+        unitNo: unit,
+        tower,
+        status: availability,
+        owner: '-',
+        tenant: '-',
+      };
+
+      unitRecords.push(record);
+      renderTableRows();
+
+      alert(`Unit added successfully!\n\nTower: ${tower}\nUnit: ${unit}\nStatus: ${availability}`);
+
+      addUnitForm.classList.remove('was-validated');
+      addUnitForm.reset();
+      updateAddUnitCta();
+
+      const modal = bootstrap.Modal.getInstance(document.getElementById('addUnitModal'));
+      if (modal) {
+        modal.hide();
       }
     });
   }
 });
-
-
-
