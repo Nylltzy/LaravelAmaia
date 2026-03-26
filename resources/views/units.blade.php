@@ -17,12 +17,12 @@
       <a class="navbar-brand d-flex align-items-center" >
         <img src="{{ asset('static/amaia_logo.png') }}" alt="Amaia Logo" height="44" class="d-inline-block align-text-top me-2">
       </a>
-      <div class="d-flex align-items-center ms-auto">
-        <span class="me-3 d-none d-sm-inline">Hi, Admin</span>
-        <button type="button" class="btn notification-btn me-2" id="notificationBtn" aria-label="Notifications" title="Notifications">
+      <div class="d-flex align-items-center ms-auto"><button type="button" class="btn notification-btn me-2" id="notificationBtn" aria-label="Notifications" title="Notifications">
           <i class="bi bi-bell"></i>
           <span class="notification-dot" aria-hidden="true"></span>
         </button>
+        
+        <span class="me-3 d-none d-sm-inline">Hi, Admin</span>
         <div class="dropdown">
           <a class="btn p-0 border-0 bg-transparent dropdown-toggle d-flex align-items-center" href="#" role="button" id="profileDropdown" data-bs-toggle="dropdown" aria-expanded="false">
             <div class="rounded-circle bg-secondary text-white d-flex justify-content-center align-items-center" style="width:40px;height:40px;font-weight:600;">A</div>
