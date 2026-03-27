@@ -209,6 +209,12 @@ class TenantController extends Controller
             'spouseEmailWork' => $spouse->get('email_work'),
             'spouseHobbies' => $spouse->get('hobbies'),
             'spouseSports' => $spouse->get('sports'),
+            'spouse' => trim(implode(' ', array_filter([
+                $spouse->get('title'),
+                $spouse->get('first_name'),
+                $spouse->get('middle_name'),
+                $spouse->get('last_name'),
+            ]))),
             'kids' => $this->stringifyRows($tenant->kids ?? [], ['name', 'gender', 'age', 'birthdate', 'grade']),
             'relatives' => $this->stringifyRows($tenant->relatives ?? [], ['name', 'age', 'relation']),
             'helpers' => $this->stringifyRows($tenant->helpers ?? [], ['name', 'position', 'stayin', 'stayout', 'dayoff']),

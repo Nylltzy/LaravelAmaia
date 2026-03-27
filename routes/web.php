@@ -13,6 +13,146 @@ Route::get('/', function () {
     return view('welcome');
 });
 
+$stringifyRows = static function (array $rows, array $keys): string {
+    return collect($rows)
+        ->map(function ($row) use ($keys): string {
+            return collect($keys)
+                ->map(fn (string $key): string => (string) ($row[$key] ?? ''))
+                ->implode('|');
+        })
+        ->implode("\n");
+};
+
+$mapOwnerForPrint = static function (Owner $owner) use ($stringifyRows): object {
+    $owner->loadMissing(['unitAssignments' => fn ($query) => $query->latest('assigned_start')]);
+
+    $assignment = $owner->unitAssignments->first();
+    $spouse = collect($owner->spouse_data ?? []);
+    $emergencyContacts = collect($owner->emergency_contacts ?? []);
+    $primaryEmergency = $emergencyContacts->first() ?? [];
+
+    return (object) [
+        'id' => $owner->id,
+        'tower' => $owner->tower,
+        'unit' => $owner->unit_label,
+        'parking' => $owner->parking,
+        'contractStart' => optional($assignment?->assigned_start)->format('Y-m-d'),
+        'contractEnd' => optional($assignment?->assigned_end)->format('Y-m-d'),
+        'title' => $owner->title,
+        'first' => $owner->first_name,
+        'middle' => $owner->middle_name,
+        'last' => $owner->last_name,
+        'birth' => optional($owner->birthdate)->format('Y-m-d'),
+        'civil' => $owner->civil_status,
+        'nationality' => $owner->nationality,
+        'acr' => $owner->acr_no,
+        'company' => $owner->company_name,
+        'profession' => $owner->profession,
+        'tin' => $owner->tin,
+        'permanent' => $owner->permanent_address,
+        'mailing' => $owner->mailing_address,
+        'mobile' => $owner->mobile_phone,
+        'home' => $owner->home_phone,
+        'work' => $owner->work_phone,
+        'emailPersonal' => $owner->email_personal,
+        'emailWork' => $owner->email_work,
+        'hobbies' => $owner->hobbies,
+        'sports' => $owner->sports,
+        'spouseTitle' => $spouse->get('title'),
+        'spouseLast' => $spouse->get('last_name'),
+        'spouseFirst' => $spouse->get('first_name'),
+        'spouseMiddle' => $spouse->get('middle_name'),
+        'spouseBirth' => $spouse->get('birthdate'),
+        'spouseGender' => $spouse->get('gender'),
+        'spouseCivil' => $spouse->get('civil_status'),
+        'spouseNationality' => $spouse->get('nationality'),
+        'spouseCompany' => $spouse->get('company_name'),
+        'spouseProfession' => $spouse->get('profession'),
+        'spouseTIN' => $spouse->get('tin'),
+        'spouseMobile' => $spouse->get('mobile_phone'),
+        'spouseHome' => $spouse->get('home_phone'),
+        'spouseWork' => $spouse->get('work_phone'),
+        'spouseEmailPersonal' => $spouse->get('email_personal'),
+        'spouseEmailWork' => $spouse->get('email_work'),
+        'spouseHobbies' => $spouse->get('hobbies'),
+        'spouseSports' => $spouse->get('sports'),
+        'kids' => $stringifyRows($owner->kids ?? [], ['name', 'gender', 'age', 'birthdate', 'grade']),
+        'relatives' => $stringifyRows($owner->relatives ?? [], ['name', 'age', 'relation']),
+        'helpers' => $stringifyRows($owner->helpers ?? [], ['name', 'position', 'stayin', 'stayout', 'dayoff']),
+        'needs' => $stringifyRows($owner->special_needs ?? [], ['name', 'pwd', 'others', 'description']),
+        'vehicles' => $stringifyRows($owner->vehicles ?? [], ['type', 'brand', 'model', 'color', 'plate']),
+        'emergencyList' => $stringifyRows($owner->emergency_contacts ?? [], ['name', 'relation', 'contact']),
+        'emergencyName' => $primaryEmergency['name'] ?? null,
+        'emergencyRelation' => $primaryEmergency['relation'] ?? null,
+        'emergencyContact' => $primaryEmergency['contact'] ?? null,
+    ];
+};
+
+$mapTenantForPrint = static function (Tenant $tenant) use ($stringifyRows): object {
+    $tenant->loadMissing(['leases' => fn ($query) => $query->latest('contract_start')]);
+
+    $lease = $tenant->leases->first();
+    $spouse = collect($tenant->spouse_data ?? []);
+    $emergencyContacts = collect($tenant->emergency_contacts ?? []);
+    $primaryEmergency = $emergencyContacts->first() ?? [];
+
+    return (object) [
+        'id' => $tenant->id,
+        'tower' => $tenant->tower,
+        'unit' => $tenant->unit_label,
+        'parking' => $tenant->parking,
+        'contractStart' => optional($lease?->contract_start)->format('Y-m-d'),
+        'contractEnd' => optional($lease?->contract_end)->format('Y-m-d'),
+        'title' => $tenant->title,
+        'first' => $tenant->first_name,
+        'middle' => $tenant->middle_name,
+        'last' => $tenant->last_name,
+        'birth' => optional($tenant->birthdate)->format('Y-m-d'),
+        'civil' => $tenant->civil_status,
+        'nationality' => $tenant->nationality,
+        'acr' => $tenant->acr_no,
+        'company' => $tenant->company_name,
+        'profession' => $tenant->profession,
+        'tin' => $tenant->tin,
+        'permanent' => $tenant->permanent_address,
+        'mailing' => $tenant->mailing_address,
+        'mobile' => $tenant->mobile_phone,
+        'home' => $tenant->home_phone,
+        'work' => $tenant->work_phone,
+        'emailPersonal' => $tenant->email_personal,
+        'emailWork' => $tenant->email_work,
+        'hobbies' => $tenant->hobbies,
+        'sports' => $tenant->sports,
+        'spouseTitle' => $spouse->get('title'),
+        'spouseLast' => $spouse->get('last_name'),
+        'spouseFirst' => $spouse->get('first_name'),
+        'spouseMiddle' => $spouse->get('middle_name'),
+        'spouseBirth' => $spouse->get('birthdate'),
+        'spouseGender' => $spouse->get('gender'),
+        'spouseCivil' => $spouse->get('civil_status'),
+        'spouseNationality' => $spouse->get('nationality'),
+        'spouseCompany' => $spouse->get('company_name'),
+        'spouseProfession' => $spouse->get('profession'),
+        'spouseTIN' => $spouse->get('tin'),
+        'spouseMobile' => $spouse->get('mobile_phone'),
+        'spouseHome' => $spouse->get('home_phone'),
+        'spouseWork' => $spouse->get('work_phone'),
+        'spouseEmailPersonal' => $spouse->get('email_personal'),
+        'spouseEmailWork' => $spouse->get('email_work'),
+        'spouseHobbies' => $spouse->get('hobbies'),
+        'spouseSports' => $spouse->get('sports'),
+        'kids' => $stringifyRows($tenant->kids ?? [], ['name', 'gender', 'age', 'birthdate', 'grade']),
+        'relatives' => $stringifyRows($tenant->relatives ?? [], ['name', 'age', 'relation']),
+        'helpers' => $stringifyRows($tenant->helpers ?? [], ['name', 'position', 'stayin', 'stayout', 'dayoff']),
+        'needs' => $stringifyRows($tenant->special_needs ?? [], ['name', 'pwd', 'others', 'description']),
+        'vehicles' => $stringifyRows($tenant->vehicles ?? [], ['type', 'brand', 'model', 'color', 'plate']),
+        'emergencyList' => $stringifyRows($tenant->emergency_contacts ?? [], ['name', 'relation', 'contact']),
+        'emergencyName' => $primaryEmergency['name'] ?? null,
+        'emergencyRelation' => $primaryEmergency['relation'] ?? null,
+        'emergencyContact' => $primaryEmergency['contact'] ?? null,
+    ];
+};
+
 Route::middleware('guest')->group(function (): void {
     Route::get('/login', [AuthenticatedSessionController::class, 'create'])->name('login');
     Route::post('/login', [AuthenticatedSessionController::class, 'store'])->name('login.store');
@@ -22,7 +162,7 @@ Route::middleware('guest')->group(function (): void {
     })->name('password.request');
 });
 
-Route::middleware('auth')->group(function (): void {
+Route::middleware('auth')->group(function () use ($mapOwnerForPrint, $mapTenantForPrint): void {
     Route::get('/dashboard', function () {
         return view('dashboard', [
             'ownerCount' => Owner::query()->count(),
@@ -35,14 +175,21 @@ Route::middleware('auth')->group(function (): void {
         return view('owner');
     })->name('owner.index');
 
-    Route::get('/owner/print/{id}', function (Request $request, string $id) {
+    Route::get('/owner/print/{id}', function (Request $request, string $id) use ($mapOwnerForPrint) {
+        $owner = Owner::query()
+            ->with(['unitAssignments' => fn ($query) => $query->latest('assigned_start')])
+            ->findOrFail($id);
+
+        $subject = $mapOwnerForPrint($owner);
+
         return view('owner-print', [
-            'owner' => (object) array_merge(['id' => $id], $request->query()),
+            'owner' => (object) array_merge((array) $subject, $request->only(['contractStart', 'contractEnd'])),
         ]);
     })->name('owner.print');
 
     Route::get('/reports', function () {
         $user = auth()->user();
+
         return view('reports', compact('user'));
     })->name('reports.index');
 
@@ -50,9 +197,15 @@ Route::middleware('auth')->group(function (): void {
         return view('tenant');
     })->name('tenant.index');
 
-    Route::get('/tenant/print/{id}', function (Request $request, string $id) {
+    Route::get('/tenant/print/{id}', function (Request $request, string $id) use ($mapTenantForPrint) {
+        $tenant = Tenant::query()
+            ->with(['leases' => fn ($query) => $query->latest('contract_start')])
+            ->findOrFail($id);
+
+        $subject = $mapTenantForPrint($tenant);
+
         return view('tenant-print', [
-            'tenant' => (object) array_merge(['id' => $id], $request->query()),
+            'tenant' => (object) array_merge((array) $subject, $request->only(['contractStart', 'contractEnd'])),
         ]);
     })->name('tenant.print');
 

@@ -2,6 +2,11 @@ document.addEventListener('DOMContentLoaded', function(){
   const tenantList = document.getElementById('tenantList');
   const tenantRecords = [];
   const csrfToken = document.querySelector('#editTenantForm input[name="_token"]')?.value || '';
+  const editInfoModalEl = document.getElementById('editInfoModal');
+
+  function getEditModalField(id){
+    return editInfoModalEl ? editInfoModalEl.querySelector('#' + id) : null;
+  }
 
   function openPrintWindow(tenantId, tenant){
     const params = new URLSearchParams();
@@ -265,7 +270,7 @@ document.addEventListener('DOMContentLoaded', function(){
   }
 
   function syncKidsTableToHidden(){
-    const hidden = document.getElementById('teKids');
+    const hidden = getEditModalField('teKids');
     if(!hidden || !kidsTableBody) return;
     const rows = Array.from(kidsTableBody.querySelectorAll('tr'));
     const serialized = rows
@@ -328,7 +333,7 @@ document.addEventListener('DOMContentLoaded', function(){
   }
 
   function syncRelativesTableToHidden(){
-    const hidden = document.getElementById('teRelatives');
+    const hidden = getEditModalField('teRelatives');
     if(!hidden || !relativesTableBody) return;
     const rows = Array.from(relativesTableBody.querySelectorAll('tr'));
     const serialized = rows
@@ -391,7 +396,7 @@ document.addEventListener('DOMContentLoaded', function(){
   }
 
   function syncHelpersTableToHidden(){
-    const hidden = document.getElementById('teHelpers');
+    const hidden = getEditModalField('teHelpers');
     if(!hidden || !helpersTableBody) return;
     const rows = Array.from(helpersTableBody.querySelectorAll('tr'));
     const serialized = rows
@@ -448,7 +453,7 @@ document.addEventListener('DOMContentLoaded', function(){
   }
 
   function syncNeedsTableToHidden(){
-    const hidden = document.getElementById('teNeeds');
+    const hidden = getEditModalField('teNeeds');
     if(!hidden || !needsTableBody) return;
     const serialized = Array.from(needsTableBody.querySelectorAll('tr'))
       .map(row => ([
@@ -504,7 +509,7 @@ document.addEventListener('DOMContentLoaded', function(){
   }
 
   function syncVehiclesTableToHidden(){
-    const hidden = document.getElementById('teVehicles');
+    const hidden = getEditModalField('teVehicles');
     if(!hidden || !vehiclesTableBody) return;
     const serialized = Array.from(vehiclesTableBody.querySelectorAll('tr'))
       .map(row => ([
@@ -564,10 +569,10 @@ document.addEventListener('DOMContentLoaded', function(){
   }
 
   function syncEmergencyTable(){
-    const listHidden = document.getElementById('teEmergencyList');
-    const nameHidden = document.getElementById('teEmergencyName');
-    const relationHidden = document.getElementById('teEmergencyRelation');
-    const contactHidden = document.getElementById('teEmergencyContact');
+    const listHidden = getEditModalField('teEmergencyList');
+    const nameHidden = getEditModalField('teEmergencyName');
+    const relationHidden = getEditModalField('teEmergencyRelation');
+    const contactHidden = getEditModalField('teEmergencyContact');
     if(!emergencyTableBody) return;
     const rows = Array.from(emergencyTableBody.querySelectorAll('tr'))
       .map(row => ([
