@@ -1,6 +1,12 @@
-.navbar-gradient {
+﻿.navbar-gradient {
 background: #ffffff;
 border-bottom: 1px solid #e9ecef;
+}
+
+.navbar.navbar-gradient {
+  position: sticky;
+  top: 0;
+  z-index: 1030;
 }
 .navbar-gradient .navbar-brand .fw-bold { color: #2f8d3f; }
 .navbar-gradient .nav-link { color: rgba(0,0,0,0.65); }
@@ -40,3 +46,4 @@ border-radius: 50%;
 background: #dc3545;
 border: 1px solid #ffffff;
 }
+

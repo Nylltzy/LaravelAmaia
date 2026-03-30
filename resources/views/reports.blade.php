@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
   <html lang="en">
 <head>
   <meta charset="utf-8" />
@@ -22,7 +22,7 @@
           <span class="notification-dot" aria-hidden="true"></span>
         </button>
         
-        <span class="me-3 d-none d-sm-inline">Hi, {{ $user->name ?? 'Admin' }}</span>
+        <span class="me-3 d-none d-sm-inline">Hi, {{ auth()->user()?->name ?? 'Admin' }}</span>
         <div class="dropdown">
           <a class="btn p-0 border-0 bg-transparent dropdown-toggle d-flex align-items-center" href="#" role="button" id="profileDropdown" data-bs-toggle="dropdown" aria-expanded="false">
             <div class="rounded-circle bg-secondary text-white d-flex justify-content-center align-items-center" style="width:40px;height:40px;font-weight:600;">A</div>
@@ -79,7 +79,7 @@
 
       <div class="container-xl px-3 py-4">
         <div class="mb-4">
-          <h2 class="mb-1 fw-bold text-success">Unit Reports</h2>
+          <h2 class="mb-1 fw-bold text-success"><i class="bi bi-file-earmark-text me-2" aria-hidden="true"></i>Unit Reports</h2>
           <div class="text-muted">Central hub for documents across Units, Owners, and Tenants.</div>
         </div>
 

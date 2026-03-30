@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿﻿<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="utf-8" />
@@ -22,7 +22,7 @@
           <span class="notification-dot" aria-hidden="true"></span>
         </button>
         
-        <span class="me-3 d-none d-sm-inline">Hi, Admin</span>
+        <span class="me-3 d-none d-sm-inline">Hi, {{ auth()->user()?->name ?? 'Admin' }}</span>
         <div class="dropdown">
           <a class="btn p-0 border-0 bg-transparent dropdown-toggle d-flex align-items-center" href="#" role="button" id="profileDropdown" data-bs-toggle="dropdown" aria-expanded="false">
             <div class="rounded-circle bg-secondary text-white d-flex justify-content-center align-items-center" style="width:40px;height:40px;font-weight:600;">A</div>
@@ -48,7 +48,7 @@
       <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close"></button>
     </div>
     <div class="offcanvas-body p-0">
-                      <nav class="nav flex-column gap-1">
+      <nav class="nav flex-column gap-1">
       <a class="sidebar-link" href="{{ route('dashboard.index') }}"><i class="bi bi-speedometer2"></i><span>Dashboard</span></a>
       <a class="sidebar-link" href="/tenant"><i class="bi bi-people"></i><span>Tenants</span></a>
       <a class="sidebar-link" href="/owner"><i class="bi bi-person-badge"></i><span>Owners</span></a>
@@ -79,7 +79,7 @@
 
       <div class="container-xl px-3 py-4">
         <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
-          <h2 class="mb-0 fw-bold text-success">Units Overview</h2>
+          <h2 class="mb-0 fw-bold text-success"><i class="bi bi-building me-2" aria-hidden="true"></i>Units Overview</h2>
           <div class="d-flex flex-column flex-sm-row gap-2 w-100">
             <div class="input-group flex-grow-1">
               <label for="unitSearch" class="visually-hidden">Search units</label>
@@ -413,18 +413,19 @@
                 <span class="fw-semibold">Owner</span>
               </button>
             </div>
-            <div class="col-12 col-md-4 d-flex">
+            <div class="col-12 col-md-6 d-flex">
               <button type="button" class="btn btn-outline-secondary w-100 py-4 d-flex flex-column justify-content-center text-center flex-fill" data-occupied-by="Tenant" data-bs-dismiss="modal">
                 <i class="bi bi-people fs-1 d-block mb-2"></i>
                 <span class="fw-semibold">Tenant</span>
               </button>
             </div>
-            <div class="col-12 col-md-4 d-flex">
+            <div class="col-12 col-md-6 d-flex">
               <button type="button" class="btn btn-outline-secondary w-100 py-4 d-flex flex-column justify-content-center text-center flex-fill" data-occupied-by="OwnerTenant" data-bs-dismiss="modal">
                 <i class="bi bi-people-fill fs-1 d-block mb-2"></i>
                 <span class="fw-semibold">Owner & Tenant</span>
               </button>
             </div>
+
           </div>
         </div>
         <div class="modal-footer border-top bg-light p-3">
@@ -500,6 +501,8 @@
   <script src="{{ asset('js/units.js') }}"></script>
 </body>
 </html>
+
+
 
 
 

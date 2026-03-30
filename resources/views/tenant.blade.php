@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="utf-8" />
@@ -23,7 +23,7 @@
           <span class="notification-dot" aria-hidden="true"></span>
         </button>
         
-        <span class="me-3 d-none d-sm-inline">Hi, Admin</span>
+        <span class="me-3 d-none d-sm-inline">Hi, {{ auth()->user()?->name ?? 'Admin' }}</span>
         <div class="dropdown">
           <a class="btn p-0 border-0 bg-transparent dropdown-toggle d-flex align-items-center" href="#" role="button" id="profileDropdown" data-bs-toggle="dropdown" aria-expanded="false">
             <div class="rounded-circle bg-secondary text-white d-flex justify-content-center align-items-center" style="width:40px;height:40px;font-weight:600;">A</div>
@@ -80,7 +80,7 @@
 
   <div class="container-xl px-3 py-4">
     <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
-      <h2 class="mb-0 fw-bold text-success">Tenants Overview</h2>
+      <h2 class="mb-0 fw-bold text-success"><i class="bi bi-people me-2" aria-hidden="true"></i>Tenants Overview</h2>
     </div>
 
     <div class="card border-0 shadow-sm">
@@ -286,26 +286,3 @@
 
 </body>
 </html>
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
