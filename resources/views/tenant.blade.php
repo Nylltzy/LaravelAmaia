@@ -96,9 +96,8 @@
             <div class="d-flex flex-column flex-sm-row align-items-stretch align-items-sm-center gap-2">
           <select id="towerFilter" class="form-select form-select-sm">
             <option value="all">All Towers</option>
-            <option value="A">Tower A</option>
-            <option value="B">Tower B</option>
-            <option value="C">Tower C</option>
+            <option value="Tower 1">Tower 1</option>
+            <option value="Tower 2">Tower 2</option>
           </select>
           <select id="sortOrder" class="form-select form-select-sm">
             <option value="newest">Newest ? Oldest</option>

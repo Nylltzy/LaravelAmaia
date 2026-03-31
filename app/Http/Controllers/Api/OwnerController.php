@@ -7,6 +7,7 @@ use App\Http\Requests\OwnerRecordRequest;
 use App\Models\Owner;
 use App\Models\Unit;
 use App\Models\UnitOwnerAssignment;
+use App\Support\ActivityLogger;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
@@ -33,6 +34,18 @@ class OwnerController extends Controller
             return $owner;
         });
 
+        ActivityLogger::log(
+            'owner_created',
+            'Owner record added',
+            sprintf(
+                '%s was added to %s.',
+                $this->ownerName($owner),
+                ActivityLogger::locationLabel($owner->tower, $owner->unit_label) ?? 'the owner registry'
+            ),
+            $request->user(),
+            $owner
+        );
+
         return response()->json($this->transformOwner($owner), 201);
     }
 
@@ -44,21 +57,46 @@ class OwnerController extends Controller
             return $owner;
         });
 
+        ActivityLogger::log(
+            'owner_updated',
+            'Owner record updated',
+            sprintf(
+                '%s was updated in %s.',
+                $this->ownerName($owner),
+                ActivityLogger::locationLabel($owner->tower, $owner->unit_label) ?? 'the owner registry'
+            ),
+            $request->user(),
+            $owner
+        );
+
         return response()->json($this->transformOwner($owner));
     }
 
     public function destroy(Owner $owner): JsonResponse
     {
+        $ownerName = $this->ownerName($owner);
+        $residentLabel = ActivityLogger::locationLabel($owner->tower, $owner->unit_label) ?? 'the owner registry';
+
         $owner->delete();
+
+        ActivityLogger::log(
+            'owner_deleted',
+            'Owner record deleted',
+            sprintf('%s was removed from %s.', $ownerName, $residentLabel),
+            auth()->user(),
+            $owner
+        );
 
         return response()->json(['message' => 'Owner record deleted.']);
     }
 
     private function persistOwner(Owner $owner, array $data, ?int $userId): void
     {
+        $normalizedTower = $this->normalizeTower($data['tower'] ?? null);
+
         $owner->fill([
             'unit_label' => $data['unit'] ?? null,
-            'tower' => $data['tower'] ?? null,
+            'tower' => $normalizedTower,
             'parking' => $data['parking'] ?? null,
             'title' => $data['title'] ?? null,
             'first_name' => $data['first'] ?? null,
@@ -115,6 +153,8 @@ class OwnerController extends Controller
 
         $owner->save();
 
+        $data['tower'] = $normalizedTower;
+
         $this->syncOwnerAssignment($owner, $data, $userId);
 
         $owner->load(['unitAssignments' => fn ($query) => $query->latest('assigned_start')]);
@@ -168,7 +208,7 @@ class OwnerController extends Controller
 
         return [
             'id' => $owner->id,
-            'tower' => $owner->tower,
+            'tower' => $this->normalizeTower($owner->tower),
             'unit' => $owner->unit_label,
             'parking' => $owner->parking,
             'contractStart' => optional($assignment?->assigned_start)->format('Y-m-d'),
@@ -246,7 +286,7 @@ class OwnerController extends Controller
             return Unit::query()->value('id') ?? Unit::query()->create([])->id;
         }
 
-        $normalizedTower = trim($tower);
+        $normalizedTower = $this->normalizeTower($tower);
         $unit = trim($unit);
 
         $found = Unit::query()->where('tower', $normalizedTower)->where('unit_no', $unit)->first();
@@ -254,19 +294,27 @@ class OwnerController extends Controller
             return $found->id;
         }
 
-        if (stripos($normalizedTower, 'tower ') !== 0) {
-            $normalizedTower = 'Tower '.$normalizedTower;
-            $found = Unit::query()->where('tower', $normalizedTower)->where('unit_no', $unit)->first();
-            if ($found) {
-                return $found->id;
-            }
-        }
-
         return Unit::query()->create([
             'tower' => $normalizedTower,
             'unit_no' => $unit,
             'status' => 'Occupied',
         ])->id;
+    }
+
+    private function normalizeTower(?string $tower): ?string
+    {
+        if ($tower === null) {
+            return null;
+        }
+
+        $normalized = strtolower(trim($tower));
+
+        return match ($normalized) {
+            '', null => null,
+            'tower 1', '1', 'a', 'tower a' => 'Tower 1',
+            'tower 2', '2', 'b', 'tower b', 'c', 'tower c' => 'Tower 2',
+            default => trim($tower),
+        };
     }
 
     private function unitsHaveColumn(string $column): bool
@@ -333,5 +381,15 @@ class OwnerController extends Controller
                 return collect($keys)->map(fn (string $key): string => (string) ($row[$key] ?? ''))->implode('|');
             })
             ->implode("\n");
+    }
+
+    private function ownerName(Owner $owner): string
+    {
+        return trim(implode(' ', array_filter([
+            $owner->title,
+            $owner->first_name,
+            $owner->middle_name,
+            $owner->last_name,
+        ])));
     }
 }

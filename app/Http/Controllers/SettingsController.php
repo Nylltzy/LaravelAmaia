@@ -4,9 +4,10 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\UpdateAdminEmailRequest;
 use App\Http\Requests\UpdateAdminPasswordRequest;
-use Illuminate\Support\Facades\Hash;
+use App\Support\ActivityLogger;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\View\View;
 
 class SettingsController extends Controller
@@ -21,6 +22,7 @@ class SettingsController extends Controller
     public function updateEmail(UpdateAdminEmailRequest $request): RedirectResponse
     {
         $admin = $request->user();
+        $previousEmail = $admin?->email;
 
         if (! $admin) {
             return redirect()
@@ -30,6 +32,14 @@ class SettingsController extends Controller
 
         $admin->email = $request->validated('email');
         $admin->save();
+
+        ActivityLogger::log(
+            'settings_email_updated',
+            'Admin email updated',
+            sprintf('Email changed from %s to %s.', $previousEmail, $admin->email),
+            $admin,
+            $admin
+        );
 
         return redirect()
             ->route('settings.index')
@@ -48,6 +58,14 @@ class SettingsController extends Controller
 
         $admin->password = Hash::make($request->validated('password'));
         $admin->save();
+
+        ActivityLogger::log(
+            'settings_password_updated',
+            'Admin password updated',
+            sprintf('%s updated the account password.', $admin->name),
+            $admin,
+            $admin
+        );
 
         return redirect()
             ->route('settings.index')

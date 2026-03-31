@@ -3,6 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="csrf-token" content="{{ csrf_token() }}" />
   <title>Amaia RMS - Reports</title>
   <link rel="stylesheet" href="{{ asset('bootstrap_v5.3.8/css/bootstrap.min.css') }}" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css" />
@@ -194,7 +195,9 @@
               </div>
               <div class="col-md-6">
                 <label for="uploadName" class="form-label">Resident Name</label>
-                <input type="text" class="form-control" id="uploadName" required>
+                <input type="text" class="form-control" id="uploadName" list="uploadNameOptions" required>
+                <datalist id="uploadNameOptions"></datalist>
+                <input type="hidden" id="uploadResidentId">
               </div>
               <div class="col-md-6">
                 <label for="uploadRole" class="form-label">Resident Type</label>
@@ -222,11 +225,9 @@
   </div>
   <script src="{{ asset('bootstrap_v5.3.8/js/bootstrap.bundle.min.js') }}"></script>
   <script src="{{ asset('js/sidebar.js') }}"></script>
+  <script>
+    window.reportData = @json($reportData ?? []);
+  </script>
   <script src="{{ asset('js/reports.js') }}"></script>
 </body>
 </html>
-
-
-
-
-

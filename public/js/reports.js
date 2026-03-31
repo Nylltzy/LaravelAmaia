@@ -1,53 +1,6 @@
 document.addEventListener('DOMContentLoaded', () => {
-  const reportData = [
-    {
-      towerNumber: '1',
-      unitNumber: '101',
-      residentName: 'Juan dela Cruz',
-      residentType: 'Owner',
-      category: 'ownership',
-      documents: [
-        { title: 'Deed of Sale', type: 'PDF', category: 'Ownership', uploaded: 'Feb 12, 2025' },
-        { title: 'ID - Government', type: 'JPG', category: 'IDs', uploaded: 'Jan 30, 2025' },
-      ],
-      history: [
-        {
-          residentName: 'Ana Cruz',
-          residentType: 'Owner',
-          documents: [{ title: 'Previous Contract', type: 'PDF', category: 'Leases', uploaded: 'Jan 03, 2024' }],
-        },
-      ],
-    },
-    {
-      towerNumber: '1',
-      unitNumber: '102',
-      residentName: 'Maria Santos',
-      residentType: 'Tenant',
-      category: 'leases',
-      documents: [
-        { title: 'Lease Agreement', type: 'PDF', category: 'Leases', uploaded: 'Nov 10, 2024' },
-        { title: 'Move-in Checklist', type: 'PDF', category: 'Billing', uploaded: 'Nov 08, 2024' },
-      ],
-      history: [
-        {
-          residentName: 'Lopez Family',
-          residentType: 'Tenant',
-          documents: [{ title: 'Exit Clearance', type: 'PDF', category: 'Billing', uploaded: 'Aug 15, 2024' }],
-        },
-      ],
-    },
-    {
-      towerNumber: '2',
-      unitNumber: '103',
-      residentName: 'Pedro Reyes',
-      residentType: 'Owner',
-      category: 'billing',
-      documents: [
-        { title: 'Real Property Tax', type: 'PDF', category: 'Billing', uploaded: 'Mar 02, 2025' },
-      ],
-      history: [],
-    },
-  ];
+  const reportData = Array.isArray(window.reportData) ? [...window.reportData] : [];
+  const csrfToken = document.querySelector('meta[name="csrf-token"]')?.content || '';
 
   const searchInput = document.getElementById('report-search');
   const categorySelect = document.getElementById('report-category');
@@ -67,46 +20,24 @@ document.addEventListener('DOMContentLoaded', () => {
   const uploadTowerSelect = document.getElementById('uploadTowerSelect');
   const uploadUnitSelect = document.getElementById('uploadUnitSelect');
   const uploadName = document.getElementById('uploadName');
+  const uploadNameOptions = document.getElementById('uploadNameOptions');
+  const uploadResidentId = document.getElementById('uploadResidentId');
   const uploadRole = document.getElementById('uploadRole');
   const uploadDocs = document.getElementById('uploadDocs');
   const uploadError = document.getElementById('uploadError');
 
   let uploadMode = { type: 'new', targetIndex: null };
 
+  function normalizeText(value) {
+    return (value || '').trim().toLowerCase();
+  }
+
   function formatUnitLabel(entry) {
     if (entry.towerNumber) {
-      return `tower ${entry.towerNumber} - ${entry.unitNumber}`;
+      return `${entry.towerNumber} - ${entry.unitNumber}`;
     }
 
-    return entry.unitNumber;
-  }
-
-  function formatUploadedDate(date = new Date()) {
-    return date.toLocaleDateString('en-US', { month: 'short', day: '2-digit', year: 'numeric' });
-  }
-
-  function fileTypeFromName(name) {
-    const parts = name.split('.');
-    if (parts.length < 2) {
-      return 'FILE';
-    }
-
-    const ext = parts.pop();
-    return ext ? ext.toUpperCase() : 'FILE';
-  }
-
-  function buildDocumentsFromFiles(files) {
-    if (!files.length) {
-      return [];
-    }
-
-    const uploaded = formatUploadedDate();
-    return files.map((file) => ({
-      title: file.name,
-      type: fileTypeFromName(file.name),
-      category: 'Uploads',
-      uploaded,
-    }));
+    return entry.unitNumber || '-';
   }
 
   function uniqueSortedValues(values) {
@@ -115,8 +46,74 @@ document.addEventListener('DOMContentLoaded', () => {
     );
   }
 
+  function matchingResidents(filters = {}) {
+    const tower = filters.tower ?? '';
+    const unit = filters.unit ?? '';
+    const residentType = filters.residentType ?? '';
+    const query = normalizeText(filters.name ?? '');
+
+    return reportData.filter((entry) => {
+      if (tower && entry.towerNumber !== tower) {
+        return false;
+      }
+
+      if (unit && entry.unitNumber !== unit) {
+        return false;
+      }
+
+      if (residentType && entry.residentType !== residentType) {
+        return false;
+      }
+
+      if (query && !normalizeText(entry.residentName).includes(query)) {
+        return false;
+      }
+
+      return true;
+    });
+  }
+
+  function requestUpload(formData) {
+    return fetch('/api/report-documents', {
+      method: 'POST',
+      headers: {
+        Accept: 'application/json',
+        'X-CSRF-TOKEN': csrfToken,
+      },
+      credentials: 'same-origin',
+      body: formData,
+    }).then(async (response) => {
+      const payload = await response.json().catch(() => null);
+
+      if (!response.ok) {
+        const message = payload && payload.message ? payload.message : 'Upload failed.';
+        throw new Error(message);
+      }
+
+      return payload;
+    });
+  }
+
+  function showUploadError(message) {
+    if (!uploadError) {
+      return;
+    }
+
+    uploadError.innerHTML = `<div class="alert alert-danger mb-0">${message}</div>`;
+  }
+
+  function clearUploadError() {
+    if (!uploadError) {
+      return;
+    }
+
+    uploadError.innerHTML = '';
+  }
+
   function populateTowerOptions() {
-    if (!uploadTowerSelect) return;
+    if (!uploadTowerSelect) {
+      return;
+    }
 
     const towers = uniqueSortedValues(reportData.map((entry) => entry.towerNumber));
     uploadTowerSelect.innerHTML = `
@@ -125,13 +122,13 @@ document.addEventListener('DOMContentLoaded', () => {
     `;
   }
 
-  function populateUnitOptions(selectedTower) {
-    if (!uploadUnitSelect) return;
+  function populateUnitOptions(selectedTower, residentType = '') {
+    if (!uploadUnitSelect) {
+      return;
+    }
 
     const units = uniqueSortedValues(
-      reportData
-        .filter((entry) => !selectedTower || entry.towerNumber === selectedTower)
-        .map((entry) => entry.unitNumber)
+      matchingResidents({ tower: selectedTower, residentType }).map((entry) => entry.unitNumber)
     );
 
     uploadUnitSelect.innerHTML = `
@@ -140,94 +137,184 @@ document.addEventListener('DOMContentLoaded', () => {
     `;
   }
 
-  function resetUploadForm() {
-    if (uploadForm) {
-      uploadForm.reset();
+  function populateNameOptions() {
+    if (!uploadNameOptions) {
+      return;
     }
 
-    if (uploadError) {
-      uploadError.innerHTML = '';
+    const names = matchingResidents({
+      tower: uploadTowerSelect?.value || '',
+      unit: uploadUnitSelect?.value || '',
+      residentType: uploadRole?.value || '',
+    });
+
+    uploadNameOptions.innerHTML = names
+      .map((entry) => `<option value="${entry.residentName}"></option>`)
+      .join('');
+  }
+
+  function setSelectedResident(entry, disableFields = false) {
+    if (!entry) {
+      return;
+    }
+
+    if (uploadResidentId) {
+      uploadResidentId.value = entry.residentId || '';
     }
 
     if (uploadTowerSelect) {
-      uploadTowerSelect.value = '';
-      uploadTowerSelect.disabled = false;
+      uploadTowerSelect.value = entry.towerNumber || '';
+      uploadTowerSelect.disabled = disableFields;
     }
 
+    populateUnitOptions(entry.towerNumber || '', entry.residentType || '');
+
     if (uploadUnitSelect) {
-      uploadUnitSelect.value = '';
-      uploadUnitSelect.disabled = false;
+      uploadUnitSelect.value = entry.unitNumber || '';
+      uploadUnitSelect.disabled = disableFields;
     }
 
     if (uploadName) {
-      uploadName.value = '';
-      uploadName.disabled = false;
+      uploadName.value = entry.residentName || '';
+      uploadName.disabled = disableFields;
     }
 
     if (uploadRole) {
-      uploadRole.value = '';
-      uploadRole.disabled = false;
+      uploadRole.value = entry.residentType || '';
+      uploadRole.disabled = disableFields;
+    }
+
+    populateNameOptions();
+  }
+
+  function clearSelectedResident() {
+    if (uploadResidentId) {
+      uploadResidentId.value = '';
     }
   }
 
-  function showUploadError(message) {
-    if (!uploadError) return;
-    uploadError.innerHTML = `<div class="alert alert-danger mb-0">${message}</div>`;
+  function clearResidentSelectionFields() {
+    clearSelectedResident();
+
+    if (uploadTowerSelect && !uploadTowerSelect.disabled) {
+      uploadTowerSelect.value = '';
+    }
+
+    if (uploadUnitSelect && !uploadUnitSelect.disabled) {
+      populateUnitOptions('');
+      uploadUnitSelect.value = '';
+    }
+
+    if (uploadRole && !uploadRole.disabled) {
+      uploadRole.value = '';
+    }
+
+    populateNameOptions();
   }
 
-  function clearUploadError() {
-    if (!uploadError) return;
-    uploadError.innerHTML = '';
+  function clearResidentFields() {
+    clearResidentSelectionFields();
+
+    if (uploadName && !uploadName.disabled) {
+      uploadName.value = '';
+    }
+  }
+
+  function resetUploadForm() {
+    uploadForm?.reset();
+    clearUploadError();
+    clearSelectedResident();
+
+    if (uploadTowerSelect) {
+      uploadTowerSelect.disabled = false;
+      uploadTowerSelect.value = '';
+    }
+
+    if (uploadUnitSelect) {
+      uploadUnitSelect.disabled = false;
+      uploadUnitSelect.value = '';
+    }
+
+    if (uploadName) {
+      uploadName.disabled = false;
+      uploadName.value = '';
+    }
+
+    if (uploadRole) {
+      uploadRole.disabled = false;
+      uploadRole.value = '';
+    }
+
+    populateTowerOptions();
+    populateUnitOptions('');
+    populateNameOptions();
   }
 
   function setUploadMode(mode, targetIndex = null) {
     uploadMode = { type: mode, targetIndex };
+
     if (uploadModalLabel) {
       uploadModalLabel.textContent = mode === 'append' ? 'Add Documents' : 'Upload Report Documents';
     }
   }
 
-  function prefillUploadForEntry(entry) {
-    if (!entry) return;
+  function findResidentByCurrentFields() {
+    const residentId = uploadResidentId?.value || '';
+    const residentType = uploadRole?.value || '';
+    const residentName = uploadName?.value || '';
 
-    populateTowerOptions();
-    populateUnitOptions(entry.towerNumber);
+    if (residentId && residentType) {
+      const exactById = reportData.find(
+        (entry) => String(entry.residentId) === String(residentId) && entry.residentType === residentType
+      );
 
-    if (uploadTowerSelect) {
-      uploadTowerSelect.value = entry.towerNumber || '';
-      uploadTowerSelect.disabled = true;
+      if (exactById && normalizeText(exactById.residentName) === normalizeText(residentName)) {
+        return exactById;
+      }
     }
 
-    if (uploadUnitSelect) {
-      uploadUnitSelect.value = entry.unitNumber || '';
-      uploadUnitSelect.disabled = true;
+    const exactMatches = matchingResidents({
+      tower: uploadTowerSelect?.value || '',
+      unit: uploadUnitSelect?.value || '',
+      residentType,
+      name: residentName,
+    }).filter((entry) => normalizeText(entry.residentName) === normalizeText(residentName));
+
+    if (exactMatches.length === 1) {
+      return exactMatches[0];
     }
 
-    if (uploadName) {
-      uploadName.value = entry.residentName || '';
-      uploadName.disabled = true;
+    const globalExactMatches = reportData.filter(
+      (entry) => normalizeText(entry.residentName) === normalizeText(residentName)
+    );
+
+    if (globalExactMatches.length === 1) {
+      return globalExactMatches[0];
     }
 
-    if (uploadRole) {
-      uploadRole.value = entry.residentType || '';
-      uploadRole.disabled = true;
-    }
+    return null;
   }
 
-  function matchesFilters(entry) {
-    const query = (searchInput?.value || '').toLowerCase().trim();
-    const category = categorySelect?.value || 'all';
-    const resident = residentSelect?.value || 'all';
+  function tryAutoFillResident() {
+    if (uploadMode.type === 'append') {
+      return;
+    }
 
-    const haystack = `${formatUnitLabel(entry)} ${entry.residentName} ${entry.residentType}`.toLowerCase();
-    const matchesSearch = !query || haystack.includes(query);
-    const matchesCategory = category === 'all' || entry.category === category;
-    const matchesResident = resident === 'all' || entry.residentType.toLowerCase() === resident;
-    return matchesSearch && matchesCategory && matchesResident;
+    const resident = findResidentByCurrentFields();
+
+    if (!resident) {
+      clearSelectedResident();
+      return;
+    }
+
+    setSelectedResident(resident, false);
   }
 
   function renderDocs(items, target) {
-    if (!target) return;
+    if (!target) {
+      return;
+    }
+
     if (!items || !items.length) {
       target.innerHTML = '<div class="text-muted">No documents available.</div>';
       return;
@@ -239,11 +326,13 @@ document.addEventListener('DOMContentLoaded', () => {
           <div class="list-group-item d-flex justify-content-between align-items-start">
             <div>
               <div class="fw-semibold">${doc.title}</div>
-              <div class="small text-muted">${doc.category || 'General'} · ${doc.type || 'FILE'} · Uploaded ${doc.uploaded || '-'} </div>
+              <div class="small text-muted">${doc.category || 'General'} · ${doc.type || 'FILE'} · Uploaded ${doc.uploaded || '-'}</div>
             </div>
             <div class="d-flex gap-2">
-              <button class="btn btn-sm btn-outline-primary" type="button" title="View"><i class="bi bi-eye"></i></button>
-              <button class="btn btn-sm btn-outline-secondary" type="button" title="Download"><i class="bi bi-download"></i></button>
+              ${doc.downloadUrl
+                ? `<a class="btn btn-sm btn-outline-primary" href="${doc.downloadUrl}" target="_blank" rel="noopener" title="View"><i class="bi bi-eye"></i></a>
+                   <a class="btn btn-sm btn-outline-secondary" href="${doc.downloadUrl}" target="_blank" rel="noopener" download title="Download"><i class="bi bi-download"></i></a>`
+                : ''}
             </div>
           </div>`
       )
@@ -251,7 +340,10 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   function renderHistory(history) {
-    if (!historyList) return;
+    if (!historyList) {
+      return;
+    }
+
     if (!history || !history.length) {
       historyList.innerHTML = '<div class="text-muted">No previous occupants recorded.</div>';
       return;
@@ -262,22 +354,16 @@ document.addEventListener('DOMContentLoaded', () => {
         (entry) => `
           <div class="card border-0 shadow-sm">
             <div class="card-body">
-              <div class="d-flex justify-content-between align-items-center mb-2">
-                <div>
-                  <div class="fw-semibold">${entry.residentName}</div>
-                  <div class="small text-muted">${entry.residentType}</div>
-                </div>
-              </div>
+              <div class="fw-semibold">${entry.residentName}</div>
+              <div class="small text-muted mb-2">${entry.residentType}</div>
               <div class="list-group list-group-flush border rounded">
                 ${entry.documents && entry.documents.length
                   ? entry.documents
                       .map(
                         (doc) => `
-                          <div class="list-group-item d-flex justify-content-between align-items-start">
-                            <div>
-                              <div class="fw-semibold">${doc.title}</div>
-                              <div class="small text-muted">${doc.category || 'General'} · ${doc.type || 'FILE'} · Uploaded ${doc.uploaded || '-'}</div>
-                            </div>
+                          <div class="list-group-item">
+                            <div class="fw-semibold">${doc.title}</div>
+                            <div class="small text-muted">${doc.category || 'General'} · ${doc.type || 'FILE'} · Uploaded ${doc.uploaded || '-'}</div>
                           </div>`
                       )
                       .join('')
@@ -290,23 +376,44 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   function openDocs(entry) {
-    modalLabel.textContent = entry.residentName || 'Occupant Documents';
-    modalSub.textContent = `${formatUnitLabel(entry)} · ${entry.residentType}`;
+    if (!entry) {
+      return;
+    }
+
+    if (modalLabel) {
+      modalLabel.textContent = entry.residentName || 'Occupant Documents';
+    }
+
+    if (modalSub) {
+      modalSub.textContent = `${formatUnitLabel(entry)} · ${entry.residentType}`;
+    }
 
     renderDocs(entry.documents || [], docsList);
-    renderHistory(entry.history || []);
+    renderHistory(entry.history || [], historyList);
 
     const tabTrigger = document.getElementById('reports-current-tab');
     if (tabTrigger) {
       bootstrap.Tab.getOrCreateInstance(tabTrigger).show();
     }
 
-    const modal = bootstrap.Modal.getOrCreateInstance(modalEl);
-    modal.show();
+    bootstrap.Modal.getOrCreateInstance(modalEl).show();
+  }
+
+  function matchesFilters(entry) {
+    const query = normalizeText(searchInput?.value || '');
+    const category = categorySelect?.value || 'all';
+    const residentType = residentSelect?.value || 'all';
+    const haystack = `${formatUnitLabel(entry)} ${entry.residentName} ${entry.residentType}`.toLowerCase();
+
+    return (!query || haystack.includes(query))
+      && (category === 'all' || entry.category === category)
+      && (residentType === 'all' || entry.residentType.toLowerCase() === residentType);
   }
 
   function renderRows() {
-    if (!tableBody) return;
+    if (!tableBody) {
+      return;
+    }
 
     const filtered = reportData.filter(matchesFilters);
 
@@ -317,123 +424,169 @@ document.addEventListener('DOMContentLoaded', () => {
 
     tableBody.innerHTML = filtered
       .map((entry) => {
-        const idx = reportData.indexOf(entry);
+        const idx = reportData.findIndex((item) => item.id === entry.id);
+
         return `
-        <tr>
-          <td class="fw-semibold">${formatUnitLabel(entry)}</td>
-          <td>${entry.residentName}</td>
-          <td>${entry.residentType}</td>
-          <td class="text-end">
-            <div class="d-inline-flex gap-2">
-              <button type="button" class="btn btn-sm btn-outline-primary view-btn" data-idx="${idx}" title="View"><i class="bi bi-eye"></i></button>
-              <button type="button" class="btn btn-sm btn-outline-success add-btn" data-idx="${idx}" title="Add documents"><i class="bi bi-plus-lg"></i></button>
-              <button type="button" class="btn btn-sm btn-outline-danger delete-btn" data-idx="${idx}" title="Delete"><i class="bi bi-trash"></i></button>
-            </div>
-          </td>
-        </tr>`;
+          <tr>
+            <td class="fw-semibold">${formatUnitLabel(entry)}</td>
+            <td>${entry.residentName}</td>
+            <td>${entry.residentType}</td>
+            <td class="text-end">
+              <div class="d-inline-flex gap-2">
+                <button type="button" class="btn btn-sm btn-outline-primary view-btn" data-idx="${idx}" title="View"><i class="bi bi-eye"></i></button>
+                <button type="button" class="btn btn-sm btn-outline-success add-btn" data-idx="${idx}" title="Add documents"><i class="bi bi-plus-lg"></i></button>
+              </div>
+            </td>
+          </tr>`;
       })
       .join('');
   }
 
   function openUploadModal() {
-    if (!uploadModalEl) return;
     setUploadMode('new');
-    populateTowerOptions();
-    populateUnitOptions('');
     resetUploadForm();
-
-    const modal = bootstrap.Modal.getOrCreateInstance(uploadModalEl);
-    modal.show();
+    bootstrap.Modal.getOrCreateInstance(uploadModalEl).show();
   }
 
   function openAddDocumentsModal(entry, idx) {
-    if (!uploadModalEl) return;
     setUploadMode('append', idx);
     resetUploadForm();
-    prefillUploadForEntry(entry);
-
-    const modal = bootstrap.Modal.getOrCreateInstance(uploadModalEl);
-    modal.show();
+    setSelectedResident(entry, true);
+    bootstrap.Modal.getOrCreateInstance(uploadModalEl).show();
   }
 
-  tableBody?.addEventListener('click', (e) => {
-    const viewBtn = e.target.closest('.view-btn');
+  tableBody?.addEventListener('click', (event) => {
+    const viewBtn = event.target.closest('.view-btn');
     if (viewBtn) {
       const idx = Number(viewBtn.dataset.idx);
       const entry = reportData[idx];
-      if (entry) openDocs(entry);
+      if (entry) {
+        openDocs(entry);
+      }
       return;
     }
 
-    const addBtn = e.target.closest('.add-btn');
+    const addBtn = event.target.closest('.add-btn');
     if (addBtn) {
       const idx = Number(addBtn.dataset.idx);
       const entry = reportData[idx];
-      if (entry) openAddDocumentsModal(entry, idx);
+      if (entry) {
+        openAddDocumentsModal(entry, idx);
+      }
     }
   });
 
   searchInput?.addEventListener('input', renderRows);
   categorySelect?.addEventListener('change', renderRows);
   residentSelect?.addEventListener('change', renderRows);
-
   uploadBtn?.addEventListener('click', openUploadModal);
+
   uploadTowerSelect?.addEventListener('change', () => {
-    if (uploadTowerSelect?.disabled) return;
-    const selectedTower = uploadTowerSelect.value;
-    populateUnitOptions(selectedTower);
-    if (uploadUnitSelect) {
-      uploadUnitSelect.value = '';
-    }
-  });
-
-  uploadForm?.addEventListener('submit', (e) => {
-    e.preventDefault();
-    clearUploadError();
-
-    const towerValue = uploadTowerSelect?.value || '';
-    const unitValue = uploadUnitSelect?.value || '';
-    const nameValue = uploadName?.value.trim() || '';
-    const roleValue = uploadRole?.value || '';
-    const files = uploadDocs ? Array.from(uploadDocs.files || []) : [];
-
-    if (!towerValue || !unitValue || !nameValue || !roleValue) {
-      showUploadError('Please complete the unit, name, and role fields.');
+    if (uploadTowerSelect.disabled) {
       return;
     }
 
+    clearSelectedResident();
+    populateUnitOptions(uploadTowerSelect.value, uploadRole?.value || '');
+    if (uploadUnitSelect) {
+      uploadUnitSelect.value = '';
+    }
+    populateNameOptions();
+  });
+
+  uploadUnitSelect?.addEventListener('change', () => {
+    if (uploadUnitSelect.disabled) {
+      return;
+    }
+
+    clearSelectedResident();
+    populateNameOptions();
+    tryAutoFillResident();
+  });
+
+  uploadRole?.addEventListener('change', () => {
+    if (uploadRole.disabled) {
+      return;
+    }
+
+    clearSelectedResident();
+    populateUnitOptions(uploadTowerSelect?.value || '', uploadRole.value);
+    populateNameOptions();
+    tryAutoFillResident();
+  });
+
+  uploadName?.addEventListener('input', () => {
+    if (uploadName.disabled) {
+      return;
+    }
+
+    clearSelectedResident();
+
+    if (normalizeText(uploadName.value) === '') {
+      clearResidentFields();
+      return;
+    }
+
+    const resident = reportData.filter(
+      (entry) => normalizeText(entry.residentName) === normalizeText(uploadName.value)
+    );
+
+    if (resident.length === 1) {
+      setSelectedResident(resident[0], false);
+      return;
+    }
+
+    clearResidentSelectionFields();
+  });
+
+  uploadForm?.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    clearUploadError();
+
+    const resident = findResidentByCurrentFields();
+
+    if (!resident) {
+      showUploadError('Please select a valid resident so the information can be filled automatically.');
+      return;
+    }
+
+    const files = Array.from(uploadDocs?.files || []);
     if (!files.length) {
       showUploadError('Please upload at least one document.');
       return;
     }
 
-    const newDocs = buildDocumentsFromFiles(files);
+    const formData = new FormData();
+    formData.append('residentId', String(resident.residentId));
+    formData.append('residentType', resident.residentType);
+    formData.append('tower', resident.towerNumber || '');
+    formData.append('unit', resident.unitNumber || '');
+    formData.append('residentName', resident.residentName || '');
 
-    if (uploadMode.type === 'append' && uploadMode.targetIndex !== null) {
-      const target = reportData[uploadMode.targetIndex];
-      if (target) {
-        target.documents = [...(target.documents || []), ...newDocs];
+    files.forEach((file) => {
+      formData.append('documents[]', file);
+    });
+
+    try {
+      const payload = await requestUpload(formData);
+      const savedDocuments = Array.isArray(payload.documents) ? payload.documents : [];
+      const entryIndex = reportData.findIndex(
+        (entry) => String(entry.residentId) === String(resident.residentId) && entry.residentType === resident.residentType
+      );
+
+      if (entryIndex >= 0) {
+        reportData[entryIndex].documents = [...savedDocuments, ...(reportData[entryIndex].documents || [])];
       }
-    } else {
-      const newEntry = {
-        towerNumber: towerValue,
-        unitNumber: unitValue,
-        residentName: nameValue,
-        residentType: roleValue,
-        category: roleValue.toLowerCase() === 'owner' ? 'ownership' : 'leases',
-        documents: newDocs,
-        history: [],
-      };
 
-      reportData.unshift(newEntry);
-    }
-
-    renderRows();
-
-    if (uploadModalEl) {
+      renderRows();
       bootstrap.Modal.getOrCreateInstance(uploadModalEl).hide();
+    } catch (error) {
+      showUploadError(error.message || 'Unable to upload report documents.');
     }
   });
 
+  populateTowerOptions();
+  populateUnitOptions('');
+  populateNameOptions();
   renderRows();
 });

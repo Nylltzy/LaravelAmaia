@@ -7,6 +7,7 @@ use App\Http\Requests\TenantRecordRequest;
 use App\Models\Lease;
 use App\Models\Tenant;
 use App\Models\Unit;
+use App\Support\ActivityLogger;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
@@ -33,6 +34,18 @@ class TenantController extends Controller
             return $tenant;
         });
 
+        ActivityLogger::log(
+            'tenant_created',
+            'Tenant record added',
+            sprintf(
+                '%s was added to %s.',
+                $this->tenantName($tenant),
+                ActivityLogger::locationLabel($tenant->tower, $tenant->unit_label) ?? 'the tenant registry'
+            ),
+            $request->user(),
+            $tenant
+        );
+
         return response()->json($this->transformTenant($tenant), 201);
     }
 
@@ -44,21 +57,46 @@ class TenantController extends Controller
             return $tenant;
         });
 
+        ActivityLogger::log(
+            'tenant_updated',
+            'Tenant record updated',
+            sprintf(
+                '%s was updated in %s.',
+                $this->tenantName($tenant),
+                ActivityLogger::locationLabel($tenant->tower, $tenant->unit_label) ?? 'the tenant registry'
+            ),
+            $request->user(),
+            $tenant
+        );
+
         return response()->json($this->transformTenant($tenant));
     }
 
     public function destroy(Tenant $tenant): JsonResponse
     {
+        $tenantName = $this->tenantName($tenant);
+        $residentLabel = ActivityLogger::locationLabel($tenant->tower, $tenant->unit_label) ?? 'the tenant registry';
+
         $tenant->delete();
+
+        ActivityLogger::log(
+            'tenant_deleted',
+            'Tenant record deleted',
+            sprintf('%s was removed from %s.', $tenantName, $residentLabel),
+            auth()->user(),
+            $tenant
+        );
 
         return response()->json(['message' => 'Tenant record deleted.']);
     }
 
     private function persistTenant(Tenant $tenant, array $data, ?int $userId): void
     {
+        $normalizedTower = $this->normalizeTower($data['tower'] ?? null);
+
         $tenant->fill([
             'unit_label' => $data['unit'] ?? null,
-            'tower' => $data['tower'] ?? null,
+            'tower' => $normalizedTower,
             'parking' => $data['parking'] ?? null,
             'title' => $data['title'] ?? null,
             'first_name' => $data['first'] ?? null,
@@ -115,6 +153,8 @@ class TenantController extends Controller
 
         $tenant->save();
 
+        $data['tower'] = $normalizedTower;
+
         $this->syncLease($tenant, $data, $userId);
 
         $tenant->load(['leases' => fn ($query) => $query->latest('contract_start')]);
@@ -164,7 +204,7 @@ class TenantController extends Controller
 
         return [
             'id' => $tenant->id,
-            'tower' => $tenant->tower,
+            'tower' => $this->normalizeTower($tenant->tower),
             'unit' => $tenant->unit_label,
             'parking' => $tenant->parking,
             'contractStart' => optional($lease?->contract_start)->format('Y-m-d'),
@@ -242,7 +282,7 @@ class TenantController extends Controller
             return Unit::query()->value('id') ?? Unit::query()->create([])->id;
         }
 
-        $normalizedTower = trim($tower);
+        $normalizedTower = $this->normalizeTower($tower);
         $unit = trim($unit);
 
         $found = Unit::query()->where('tower', $normalizedTower)->where('unit_no', $unit)->first();
@@ -250,19 +290,27 @@ class TenantController extends Controller
             return $found->id;
         }
 
-        if (stripos($normalizedTower, 'tower ') !== 0) {
-            $normalizedTower = 'Tower '.$normalizedTower;
-            $found = Unit::query()->where('tower', $normalizedTower)->where('unit_no', $unit)->first();
-            if ($found) {
-                return $found->id;
-            }
-        }
-
         return Unit::query()->create([
             'tower' => $normalizedTower,
             'unit_no' => $unit,
             'status' => 'Occupied',
         ])->id;
+    }
+
+    private function normalizeTower(?string $tower): ?string
+    {
+        if ($tower === null) {
+            return null;
+        }
+
+        $normalized = strtolower(trim($tower));
+
+        return match ($normalized) {
+            '', null => null,
+            'tower 1', '1', 'a', 'tower a' => 'Tower 1',
+            'tower 2', '2', 'b', 'tower b', 'c', 'tower c' => 'Tower 2',
+            default => trim($tower),
+        };
     }
 
     private function unitsHaveColumn(string $column): bool
@@ -329,5 +377,15 @@ class TenantController extends Controller
                 return collect($keys)->map(fn (string $key): string => (string) ($row[$key] ?? ''))->implode('|');
             })
             ->implode("\n");
+    }
+
+    private function tenantName(Tenant $tenant): string
+    {
+        return trim(implode(' ', array_filter([
+            $tenant->title,
+            $tenant->first_name,
+            $tenant->middle_name,
+            $tenant->last_name,
+        ])));
     }
 }

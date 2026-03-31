@@ -1,9 +1,11 @@
 <?php
 
 use App\Http\Controllers\Api\OwnerController;
+use App\Http\Controllers\Api\ReportDocumentController;
 use App\Http\Controllers\Api\TenantController;
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\SettingsController;
+use App\Models\ActivityLog;
 use App\Models\Owner;
 use App\Models\Tenant;
 use Illuminate\Http\Request;
@@ -167,6 +169,11 @@ Route::middleware('auth')->group(function () use ($mapOwnerForPrint, $mapTenantF
         return view('dashboard', [
             'ownerCount' => Owner::query()->count(),
             'tenantCount' => Tenant::query()->count(),
+            'recentActivities' => ActivityLog::query()
+                ->with('user')
+                ->latest()
+                ->take(10)
+                ->get(),
         ]);
     })->name('dashboard.index');
     Route::post('/logout', [AuthenticatedSessionController::class, 'destroy'])->name('logout');
@@ -190,7 +197,86 @@ Route::middleware('auth')->group(function () use ($mapOwnerForPrint, $mapTenantF
     Route::get('/reports', function () {
         $user = auth()->user();
 
-        return view('reports', compact('user'));
+        $ownerReports = Owner::query()
+            ->with('documents')
+            ->orderBy('tower')
+            ->orderBy('unit_label')
+            ->get()
+            ->map(static function (Owner $owner): array {
+                return [
+                    'id' => 'owner-'.$owner->id,
+                    'residentId' => $owner->id,
+                    'towerNumber' => $owner->tower,
+                    'unitNumber' => $owner->unit_label,
+                    'residentName' => trim(implode(' ', array_filter([
+                        $owner->first_name,
+                        $owner->middle_name,
+                        $owner->last_name,
+                    ]))),
+                    'residentType' => 'Owner',
+                    'category' => 'ownership',
+                    'documents' => $owner->documents
+                        ->sortByDesc('created_at')
+                        ->values()
+                        ->map(static fn ($document): array => [
+                            'id' => $document->id,
+                            'title' => $document->title ?: basename($document->file_path),
+                            'type' => strtoupper(pathinfo($document->file_path, PATHINFO_EXTENSION) ?: 'FILE'),
+                            'category' => $document->category ?: 'General',
+                            'uploaded' => optional($document->created_at)->format('M d, Y'),
+                            'description' => $document->description,
+                            'downloadUrl' => asset('storage/'.$document->file_path),
+                        ])
+                        ->all(),
+                    'history' => [],
+                ];
+            });
+
+        $tenantReports = Tenant::query()
+            ->with('documents')
+            ->orderBy('tower')
+            ->orderBy('unit_label')
+            ->get()
+            ->map(static function (Tenant $tenant): array {
+                return [
+                    'id' => 'tenant-'.$tenant->id,
+                    'residentId' => $tenant->id,
+                    'towerNumber' => $tenant->tower,
+                    'unitNumber' => $tenant->unit_label,
+                    'residentName' => trim(implode(' ', array_filter([
+                        $tenant->first_name,
+                        $tenant->middle_name,
+                        $tenant->last_name,
+                    ]))),
+                    'residentType' => 'Tenant',
+                    'category' => 'leases',
+                    'documents' => $tenant->documents
+                        ->sortByDesc('created_at')
+                        ->values()
+                        ->map(static fn ($document): array => [
+                            'id' => $document->id,
+                            'title' => $document->title ?: basename($document->file_path),
+                            'type' => strtoupper(pathinfo($document->file_path, PATHINFO_EXTENSION) ?: 'FILE'),
+                            'category' => $document->category ?: 'General',
+                            'uploaded' => optional($document->created_at)->format('M d, Y'),
+                            'description' => $document->description,
+                            'downloadUrl' => asset('storage/'.$document->file_path),
+                        ])
+                        ->all(),
+                    'history' => [],
+                ];
+            });
+
+        $reportData = $ownerReports
+            ->concat($tenantReports)
+            ->sortBy([
+                ['towerNumber', 'asc'],
+                ['unitNumber', 'asc'],
+                ['residentName', 'asc'],
+            ])
+            ->values();
+
+        return view('reports', compact('user', 'reportData'));
     })->name('reports.index');
 
     Route::get('/tenant', function () {
@@ -226,4 +312,5 @@ Route::middleware('auth')->group(function () use ($mapOwnerForPrint, $mapTenantF
     Route::post('/api/owners', [OwnerController::class, 'store'])->name('api.owners.store');
     Route::put('/api/owners/{owner}', [OwnerController::class, 'update'])->name('api.owners.update');
     Route::delete('/api/owners/{owner}', [OwnerController::class, 'destroy'])->name('api.owners.destroy');
+    Route::post('/api/report-documents', [ReportDocumentController::class, 'store'])->name('api.report-documents.store');
 });

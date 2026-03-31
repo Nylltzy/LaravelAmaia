@@ -228,7 +228,6 @@
         table {
             width: 100%;
             border-collapse: collapse;
-            table-layout: fixed;
             margin-bottom: 14px;
             break-inside: avoid;
             page-break-inside: avoid;
@@ -278,6 +277,25 @@
             line-height: 1.15;
             overflow: hidden;
             word-break: break-word;
+        }
+
+        .grid-table {
+            table-layout: fixed;
+        }
+
+        .profile-table {
+            table-layout: fixed;
+        }
+
+        .profile-table .acr-cell .cell-label,
+        .profile-table .tin-cell .cell-label {
+            white-space: nowrap;
+        }
+
+        .profile-table .acr-cell .cell-value,
+        .profile-table .tin-cell .cell-value {
+            max-height: 28px;
+            line-height: 1.15;
         }
 
         .grid-table th {
@@ -402,24 +420,31 @@
             </div>
 
             <h2 class="section-label">Resident&rsquo;s Data</h2>
-            <table>
+            <table class="profile-table">
+                <colgroup>
+                    <col style="width: 14%;">
+                    <col style="width: 24%;">
+                    <col style="width: 18%;">
+                    <col style="width: 14%;">
+                    <col style="width: 30%;">
+                </colgroup>
                 <tr>
-                    <td class="field-cell" style="width:14%;"><span class="cell-label">Title</span><span class="cell-value">{{ $text($subject->title ?? '') }}</span></td>
-                    <td class="field-cell" style="width:24%;"><span class="cell-label">Last Name</span><span class="cell-value">{{ $text($subject->last ?? '') }}</span></td>
-                    <td class="field-cell" style="width:31%;"><span class="cell-label">First Name</span><span class="cell-value">{{ $text($subject->first ?? '') }}</span></td>
-                    <td class="field-cell" style="width:31%;"><span class="cell-label">Middle Name</span><span class="cell-value">{{ $text($subject->middle ?? '') }}</span></td>
+                    <td class="field-cell"><span class="cell-label">Title</span><span class="cell-value">{{ $text($subject->title ?? '') }}</span></td>
+                    <td class="field-cell"><span class="cell-label">Last Name</span><span class="cell-value">{{ $text($subject->last ?? '') }}</span></td>
+                    <td class="field-cell" colspan="2"><span class="cell-label">First Name</span><span class="cell-value">{{ $text($subject->first ?? '') }}</span></td>
+                    <td class="field-cell"><span class="cell-label">Middle Name</span><span class="cell-value">{{ $text($subject->middle ?? '') }}</span></td>
                 </tr>
                 <tr>
-                    <td class="field-cell" style="width:27%;"><span class="cell-label">Birthdate (mm/dd/yyyy)</span><span class="cell-value">{{ $dateText($subject->birth ?? '') }}</span></td>
-                    <td class="field-cell" style="width:11%;"><span class="cell-label">Gender</span><span class="cell-value">{{ $text($subject->gender ?? '') }}</span></td>
-                    <td class="field-cell" style="width:13%;"><span class="cell-label">Civil Status</span><span class="cell-value">{{ $text($subject->civil ?? '') }}</span></td>
-                    <td class="field-cell" style="width:19%;"><span class="cell-label">Nationality</span><span class="cell-value">{{ $text($subject->nationality ?? '') }}</span></td>
-                    <td class="field-cell" style="width:30%;"><span class="cell-label">ACR No. (for foreigners)</span><span class="cell-value">{{ $text($subject->acr ?? '') }}</span></td>
+                    <td class="field-cell"><span class="cell-label">Birthdate (mm/dd/yyyy)</span><span class="cell-value">{{ $dateText($subject->birth ?? '') }}</span></td>
+                    <td class="field-cell"><span class="cell-label">Gender</span><span class="cell-value">{{ $text($subject->gender ?? '') }}</span></td>
+                    <td class="field-cell"><span class="cell-label">Civil Status</span><span class="cell-value">{{ $text($subject->civil ?? '') }}</span></td>
+                    <td class="field-cell"><span class="cell-label">Nationality</span><span class="cell-value">{{ $text($subject->nationality ?? '') }}</span></td>
+                    <td class="field-cell acr-cell"><span class="cell-label">ACR No. (for foreigners)</span><span class="cell-value">{{ $text($subject->acr ?? '') }}</span></td>
                 </tr>
                 <tr>
                     <td class="field-cell" colspan="2"><span class="cell-label">Company Name</span><span class="cell-value">{{ $text($subject->company ?? '') }}</span></td>
                     <td class="field-cell" colspan="2"><span class="cell-label">Profession</span><span class="cell-value">{{ $text($subject->profession ?? '') }}</span></td>
-                    <td class="field-cell"><span class="cell-label">Tax Identification No.</span><span class="cell-value">{{ $text($subject->tin ?? '') }}</span></td>
+                    <td class="field-cell tin-cell"><span class="cell-label">Tax Identification No.</span><span class="cell-value">{{ $text($subject->tin ?? '') }}</span></td>
                 </tr>
                 <tr>
                     <td class="field-cell" colspan="3"><span class="cell-label">Permanent Address</span><span class="cell-value">{{ $text($subject->permanent ?? '') }}</span></td>
@@ -441,24 +466,31 @@
             </table>
 
             <h2 class="section-label">Spouse&rsquo;s Data</h2>
-            <table>
+            <table class="profile-table">
+                <colgroup>
+                    <col style="width: 14%;">
+                    <col style="width: 24%;">
+                    <col style="width: 18%;">
+                    <col style="width: 14%;">
+                    <col style="width: 30%;">
+                </colgroup>
                 <tr>
-                    <td class="field-cell" style="width:14%;"><span class="cell-label">Title</span><span class="cell-value">{{ $text($subject->spouseTitle ?? '') }}</span></td>
-                    <td class="field-cell" style="width:24%;"><span class="cell-label">Last Name</span><span class="cell-value">{{ $text($subject->spouseLast ?? '') }}</span></td>
-                    <td class="field-cell" style="width:31%;"><span class="cell-label">First Name</span><span class="cell-value">{{ $text($subject->spouseFirst ?? '') }}</span></td>
-                    <td class="field-cell" style="width:31%;"><span class="cell-label">Middle Name</span><span class="cell-value">{{ $text($subject->spouseMiddle ?? '') }}</span></td>
+                    <td class="field-cell"><span class="cell-label">Title</span><span class="cell-value">{{ $text($subject->spouseTitle ?? '') }}</span></td>
+                    <td class="field-cell"><span class="cell-label">Last Name</span><span class="cell-value">{{ $text($subject->spouseLast ?? '') }}</span></td>
+                    <td class="field-cell" colspan="2"><span class="cell-label">First Name</span><span class="cell-value">{{ $text($subject->spouseFirst ?? '') }}</span></td>
+                    <td class="field-cell"><span class="cell-label">Middle Name</span><span class="cell-value">{{ $text($subject->spouseMiddle ?? '') }}</span></td>
                 </tr>
                 <tr>
-                    <td class="field-cell" style="width:27%;"><span class="cell-label">Birthdate (mm/dd/yyyy)</span><span class="cell-value">{{ $dateText($subject->spouseBirth ?? '') }}</span></td>
-                    <td class="field-cell" style="width:11%;"><span class="cell-label">Gender</span><span class="cell-value">{{ $text($subject->spouseGender ?? '') }}</span></td>
-                    <td class="field-cell" style="width:13%;"><span class="cell-label">Civil Status</span><span class="cell-value">{{ $text($subject->spouseCivil ?? '') }}</span></td>
-                    <td class="field-cell" style="width:19%;"><span class="cell-label">Nationality</span><span class="cell-value">{{ $text($subject->spouseNationality ?? '') }}</span></td>
-                    <td class="field-cell" style="width:30%;"><span class="cell-label">ACR No. (for foreigners)</span><span class="cell-value">{{ $text($subject->spouseACR ?? '') }}</span></td>
+                    <td class="field-cell"><span class="cell-label">Birthdate (mm/dd/yyyy)</span><span class="cell-value">{{ $dateText($subject->spouseBirth ?? '') }}</span></td>
+                    <td class="field-cell"><span class="cell-label">Gender</span><span class="cell-value">{{ $text($subject->spouseGender ?? '') }}</span></td>
+                    <td class="field-cell"><span class="cell-label">Civil Status</span><span class="cell-value">{{ $text($subject->spouseCivil ?? '') }}</span></td>
+                    <td class="field-cell"><span class="cell-label">Nationality</span><span class="cell-value">{{ $text($subject->spouseNationality ?? '') }}</span></td>
+                    <td class="field-cell acr-cell"><span class="cell-label">ACR No. (for foreigners)</span><span class="cell-value">{{ $text($subject->spouseACR ?? '') }}</span></td>
                 </tr>
                 <tr>
                     <td class="field-cell" colspan="2"><span class="cell-label">Company Name</span><span class="cell-value">{{ $text($subject->spouseCompany ?? '') }}</span></td>
                     <td class="field-cell" colspan="2"><span class="cell-label">Profession</span><span class="cell-value">{{ $text($subject->spouseProfession ?? '') }}</span></td>
-                    <td class="field-cell"><span class="cell-label">Tax Identification No.</span><span class="cell-value">{{ $text($subject->spouseTIN ?? '') }}</span></td>
+                    <td class="field-cell tin-cell"><span class="cell-label">Tax Identification No.</span><span class="cell-value">{{ $text($subject->spouseTIN ?? '') }}</span></td>
                 </tr>
                 <tr>
                     <td class="field-cell" colspan="2"><span class="cell-label">Mobile Phone No.</span><span class="cell-value">{{ $text($subject->spouseMobile ?? '') }}</span></td>

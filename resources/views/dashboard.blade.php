@@ -166,14 +166,55 @@
         <div class="card-body p-4">
           <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
             <h5 class="mb-0 fw-semibold">Recent Activity</h5>
-            <a href="#" class="small text-success fw-semibold text-decoration-none">View All Logs</a>
+            <span class="small text-success fw-semibold">{{ $recentActivities->count() }} latest events</span>
           </div>
 
-          <div class="text-center py-5 text-muted">
-            <i class="bi bi-clock-history fs-1 d-block mb-2 text-success opacity-50" aria-hidden="true"></i>
-            <div class="fw-semibold">No activity yet</div>
-            <div class="small">Recent events will appear here.</div>
-          </div>
+          @if ($recentActivities->isEmpty())
+            <div class="text-center py-5 text-muted">
+              <i class="bi bi-clock-history fs-1 d-block mb-2 text-success opacity-50" aria-hidden="true"></i>
+              <div class="fw-semibold">No activity yet</div>
+              <div class="small">Recent events will appear here.</div>
+            </div>
+          @else
+            <div class="list-group list-group-flush">
+              @foreach ($recentActivities as $activity)
+                @php
+                  $iconMap = [
+                      'login' => 'bi-box-arrow-in-right',
+                      'logout' => 'bi-box-arrow-right',
+                      'owner_created' => 'bi-person-plus',
+                      'owner_updated' => 'bi-pencil-square',
+                      'owner_deleted' => 'bi-person-dash',
+                      'tenant_created' => 'bi-people-fill',
+                      'tenant_updated' => 'bi-pencil-square',
+                      'tenant_deleted' => 'bi-person-x',
+                      'documents_uploaded' => 'bi-file-earmark-arrow-up',
+                      'settings_email_updated' => 'bi-envelope-check',
+                      'settings_password_updated' => 'bi-shield-lock',
+                  ];
+                @endphp
+                <div class="list-group-item border-0 px-0 py-3">
+                  <div class="d-flex align-items-start gap-3">
+                    <div class="bg-success bg-opacity-10 text-success rounded-3 p-2 d-inline-flex mt-1">
+                      <i class="bi {{ $iconMap[$activity->event_type] ?? 'bi-clock-history' }}" aria-hidden="true"></i>
+                    </div>
+                    <div class="flex-grow-1">
+                      <div class="d-flex flex-wrap align-items-center justify-content-between gap-2">
+                        <div class="fw-semibold">{{ $activity->title }}</div>
+                        <div class="small text-muted">{{ $activity->created_at?->format('M d, Y h:i A') }}</div>
+                      </div>
+                      @if ($activity->description)
+                        <div class="text-muted small mt-1">{{ $activity->description }}</div>
+                      @endif
+                      <div class="small text-muted mt-1">
+                        {{ $activity->user?->name ?? 'System' }} · {{ $activity->created_at?->diffForHumans() }}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              @endforeach
+            </div>
+          @endif
         </div>
       </div>
     </div>
@@ -197,7 +238,6 @@
   <script src="{{ asset('js/dashboard.js') }}"></script>
 </body>
 </html>
-
 
 
 

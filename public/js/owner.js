@@ -749,7 +749,7 @@ document.addEventListener('DOMContentLoaded', function(){
   function validatePage1(isSubmit){
     let isValid = true;
     const page1 = document.querySelector('.edit-page[data-page="1"]');
-    const inputs = page1.querySelectorAll('input[required]');
+    const inputs = page1.querySelectorAll('input[required], select[required], textarea[required]');
     inputs.forEach(input => {
       const shouldCheckRequired = !!isSubmit || input.dataset.touched === '1';
       const empty = input.value.trim() === '';
@@ -892,7 +892,7 @@ document.addEventListener('DOMContentLoaded', function(){
   function validateAllRequired(){
     let isValid = true;
     const editModalEl = document.getElementById('editInfoModal');
-    const inputs = editModalEl.querySelectorAll('input[required]');
+    const inputs = editModalEl.querySelectorAll('input[required], select[required], textarea[required]');
     inputs.forEach(input => {
       if(input.value.trim() === ''){
         setInvalid(input, true, 'This field is required.');
@@ -906,7 +906,7 @@ document.addEventListener('DOMContentLoaded', function(){
 
   function clearValidation(){
     bindPhoneSanitizers();
-    const inputs = document.querySelectorAll('#editInfoModal .edit-page[data-page="1"] input, #editInfoModal .edit-page[data-page="2"] input, #editInfoModal input[required]');
+    const inputs = document.querySelectorAll('#editInfoModal .edit-page[data-page="1"] input, #editInfoModal .edit-page[data-page="1"] select, #editInfoModal .edit-page[data-page="2"] input, #editInfoModal .edit-page[data-page="2"] select, #editInfoModal input[required], #editInfoModal select[required], #editInfoModal textarea[required]');
     inputs.forEach(input => {
       input.classList.remove('is-invalid');
       input.dataset.touched = '0';

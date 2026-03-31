@@ -11,7 +11,11 @@
                 <h5 class="text-center mb-4 fw-bold">RESIDENT'S INFORMATION SHEET</h5>
                 <div class="mb-3">
                   <label for="teTower" class="form-label fw-bold">Tower or Phase:</label>
-                  <input type="text" id="teTower" placeholder="Tower" name="tower" required class="form-control">
+                  <select id="teTower" name="tower" required class="form-select">
+                    <option value="">-- Select Tower --</option>
+                    <option value="Tower 1">Tower 1</option>
+                    <option value="Tower 2">Tower 2</option>
+                  </select>
                   <div class="invalid-feedback">This field is required.</div>
                 </div>
                 <div class="mb-3">
