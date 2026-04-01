@@ -393,60 +393,6 @@
       </div>
     </div>
   </div>
-
-
-  <!-- Occupied By Modal -->
-  <div class="modal fade" id="occupiedByModal" tabindex="-1" aria-labelledby="occupiedByLabel" aria-hidden="true">
-    <div class="modal-dialog modal-dialog-centered">
-      <div class="modal-content border-0 shadow-lg">
-        <div class="modal-header bg-success bg-opacity-10 border-bottom">
-          <h5 class="modal-title fw-bold text-success" id="occupiedByLabel">
-            <i class="bi bi-person-check me-2"></i>Select Occupant Type
-          </h5>
-          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-        </div>
-        <div class="modal-body p-4">
-          <div class="row g-3 align-items-stretch">
-            <div class="col-12 col-md-4 d-flex">
-              <button type="button" class="btn btn-outline-secondary w-100 py-4 d-flex flex-column justify-content-center text-center flex-fill" data-occupied-by="Owner" data-bs-dismiss="modal">
-                <i class="bi bi-person-badge fs-1 d-block mb-2"></i>
-                <span class="fw-semibold">Owner</span>
-              </button>
-            </div>
-            <div class="col-12 col-md-6 d-flex">
-              <button type="button" class="btn btn-outline-secondary w-100 py-4 d-flex flex-column justify-content-center text-center flex-fill" data-occupied-by="Tenant" data-bs-dismiss="modal">
-                <i class="bi bi-people fs-1 d-block mb-2"></i>
-                <span class="fw-semibold">Tenant</span>
-              </button>
-            </div>
-            <div class="col-12 col-md-6 d-flex">
-              <button type="button" class="btn btn-outline-secondary w-100 py-4 d-flex flex-column justify-content-center text-center flex-fill" data-occupied-by="OwnerTenant" data-bs-dismiss="modal">
-                <i class="bi bi-people-fill fs-1 d-block mb-2"></i>
-                <span class="fw-semibold">Owner & Tenant</span>
-              </button>
-            </div>
-
-          </div>
-        </div>
-        <div class="modal-footer border-top bg-light p-3">
-          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- Occupant Info Modal -->
-  <div class="modal fade" id="occupantInfoModal" tabindex="-1" aria-labelledby="editInfoLabel" aria-hidden="true">
-    <div class="modal-dialog modal-lg modal-dialog-scrollable modal-dialog-centered" id="occupantInfoModalDialog"></div>
-  </div>
-
-  <template id="occupantOwnerTemplate">
-    @include('partials.modals.owner-edit-info-modal-content')
-  </template>
-
-  <template id="occupantTenantTemplate">
-    @include('partials.modals.tenant-edit-info-modal-content')
-  </template>
   <!-- Edit Unit Modal -->
   <div class="modal fade" id="editUnitModal" tabindex="-1" aria-labelledby="editUnitLabel" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered">

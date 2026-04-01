@@ -465,21 +465,15 @@ document.addEventListener('DOMContentLoaded', function(){
   let advanceToNextOccupantRole = false;
 
   const updateAddUnitCta = function () {
-    if (! submitAddUnitBtn || ! addAvailability) {
+    if (! submitAddUnitBtn) {
       return;
     }
 
-    const isOccupied = addAvailability.value === 'Occupied';
+    submitAddUnitBtn.innerHTML = '<i class="bi bi-plus-circle me-2"></i>Add Unit';
 
-    submitAddUnitBtn.innerHTML = isOccupied
-      ? '<i class="bi bi-arrow-right-circle me-2"></i>Next Step'
-      : '<i class="bi bi-plus-circle me-2"></i>Add Unit';
-
-    if (! isOccupied) {
-      pendingAddUnitData = null;
-      pendingOccupantRoles = [];
-      advanceToNextOccupantRole = false;
-    }
+    pendingAddUnitData = null;
+    pendingOccupantRoles = [];
+    advanceToNextOccupantRole = false;
   };
 
   const setOccupantRole = function (role) {
@@ -1158,11 +1152,7 @@ document.addEventListener('DOMContentLoaded', function(){
       const tower = document.getElementById('addTower') ? document.getElementById('addTower').value : '';
       const unit = document.getElementById('addUnit') ? document.getElementById('addUnit').value : '';
 
-      if (availability === 'Occupied') {
-        pendingAddUnitData = { tower, unitNo: unit, status: availability };
-        openOccupiedByModal();
-        return;
-      }
+
 
       const record = {
         unitNo: unit,

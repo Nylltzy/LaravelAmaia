@@ -83,9 +83,6 @@
       <div class="text-muted">Operational insights and system telemetry for the current cycle.</div>
     </div>
 
-    <button type="button" class="btn btn-success px-4 py-2 rounded-3 shadow-sm">
-      <i class="bi bi-plus-lg me-2" aria-hidden="true"></i>Register New Entity
-    </button>
   </div>
 
   <div class="row g-3 mb-4">
@@ -201,13 +198,13 @@
                     <div class="flex-grow-1">
                       <div class="d-flex flex-wrap align-items-center justify-content-between gap-2">
                         <div class="fw-semibold">{{ $activity->title }}</div>
-                        <div class="small text-muted">{{ $activity->created_at?->format('M d, Y h:i A') }}</div>
+                        <div class="small text-muted activity-time-absolute" data-created-at="{{ $activity->created_at?->toIso8601String() }}"></div>
                       </div>
                       @if ($activity->description)
                         <div class="text-muted small mt-1">{{ $activity->description }}</div>
                       @endif
                       <div class="small text-muted mt-1">
-                        {{ $activity->user?->name ?? 'System' }} · {{ $activity->created_at?->diffForHumans() }}
+                        {{ $activity->user?->name ?? 'System' }} · <span class="activity-time-relative" data-created-at="{{ $activity->created_at?->toIso8601String() }}"></span>
                       </div>
                     </div>
                   </div>
@@ -229,9 +226,4 @@
   <script src="{{ asset('js/dashboard.js') }}"></script>
 </body>
 </html>
-
-
-
-
-
 
