@@ -1,4 +1,4 @@
-﻿﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="utf-8" />
@@ -11,7 +11,7 @@
   <link rel="stylesheet" href="{{ asset('css/units.css') }}" />
   <link rel="icon" type="image/x-icon" href="{{ asset('static/amaia_logo.png') }}">
 </head>
-<body class="bg-light">
+<body class="bg-light units-page">
   <nav class="navbar navbar-expand-lg navbar-light navbar-gradient">
     <div class="container-fluid">
       <a class="navbar-brand d-flex align-items-center" >

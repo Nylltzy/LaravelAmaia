@@ -1,4 +1,4 @@
-ï»¿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="utf-8" />
@@ -105,7 +105,7 @@
 
           <div class="small text-success mt-2">
             <i class="bi bi-graph-up me-1" aria-hidden="true"></i>
-            <span>â€”</span>
+            <span>—</span>
           </div>
         </div>
       </div>
@@ -144,7 +144,7 @@
           </div>
 
           <div class="display-6 fw-bold lh-1">
-            <span id="dashOccupancyRate">â€”</span>
+            <span id="dashOccupancyRate">—</span>
           </div>
 
           <div class="small text-success mt-2">
@@ -207,7 +207,7 @@
                         <div class="text-muted small mt-1">{{ $activity->description }}</div>
                       @endif
                       <div class="small text-muted mt-1">
-                        {{ $activity->user?->name ?? 'System' }} Â· {{ $activity->created_at?->diffForHumans() }}
+                        {{ $activity->user?->name ?? 'System' }} · {{ $activity->created_at?->diffForHumans() }}
                       </div>
                     </div>
                   </div>
@@ -220,15 +220,6 @@
     </div>
 
   </div>
-
-  <button
-    type="button"
-    class="btn btn-success rounded-circle shadow-lg position-fixed bottom-0 end-0 m-4 d-inline-flex align-items-center justify-content-center"
-    style="width:56px;height:56px;"
-    aria-label="Quick action"
-  >
-    <i class="bi bi-lightning-charge-fill" aria-hidden="true"></i>
-  </button>
 </div>
     </main>
   </div>
