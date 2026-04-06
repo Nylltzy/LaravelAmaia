@@ -78,9 +78,46 @@
     return parsed.toLocaleString();
   };
 
+  const iconForNotificationType = (type) => {
+    switch ((type || '').toLowerCase()) {
+      case 'tenant_contract_end_24h':
+        return { icon: 'bi-hourglass-split', badgeClass: 'text-bg-warning' };
+      case 'payment_due_24h':
+        return { icon: 'bi-cash-coin', badgeClass: 'text-bg-primary' };
+      case 'announcement':
+        return { icon: 'bi-megaphone', badgeClass: 'text-bg-info' };
+      case 'system':
+        return { icon: 'bi-gear', badgeClass: 'text-bg-secondary' };
+      default:
+        return { icon: 'bi-bell-fill', badgeClass: 'text-bg-success' };
+    }
+  };
+
+  const buildNotificationAction = (notification) => {
+    const notificationType = (notification?.type || '').toLowerCase();
+
+    if (notificationType !== 'tenant_contract_end_24h') {
+      return '';
+    }
+
+    const tenantId = Number(notification?.payload?.tenant_id || 0);
+    const tenantIdAttr = Number.isInteger(tenantId) && tenantId > 0
+      ? ' data-tenant-id="' + tenantId + '"'
+      : '';
+
+    return (
+      '<div class="mt-1">' +
+      '<button type="button" class="btn btn-sm btn-outline-success notification-update-contract-btn py-0 px-2 lh-sm" style="font-size: 0.75rem;"' + tenantIdAttr + '>' +
+      '<i class="bi bi-pencil-square me-1" aria-hidden="true"></i>' +
+      'Update Contract End' +
+      '</button>' +
+      '</div>'
+    );
+  };
+
   const buildNotificationContent = (notifications) => {
     if (!Array.isArray(notifications) || notifications.length === 0) {
-      return '<div class="text-muted small">No notifications right now.</div>';
+      return '<div class="text-muted small"><i class="bi bi-bell-slash me-2"></i>No notifications right now.</div>';
     }
 
     const items = notifications
@@ -89,12 +126,18 @@
         const body = escapeHtml(notification.body || '');
         const createdAt = escapeHtml(formatDateTime(notification.createdAt));
         const unreadClass = notification.isRead ? '' : 'fw-semibold';
+        const { icon, badgeClass } = iconForNotificationType(notification.type);
+        const actionButton = buildNotificationAction(notification);
 
         return (
-          '<div class="mb-2 pb-2 border-bottom border-light-subtle">' +
+          '<div class="mb-2 pb-2 border-bottom border-light-subtle d-flex align-items-start gap-2">' +
+          '<span class="badge rounded-pill ' + badgeClass + ' mt-1"><i class="bi ' + icon + '"></i></span>' +
+          '<div class="flex-grow-1">' +
           '<div class="small ' + unreadClass + '">' + title + '</div>' +
           (body ? '<div class="small text-muted">' + body + '</div>' : '') +
           (createdAt ? '<div class="small text-secondary mt-1">' + createdAt + '</div>' : '') +
+          actionButton +
+          '</div>' +
           '</div>'
         );
       })
@@ -211,6 +254,25 @@
   });
 
   document.addEventListener('click', function (event) {
+    const updateContractBtn = event.target.closest('.notification-update-contract-btn');
+    if (updateContractBtn) {
+      event.preventDefault();
+      hidePopover();
+
+      const tenantId = Number(updateContractBtn.getAttribute('data-tenant-id') || 0);
+      const params = new URLSearchParams({
+        focus: 'contractEnd',
+        source: 'notification',
+      });
+
+      if (Number.isInteger(tenantId) && tenantId > 0) {
+        params.set('editTenantId', String(tenantId));
+      }
+
+      window.location.href = '/tenant?' + params.toString();
+      return;
+    }
+
     if (notificationBtn.contains(event.target)) {
       return;
     }
@@ -223,5 +285,16 @@
     hidePopover();
   });
 
+  document.querySelectorAll('[data-sidebar-notification-trigger="true"]').forEach(function (trigger) {
+    trigger.addEventListener('click', function (event) {
+      event.preventDefault();
+      notificationBtn.click();
+    });
+  });
+
   loadUnreadCount();
 })();
+
+
+
+

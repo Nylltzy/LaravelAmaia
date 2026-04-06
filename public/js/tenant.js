@@ -3,6 +3,18 @@ document.addEventListener('DOMContentLoaded', function(){
   const tenantRecords = [];
   const csrfToken = document.querySelector('#editTenantForm input[name="_token"]')?.value || '';
   const editInfoModalEl = document.getElementById('editInfoModal');
+  const pageParams = new URLSearchParams(window.location.search);
+  const notificationTenantId = Number(pageParams.get('editTenantId') || 0);
+  const notificationFocus = pageParams.get('focus') || '';
+  const notificationSource = pageParams.get('source') || '';
+  const contractEndModalEl = document.getElementById('editModal');
+  const contractEndNameEl = document.getElementById('editName');
+  const contractEndTowerEl = document.getElementById('editTower');
+  const contractEndUnitEl = document.getElementById('editUnit');
+  const contractEndInputEl = document.getElementById('editContractEnd');
+  const contractEndSaveBtn = document.getElementById('saveChangesBtn');
+  let hasOpenedFromNotification = false;
+  let contractEndTenantId = null;
 
   function getEditModalField(id){
     return editInfoModalEl ? editInfoModalEl.querySelector('#' + id) : null;
@@ -40,12 +52,196 @@ document.addEventListener('DOMContentLoaded', function(){
 
     return payload;
   }
+  function buildTenantUpdatePayload(tenant, overrides){
+    const payload = {
+      tower: tenant.tower ?? null,
+      unit: tenant.unit ?? null,
+      parking: tenant.parking ?? null,
+      contractStart: tenant.contractStart ?? null,
+      contractEnd: tenant.contractEnd ?? null,
+      title: tenant.title ?? null,
+      first: tenant.first ?? null,
+      middle: tenant.middle ?? null,
+      last: tenant.last ?? null,
+      birth: tenant.birth ?? null,
+      civil: tenant.civil ?? null,
+      nationality: tenant.nationality ?? null,
+      acr: tenant.acr ?? null,
+      company: tenant.company ?? null,
+      profession: tenant.profession ?? null,
+      tin: tenant.tin ?? null,
+      permanent: tenant.permanent ?? null,
+      mailing: tenant.mailing ?? null,
+      mobile: tenant.mobile ?? null,
+      home: tenant.home ?? null,
+      work: tenant.work ?? null,
+      emailPersonal: tenant.emailPersonal ?? null,
+      emailWork: tenant.emailWork ?? null,
+      hobbies: tenant.hobbies ?? null,
+      sports: tenant.sports ?? null,
+      spouseTitle: tenant.spouseTitle ?? null,
+      spouseLast: tenant.spouseLast ?? null,
+      spouseFirst: tenant.spouseFirst ?? null,
+      spouseMiddle: tenant.spouseMiddle ?? null,
+      spouseBirth: tenant.spouseBirth ?? null,
+      spouseGender: tenant.spouseGender ?? null,
+      spouseCivil: tenant.spouseCivil ?? null,
+      spouseNationality: tenant.spouseNationality ?? null,
+      spouseCompany: tenant.spouseCompany ?? null,
+      spouseProfession: tenant.spouseProfession ?? null,
+      spouseTIN: tenant.spouseTIN ?? null,
+      spouseMobile: tenant.spouseMobile ?? null,
+      spouseHome: tenant.spouseHome ?? null,
+      spouseWork: tenant.spouseWork ?? null,
+      spouseEmailPersonal: tenant.spouseEmailPersonal ?? null,
+      spouseEmailWork: tenant.spouseEmailWork ?? null,
+      spouseHobbies: tenant.spouseHobbies ?? null,
+      spouseSports: tenant.spouseSports ?? null,
+      kids: tenant.kids ?? null,
+      relatives: tenant.relatives ?? null,
+      helpers: tenant.helpers ?? null,
+      needs: tenant.needs ?? null,
+      vehicles: tenant.vehicles ?? null,
+      emergencyList: tenant.emergencyList ?? null,
+      emergencyName: tenant.emergencyName ?? null,
+      emergencyRelation: tenant.emergencyRelation ?? null,
+      emergencyContact: tenant.emergencyContact ?? null,
+    };
+
+    return {
+      ...payload,
+      ...(overrides || {}),
+    };
+  }
+
+  function openContractEndModal(tenant){
+    if(!contractEndModalEl || !tenant){
+      return;
+    }
+
+    const tenantId = Number(tenant.id || 0);
+    if(!Number.isInteger(tenantId) || tenantId <= 0){
+      alert('Unable to identify the tenant for contract update.');
+      return;
+    }
+
+    contractEndTenantId = tenantId;
+
+    const tenantName = tenant.name || [tenant.title, tenant.first, tenant.middle, tenant.last].filter(Boolean).join(' ') || '-';
+
+    if(contractEndNameEl){
+      contractEndNameEl.textContent = tenantName;
+    }
+    if(contractEndTowerEl){
+      contractEndTowerEl.textContent = tenant.tower || '-';
+    }
+    if(contractEndUnitEl){
+      contractEndUnitEl.textContent = tenant.unit || '-';
+    }
+
+    if(contractEndInputEl){
+      contractEndInputEl.value = tenant.contractEnd || '';
+      if(tenant.contractStart){
+        contractEndInputEl.setAttribute('min', tenant.contractStart);
+      } else {
+        contractEndInputEl.removeAttribute('min');
+      }
+    }
+
+    const modal = bootstrap.Modal.getOrCreateInstance(contractEndModalEl);
+    modal.show();
+
+    if(contractEndInputEl){
+      contractEndInputEl.focus();
+    }
+  }
+
+  async function saveContractEndUpdate(){
+    if(contractEndTenantId === null){
+      return;
+    }
+
+    const tenant = tenantRecords.find(record => Number(record.id) === Number(contractEndTenantId));
+    if(!tenant){
+      alert('Unable to find tenant data for contract update.');
+      return;
+    }
+
+    if(!contractEndInputEl){
+      return;
+    }
+
+    const nextContractEnd = (contractEndInputEl.value || '').trim();
+    if(nextContractEnd === ''){
+      alert('Please select a contract end date.');
+      contractEndInputEl.focus();
+      return;
+    }
+
+    if(tenant.contractStart && nextContractEnd < tenant.contractStart){
+      alert('Contract end must be on or after contract start date.');
+      contractEndInputEl.focus();
+      return;
+    }
+
+    const payload = buildTenantUpdatePayload(tenant, {
+      contractEnd: nextContractEnd,
+    });
+
+    if(contractEndSaveBtn){
+      contractEndSaveBtn.disabled = true;
+      contractEndSaveBtn.textContent = 'Saving...';
+    }
+
+    try{
+      const savedTenant = await requestJson('/api/tenants/' + encodeURIComponent(tenant.id), {
+        method: 'PUT',
+        body: JSON.stringify(payload),
+      });
+
+      const targetIndex = tenantRecords.findIndex(record => Number(record.id) === Number(savedTenant.id));
+      if(targetIndex >= 0){
+        tenantRecords[targetIndex] = savedTenant;
+      }
+
+      applyFilters();
+
+      const modal = bootstrap.Modal.getOrCreateInstance(contractEndModalEl);
+      modal.hide();
+      contractEndTenantId = null;
+    } catch(error){
+      console.error(error);
+      alert(error.message || 'Unable to update contract end.');
+    } finally {
+      if(contractEndSaveBtn){
+        contractEndSaveBtn.disabled = false;
+        contractEndSaveBtn.textContent = 'Save Contract End';
+      }
+    }
+  }
+
+  if(contractEndSaveBtn){
+    contractEndSaveBtn.addEventListener('click', function(){
+      saveContractEndUpdate();
+    });
+  }
+
+  if(contractEndModalEl){
+    contractEndModalEl.addEventListener('hidden.bs.modal', function(){
+      contractEndTenantId = null;
+      if(contractEndInputEl){
+        contractEndInputEl.value = '';
+        contractEndInputEl.removeAttribute('min');
+      }
+    });
+  }
 
   async function loadTenants(){
     try{
       const data = await requestJson('/api/tenants');
       tenantRecords.splice(0, tenantRecords.length, ...(Array.isArray(data) ? data : []));
       applyFilters();
+      maybeOpenNotificationTenantEditor();
     } catch(error){
       console.error(error);
       alert('Unable to load tenant records from the database.');
@@ -593,6 +789,36 @@ document.addEventListener('DOMContentLoaded', function(){
       const row = createEmergencyRow();
       if(row) emergencyTableBody.appendChild(row);
     });
+  }
+  function maybeOpenNotificationTenantEditor(){
+    if(hasOpenedFromNotification){
+      return;
+    }
+
+    if(notificationSource !== 'notification' || notificationFocus !== 'contractEnd'){
+      return;
+    }
+
+    if(!Number.isInteger(notificationTenantId) || notificationTenantId <= 0){
+      return;
+    }
+
+    const tenant = tenantRecords.find(record => Number(record.id) === notificationTenantId);
+    if(!tenant){
+      return;
+    }
+
+    hasOpenedFromNotification = true;
+    openContractEndModal(tenant);
+
+    if(window.history && typeof window.history.replaceState === 'function'){
+      const cleanedUrl = new URL(window.location.href);
+      cleanedUrl.searchParams.delete('editTenantId');
+      cleanedUrl.searchParams.delete('focus');
+      cleanedUrl.searchParams.delete('source');
+      const cleanedSearch = cleanedUrl.searchParams.toString();
+      window.history.replaceState({}, '', cleanedUrl.pathname + (cleanedSearch ? '?' + cleanedSearch : ''));
+    }
   }
 
   // Edit modal flow

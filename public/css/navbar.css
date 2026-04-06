@@ -47,3 +47,25 @@ background: #dc3545;
 border: 1px solid #ffffff;
 }
 
+.settings-shortcut-btn {
+position: relative;
+width: 40px;
+height: 40px;
+border-radius: 50%;
+display: inline-flex;
+align-items: center;
+justify-content: center;
+background: rgba(255, 255, 255, 0.7);
+border: 1px solid rgba(47, 141, 63, 0.25);
+color: #2f8d3f;
+}
+
+.settings-shortcut-btn:hover {
+background: #ffffff;
+color: #22672e;
+}
+
+.settings-shortcut-btn .bi-gear-fill {
+font-size: 1.05rem;
+line-height: 1;
+}

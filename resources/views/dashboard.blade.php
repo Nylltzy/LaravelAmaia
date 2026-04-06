@@ -1,4 +1,4 @@
-ï»¿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="utf-8" />
@@ -59,27 +59,14 @@
       <a class="navbar-brand d-flex align-items-center">
         <img src="{{ asset('static/amaia_logo.png') }}" alt="Amaia Logo" height="44" class="d-inline-block align-text-top me-2">
       </a>
-      <div class="d-flex align-items-center ms-auto"><button type="button" class="btn notification-btn me-2" id="notificationBtn" aria-label="Notifications" title="Notifications">
+            <div class="d-flex align-items-center ms-auto">
+        <button type="button" class="btn notification-btn" id="notificationBtn" aria-label="Notifications" title="Notifications">
           <i class="bi bi-bell"></i>
           <span class="notification-dot" aria-hidden="true"></span>
         </button>
-        
-        <span class="me-3 d-none d-sm-inline">Hi, {{ auth()->user()?->name ?? 'Admin' }}</span>
-        <div class="dropdown">
-          <a class="btn p-0 border-0 bg-transparent dropdown-toggle d-flex align-items-center" href="#" role="button" id="profileDropdown" data-bs-toggle="dropdown" aria-expanded="false">
-            <div class="rounded-circle bg-secondary text-white d-flex justify-content-center align-items-center" style="width:40px;height:40px;font-weight:600;">A</div>
-          </a>
-          <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="profileDropdown">
-            <li><a class="dropdown-item d-flex align-items-center" href="{{ route('settings.index') }}"><i class="bi bi-gear me-2"></i><span>Settings</span></a></li>
-            <li><hr class="dropdown-divider"></li>
-            <li>
-              <form method="POST" action="{{ route('logout') }}">
-                @csrf
-                <button type="submit" class="dropdown-item d-flex align-items-center"><i class="bi bi-box-arrow-right me-2"></i><span>Logout</span></button>
-              </form>
-            </li>
-          </ul>
-        </div>
+        <a href="{{ route('settings.index') }}" class="btn settings-shortcut-btn ms-2" aria-label="Settings" title="Settings">
+          <i class="bi bi-gear-fill"></i>
+        </a>
       </div>
     </div>
   </nav>
@@ -103,14 +90,40 @@
   <div class="page-shell">
     <aside class="app-sidebar d-none d-lg-flex flex-column">
       <div class="sidebar-brand">Property Records</div>
-                  <nav class="nav flex-column gap-1">
+<nav class="nav flex-column p-3 gap-1">
         <a class="sidebar-link" href="{{ route('dashboard.index') }}"><i class="bi bi-speedometer2"></i><span>Dashboard</span></a>
         <a class="sidebar-link" href="{{ route('tenant.index') }}"><i class="bi bi-people"></i><span>Tenants</span></a>
         <a class="sidebar-link" href="{{ route('owner.index') }}"><i class="bi bi-person-badge"></i><span>Owners</span></a>
         <a class="sidebar-link" href="{{ route('units.index') }}"><i class="bi bi-building"></i><span>Units</span></a>
         <a class="sidebar-link" href="{{ route('reports.index') }}"><i class="bi bi-file-earmark-text"></i><span>Reports</span></a>
       </nav>
-    </aside>
+      <div class="sidebar-account dropdown dropup mt-auto">
+        <button
+          class="btn sidebar-account-toggle dropdown-toggle d-flex align-items-center gap-3 text-start"
+          type="button"
+          id="sidebarAccountDropdown"
+          data-bs-toggle="dropdown"
+          aria-expanded="false"
+        >
+          <div class="sidebar-account-avatar d-flex align-items-center justify-content-center">
+            {{ strtoupper(substr(auth()->user()?->name ?? 'A', 0, 1)) }}
+          </div>
+          <div class="sidebar-account-meta">
+            <div class="sidebar-account-name">{{ auth()->user()?->name ?? 'Admin' }}</div>
+            <div class="sidebar-account-role">Admin Account</div>
+          </div>
+        </button>
+        <ul class="dropdown-menu sidebar-account-menu" aria-labelledby="sidebarAccountDropdown">
+          <li>
+            <form method="POST" action="{{ route('logout') }}">
+              @csrf
+              <button type="submit" class="dropdown-item d-flex align-items-center gap-2">
+                <i class="bi bi-box-arrow-right"></i><span>Logout</span>
+              </button>
+            </form>
+          </li>
+        </ul>
+      </div>    </aside>
 
     <main class="content-wrapper">
       <div class="d-lg-none px-3 pt-3">
@@ -146,7 +159,7 @@
 
           <div class="small text-success mt-2">
             <i class="bi bi-graph-up me-1" aria-hidden="true"></i>
-            <span>â€”</span>
+            <span>—</span>
           </div>
         </div>
       </div>
@@ -185,7 +198,7 @@
             </div>
 
           <div class="display-6 fw-bold lh-1">
-            <span id="dashOccupancyRate">â€”</span>
+            <span id="dashOccupancyRate">—</span>
           </div>
 
             <div class="small text-success mt-2">
@@ -208,7 +221,7 @@
         <div class="card-body p-4">
           <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
             <h5 class="mb-0 fw-semibold">Recent Activity</h5>
-            <span class="small text-success fw-semibold">Showing 3 visible Â· {{ $activityCount }} total events</span>
+            <span class="small text-success fw-semibold">Showing 3 visible · {{ $activityCount }} total events</span>
           </div>
 
           @if ($recentActivities->isEmpty())
@@ -249,7 +262,7 @@
                         <div class="text-muted small mt-1">{{ $activity->description }}</div>
                       @endif
                       <div class="small text-muted mt-1">
-                        {{ $activity->user?->name ?? 'System' }} ï¿½ <span class="activity-time-relative" data-created-at="{{ $activity->created_at?->toIso8601String() }}"></span>
+                        {{ $activity->user?->name ?? 'System' }} ? <span class="activity-time-relative" data-created-at="{{ $activity->created_at?->toIso8601String() }}"></span>
                       </div>
                     </div>
                   </div>
@@ -286,6 +299,7 @@
   <script src="{{ asset('js/dashboard.js') }}"></script>
 </body>
 </html>
+
 
 
 

@@ -5,3 +5,101 @@
 .card-header {
   border-bottom: 1px solid #edf2ef;
 }
+.settings-manage-admin-btn {
+  border-radius: 0.7rem;
+  font-weight: 600;
+  padding: 0.55rem 1rem;
+  white-space: nowrap;
+}
+.settings-role-badge {
+  font-size: 0.8rem;
+  letter-spacing: 0.02em;
+  padding: 0.45rem 0.7rem;
+}
+@media (max-width: 575.98px) {
+  .settings-manage-admin-btn {
+    width: 100%;
+  }
+}
+
+.admin-accounts-modal {
+  border: 0;
+  border-radius: 1rem;
+  background: #eef4ef;
+}
+
+.admin-accounts-modal .modal-body {
+  padding-bottom: 1.25rem;
+}
+
+.admin-accounts-add-btn {
+  border-radius: 0.65rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.admin-accounts-export-btn {
+  font-size: 0.9rem;
+}
+
+.admin-accounts-table-wrap {
+  border-radius: 0.85rem;
+  overflow: hidden;
+  background: #ffffff;
+  border: 1px solid #e9efe9;
+}
+
+.admin-accounts-table thead th {
+  font-size: 0.75rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #6b7280;
+  padding: 0.9rem 1rem;
+  border-bottom: 1px solid #edf2ef;
+}
+
+.admin-accounts-table tbody td {
+  padding: 0.95rem 1rem;
+  border-color: #edf2ef;
+}
+
+.admin-account-avatar {
+  width: 38px;
+  height: 38px;
+  border-radius: 999px;
+  background: #0f9260;
+  color: #ffffff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+.admin-role-pill {
+  font-size: 0.75rem;
+  font-weight: 600;
+  padding: 0.35rem 0.6rem;
+}
+
+.role-super-admin {
+  background: #b7e9cb;
+  color: #176a3f;
+}
+
+.role-admin {
+  background: #e6ece7;
+  color: #3f4b43;
+}
+
+@media (max-width: 767.98px) {
+  .admin-accounts-modal .modal-header,
+  .admin-accounts-modal .modal-body {
+    padding-left: 1rem;
+    padding-right: 1rem;
+  }
+
+  .admin-accounts-add-btn {
+    width: 100%;
+  }
+}

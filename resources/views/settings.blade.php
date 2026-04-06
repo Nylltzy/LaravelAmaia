@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="utf-8" />
@@ -17,27 +17,14 @@
       <a class="navbar-brand d-flex align-items-center">
         <img src="{{ asset('static/amaia_logo.png') }}" alt="Amaia Logo" height="44" class="d-inline-block align-text-top me-2">
       </a>
-      <div class="d-flex align-items-center ms-auto"><button type="button" class="btn notification-btn me-2" id="notificationBtn" aria-label="Notifications" title="Notifications">
+            <div class="d-flex align-items-center ms-auto">
+        <button type="button" class="btn notification-btn" id="notificationBtn" aria-label="Notifications" title="Notifications">
           <i class="bi bi-bell"></i>
           <span class="notification-dot" aria-hidden="true"></span>
         </button>
-        
-        <span class="me-3 d-none d-sm-inline">Hi, {{ auth()->user()?->name ?? 'Admin' }}</span>
-        <div class="dropdown">
-          <a class="btn p-0 border-0 bg-transparent dropdown-toggle d-flex align-items-center" href="#" role="button" id="profileDropdown" data-bs-toggle="dropdown" aria-expanded="false">
-            <div class="rounded-circle bg-secondary text-white d-flex justify-content-center align-items-center profile-circle">A</div>
-          </a>
-          <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="profileDropdown">
-            <li><a class="dropdown-item active d-flex align-items-center" href="{{ route('settings.index') }}"><i class="bi bi-gear me-2"></i><span>Settings</span></a></li>
-            <li><hr class="dropdown-divider"></li>
-            <li>
-              <form method="POST" action="{{ route('logout') }}">
-                @csrf
-                <button type="submit" class="dropdown-item d-flex align-items-center"><i class="bi bi-box-arrow-right me-2"></i><span>Logout</span></button>
-              </form>
-            </li>
-          </ul>
-        </div>
+        <a href="{{ route('settings.index') }}" class="btn settings-shortcut-btn ms-2" aria-label="Settings" title="Settings">
+          <i class="bi bi-gear-fill"></i>
+        </a>
       </div>
     </div>
   </nav>
@@ -61,14 +48,40 @@
   <div class="page-shell">
     <aside class="app-sidebar d-none d-lg-flex flex-column">
       <div class="sidebar-brand">Property Records</div>
-            <nav class="nav flex-column gap-1">
+<nav class="nav flex-column gap-1">
         <a class="sidebar-link" href="{{ route('dashboard.index') }}"><i class="bi bi-speedometer2"></i><span>Dashboard</span></a>
         <a class="sidebar-link" href="/tenant"><i class="bi bi-people"></i><span>Tenants</span></a>
         <a class="sidebar-link" href="/owner"><i class="bi bi-person-badge"></i><span>Owners</span></a>
         <a class="sidebar-link" href="/units"><i class="bi bi-building"></i><span>Units</span></a>
         <a class="sidebar-link" href="{{ route('reports.index') }}"><i class="bi bi-file-earmark-text"></i><span>Reports</span></a>
       </nav>
-    </aside>
+      <div class="sidebar-account dropdown dropup mt-auto">
+        <button
+          class="btn sidebar-account-toggle dropdown-toggle d-flex align-items-center gap-3 text-start"
+          type="button"
+          id="sidebarAccountDropdown"
+          data-bs-toggle="dropdown"
+          aria-expanded="false"
+        >
+          <div class="sidebar-account-avatar d-flex align-items-center justify-content-center">
+            {{ strtoupper(substr(auth()->user()?->name ?? 'A', 0, 1)) }}
+          </div>
+          <div class="sidebar-account-meta">
+            <div class="sidebar-account-name">{{ auth()->user()?->name ?? 'Admin' }}</div>
+            <div class="sidebar-account-role">Admin Account</div>
+          </div>
+        </button>
+        <ul class="dropdown-menu sidebar-account-menu" aria-labelledby="sidebarAccountDropdown">
+          <li>
+            <form method="POST" action="{{ route('logout') }}">
+              @csrf
+              <button type="submit" class="dropdown-item d-flex align-items-center gap-2">
+                <i class="bi bi-box-arrow-right"></i><span>Logout</span>
+              </button>
+            </form>
+          </li>
+        </ul>
+      </div>    </aside>
 
     <main class="content-wrapper">
       <div class="d-lg-none px-3 pt-3">
@@ -80,6 +93,12 @@
       <div class="container-xl px-3 py-4">
   <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
     <h2 class="mb-0 fw-bold text-success"><i class="bi bi-gear me-2" aria-hidden="true"></i>Settings</h2>
+    <div class="d-flex align-items-center gap-2">
+      <span class="badge rounded-pill text-bg-success-subtle text-success-emphasis fw-semibold settings-role-badge">Super Admin</span>
+      <button type="button" class="btn btn-success settings-manage-admin-btn" data-bs-toggle="modal" data-bs-target="#manageAdminAccountsModal">
+        <i class="bi bi-people-fill me-2" aria-hidden="true"></i>Manage Admin Accounts
+      </button>
+    </div>
   </div>
 
   <div class="mb-4">
@@ -253,33 +272,162 @@
       </div>
     </div>
   </div>
-
-  <div class="card border-0 shadow-sm rounded-4 mt-4">
-    <div class="card-body p-4">
-      <div class="d-flex flex-wrap align-items-center justify-content-between gap-3">
-        <div class="d-flex align-items-center gap-3">
-          <div class="bg-success text-white rounded-3 p-3 d-inline-flex">
-            <i class="bi bi-shield-lock" aria-hidden="true"></i>
-          </div>
-          <div>
-            <div class="fw-semibold">Two-Factor Authentication</div>
-            <div class="text-muted small">Add an extra layer of security to your admin account by requiring more than just a password to log in.</div>
-          </div>
-        </div>
-        <button type="button" class="btn btn-light border fw-semibold" disabled>
-          Configure MFA <i class="bi bi-arrow-right ms-2" aria-hidden="true"></i>
-        </button>
-      </div>
-    </div>
-  </div>
 </div>
     </main>
   </div>
-  <script src="{{ asset('bootstrap_v5.3.8/js/bootstrap.bundle.min.js') }}"></script>
+    <div class="modal fade" id="manageAdminAccountsModal" tabindex="-1" aria-labelledby="manageAdminAccountsLabel" aria-hidden="true">
+    <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
+      <div class="modal-content admin-accounts-modal">
+        <div class="modal-header border-0 pb-0">
+          <div>
+            <h3 class="modal-title fw-bold mb-2" id="manageAdminAccountsLabel">Admin Accounts &amp; Access</h3>
+            <p class="text-muted mb-0">Securely manage your administrative team and define granular permissions for the entire estate ecosystem.</p>
+          </div>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body pt-4">
+          <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3">
+            <h5 class="mb-0 fw-semibold">Active Personnel</h5>
+            <div class="d-flex flex-wrap align-items-center gap-2">
+              <button type="button" class="btn btn-success admin-accounts-add-btn" data-bs-toggle="collapse" data-bs-target="#adminAccountCreatePanel" aria-expanded="false" aria-controls="adminAccountCreatePanel">
+                <i class="bi bi-person-plus-fill me-2" aria-hidden="true"></i>Add New Account
+              </button>
+              <button type="button" class="btn btn-link text-success text-decoration-none fw-semibold p-0 admin-accounts-export-btn">Export CSV</button>
+            </div>
+          </div>
+          <div class="collapse mb-4" id="adminAccountCreatePanel">
+            <div class="card border-0 shadow-sm">
+              <div class="card-body p-3 p-md-4">
+                <div class="d-flex align-items-center gap-2 mb-3">
+                  <i class="bi bi-person-plus-fill text-success" aria-hidden="true"></i>
+                  <div class="fw-semibold">Create Admin Account</div>
+                </div>
+                <div class="row g-3">
+                  <div class="col-12 col-md-4">
+                    <label class="form-label small fw-semibold text-muted">Full Name</label>
+                    <input type="text" class="form-control" placeholder="Enter full name">
+                  </div>
+                  <div class="col-12 col-md-4">
+                    <label class="form-label small fw-semibold text-muted">Email</label>
+                    <input type="email" class="form-control" placeholder="name@example.com">
+                  </div>
+                  <div class="col-12 col-md-4">
+                    <label class="form-label small fw-semibold text-muted">Assigned Role</label>
+                    <select class="form-select">
+                      <option selected>Admin</option>
+                      <option>Super Admin</option>
+                    </select>
+                  </div>
+                </div>
+                <div class="d-flex justify-content-end gap-2 mt-3">
+                  <button type="button" class="btn btn-light border" data-bs-toggle="collapse" data-bs-target="#adminAccountCreatePanel">Cancel</button>
+                  <button type="button" class="btn btn-success">Create Account</button>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="table-responsive admin-accounts-table-wrap">
+            <table class="table align-middle mb-0 admin-accounts-table">
+              <thead>
+                <tr>
+                  <th scope="col">Account Holder</th>
+                  <th scope="col">Assigned Role</th>
+                  <th scope="col">Last Interaction</th>
+                  <th scope="col" class="text-end">Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>
+                    <div class="d-flex align-items-center gap-2">
+                      <div class="admin-account-avatar">M</div>
+                      <div>
+                        <div class="fw-semibold">Marcus Vane</div>
+                        <div class="text-muted small">marcus.v@theestate.com</div>
+                      </div>
+                    </div>
+                  </td>
+                  <td><span class="badge rounded-pill admin-role-pill role-super-admin">Super Admin</span></td>
+                  <td class="text-muted">2 mins ago</td>
+                  <td class="text-end">
+                    <div class="dropdown">
+                      <button class="btn btn-sm btn-light border-0" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Actions">
+                        <i class="bi bi-three-dots-vertical"></i>
+                      </button>
+                      <ul class="dropdown-menu dropdown-menu-end">
+                        <li><button class="dropdown-item text-danger" type="button"><i class="bi bi-trash3 me-2"></i>Delete Account</button></li>
+                      </ul>
+                    </div>
+                  </td>
+                </tr>
+                <tr>
+                  <td>
+                    <div class="d-flex align-items-center gap-2">
+                      <div class="admin-account-avatar">E</div>
+                      <div>
+                        <div class="fw-semibold">Elena Rossi</div>
+                        <div class="text-muted small">e.rossi@theestate.com</div>
+                      </div>
+                    </div>
+                  </td>
+                  <td><span class="badge rounded-pill admin-role-pill role-admin">Admin</span></td>
+                  <td class="text-muted">Yesterday, 4:12 PM</td>
+                  <td class="text-end">
+                    <div class="dropdown">
+                      <button class="btn btn-sm btn-light border-0" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Actions">
+                        <i class="bi bi-three-dots-vertical"></i>
+                      </button>
+                      <ul class="dropdown-menu dropdown-menu-end">
+                        <li><button class="dropdown-item text-danger" type="button"><i class="bi bi-trash3 me-2"></i>Delete Account</button></li>
+                      </ul>
+                    </div>
+                  </td>
+                </tr>
+                <tr>
+                  <td>
+                    <div class="d-flex align-items-center gap-2">
+                      <div class="admin-account-avatar">J</div>
+                      <div>
+                        <div class="fw-semibold">Julian Thorne</div>
+                        <div class="text-muted small">j.thorne@theestate.com</div>
+                      </div>
+                    </div>
+                  </td>
+                  <td><span class="badge rounded-pill admin-role-pill role-admin">Admin</span></td>
+                  <td class="text-muted">Oct 12, 2023</td>
+                  <td class="text-end">
+                    <div class="dropdown">
+                      <button class="btn btn-sm btn-light border-0" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Actions">
+                        <i class="bi bi-three-dots-vertical"></i>
+                      </button>
+                      <ul class="dropdown-menu dropdown-menu-end">
+                        <li><button class="dropdown-item text-danger" type="button"><i class="bi bi-trash3 me-2"></i>Delete Account</button></li>
+                      </ul>
+                    </div>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+<script src="{{ asset('bootstrap_v5.3.8/js/bootstrap.bundle.min.js') }}"></script>
   <script src="{{ asset('js/sidebar.js') }}"></script>
   <script src="{{ asset('js/settings.js') }}"></script>
 </body>
 </html>
+
+
+
+
+
+
+
+
+
+
 
 
 
