@@ -16,6 +16,7 @@ class AppNotification extends Model
         'title',
         'body',
         'type',
+        'event_key',
         'is_read',
         'read_at',
         'payload',

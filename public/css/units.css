@@ -117,3 +117,17 @@
     grid-template-columns: 1fr;
   }
 }
+
+body.units-page {
+  margin: 0;
+  padding-top: 72px;
+}
+
+body.units-page .navbar.navbar-gradient {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  width: 100%;
+  z-index: 1030;
+}

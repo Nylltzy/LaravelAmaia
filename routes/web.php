@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Api\NotificationController;
 use App\Http\Controllers\Api\OwnerController;
 use App\Http\Controllers\Api\ReportDocumentController;
 use App\Http\Controllers\Api\TenantController;
@@ -323,4 +324,7 @@ Route::middleware('auth')->group(function () use ($mapOwnerForPrint, $mapTenantF
     Route::put('/api/owners/{owner}', [OwnerController::class, 'update'])->name('api.owners.update');
     Route::delete('/api/owners/{owner}', [OwnerController::class, 'destroy'])->name('api.owners.destroy');
     Route::post('/api/report-documents', [ReportDocumentController::class, 'store'])->name('api.report-documents.store');
+    Route::get('/api/notifications', [NotificationController::class, 'index'])->name('api.notifications.index');
+    Route::get('/api/notifications/unread-count', [NotificationController::class, 'unreadCount'])->name('api.notifications.unread-count');
+    Route::post('/api/notifications/read-all', [NotificationController::class, 'readAll'])->name('api.notifications.read-all');
 });

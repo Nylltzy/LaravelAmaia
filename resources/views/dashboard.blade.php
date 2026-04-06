@@ -127,10 +127,7 @@
         <div class="text-muted">Operational insights and system telemetry for the current cycle.</div>
       </div>
 
-      <button type="button" class="btn btn-success px-4 py-2 rounded-3 shadow-sm">
-        <i class="bi bi-plus-lg me-2" aria-hidden="true"></i>Register New Entity
-      </button>
-    </div>
+  </div>
 
     <div class="row g-3 mb-4">
       <div class="col-12 col-md-4">
@@ -147,13 +144,13 @@
               <span id="dashTenants">{{ number_format((int) $tenantCount) }}</span>
             </div>
 
-            <div class="small text-success mt-2">
-              <i class="bi bi-graph-up me-1" aria-hidden="true"></i>
-              <span>—</span>
-            </div>
+          <div class="small text-success mt-2">
+            <i class="bi bi-graph-up me-1" aria-hidden="true"></i>
+            <span>—</span>
           </div>
         </div>
       </div>
+    </div>
 
       <div class="col-12 col-md-4">
         <div class="card border-0 shadow-sm rounded-4 h-100">
@@ -187,9 +184,9 @@
               </div>
             </div>
 
-            <div class="display-6 fw-bold lh-1">
-              <span id="dashOccupancyRate">—</span>
-            </div>
+          <div class="display-6 fw-bold lh-1">
+            <span id="dashOccupancyRate">—</span>
+          </div>
 
             <div class="small text-success mt-2">
               <i class="bi bi-bullseye me-1" aria-hidden="true"></i>
@@ -246,13 +243,13 @@
                     <div class="flex-grow-1">
                       <div class="d-flex flex-wrap align-items-center justify-content-between gap-2">
                         <div class="fw-semibold">{{ $activity->title }}</div>
-                        <div class="small text-muted">{{ $activity->created_at?->format('M d, Y h:i A') }}</div>
+                        <div class="small text-muted activity-time-absolute" data-created-at="{{ $activity->created_at?->toIso8601String() }}"></div>
                       </div>
                       @if ($activity->description)
                         <div class="text-muted small mt-1">{{ $activity->description }}</div>
                       @endif
                       <div class="small text-muted mt-1">
-                        {{ $activity->user?->name ?? 'System' }} · {{ $activity->created_at?->diffForHumans() }}
+                        {{ $activity->user?->name ?? 'System' }} � <span class="activity-time-relative" data-created-at="{{ $activity->created_at?->toIso8601String() }}"></span>
                       </div>
                     </div>
                   </div>
@@ -271,6 +268,7 @@
     </div>
 
   </div>
+
   <button
     type="button"
     class="btn btn-success rounded-circle shadow-lg position-fixed bottom-0 end-0 m-4 d-inline-flex align-items-center justify-content-center"
@@ -288,3 +286,9 @@
   <script src="{{ asset('js/dashboard.js') }}"></script>
 </body>
 </html>
+
+
+
+
+
+
