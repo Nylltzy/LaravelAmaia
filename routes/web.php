@@ -169,13 +169,23 @@ Route::middleware('auth')->group(function () use ($mapOwnerForPrint, $mapTenantF
         return view('dashboard', [
             'ownerCount' => Owner::query()->count(),
             'tenantCount' => Tenant::query()->count(),
+            'activityCount' => ActivityLog::query()->count(),
             'recentActivities' => ActivityLog::query()
                 ->with('user')
                 ->latest()
-                ->take(10)
+                ->take(20)
                 ->get(),
         ]);
     })->name('dashboard.index');
+
+    Route::get('/activity-logs', function () {
+        return view('activity-logs', [
+            'activities' => ActivityLog::query()
+                ->with('user')
+                ->latest()
+                ->paginate(20),
+        ]);
+    })->name('activity.index');
     Route::post('/logout', [AuthenticatedSessionController::class, 'destroy'])->name('logout');
 
     Route::get('/owner', function () {

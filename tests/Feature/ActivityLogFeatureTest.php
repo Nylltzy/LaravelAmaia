@@ -34,19 +34,17 @@ class ActivityLogFeatureTest extends TestCase
     {
         $user = User::factory()->create(['name' => 'Amaia Admin']);
 
-        ActivityLog::factory()->create([
+        ActivityLog::factory()->count(8)->create([
             'user_id' => $user->id,
             'event_type' => 'documents_uploaded',
-            'title' => 'Report documents uploaded',
-            'description' => '2 document(s) uploaded for Tower 1 - 101.',
         ]);
 
         $this->actingAs($user)
             ->get('/dashboard')
             ->assertOk()
             ->assertSee('Recent Activity')
-            ->assertSee('Report documents uploaded')
-            ->assertSee('Amaia Admin');
+            ->assertSee('Showing 3 visible · 8 total events')
+            ->assertSee('View more');
     }
 
     public function test_owner_creation_writes_activity_log(): void
@@ -66,5 +64,24 @@ class ActivityLogFeatureTest extends TestCase
             'event_type' => 'owner_created',
             'title' => 'Owner record added',
         ]);
+    }
+
+    public function test_activity_logs_page_displays_full_history(): void
+    {
+        $user = User::factory()->create(['name' => 'Amaia Admin']);
+
+        ActivityLog::factory()->create([
+            'user_id' => $user->id,
+            'event_type' => 'login',
+            'title' => 'User logged in',
+            'description' => 'Amaia Admin signed in.',
+        ]);
+
+        $this->actingAs($user)
+            ->get('/activity-logs')
+            ->assertOk()
+            ->assertSee('Activity Logs')
+            ->assertSee('User logged in')
+            ->assertSee('Amaia Admin');
     }
 }

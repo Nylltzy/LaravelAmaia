@@ -9,8 +9,51 @@
   <link rel="stylesheet" href="{{ asset('css/navbar.css') }}" />
   <link rel="stylesheet" href="{{ asset('css/sidebar.css') }}" />
   <link rel="icon" type="image/x-icon" href="{{ asset('static/amaia_logo.png') }}">
+  <style>
+    @media (min-width: 992px) {
+      .dashboard-page .dashboard-summary {
+        position: sticky;
+        top: 72px;
+        z-index: 10;
+        background: #f8f9fa;
+        padding-bottom: 1rem;
+      }
+
+      .dashboard-page .activity-card .card-body {
+        display: flex;
+        flex-direction: column;
+      }
+
+      .dashboard-page .activity-list {
+        max-height: 360px;
+        overflow-y: auto;
+        padding-right: 8px;
+        overscroll-behavior: contain;
+        scrollbar-width: thin;
+        scrollbar-color: rgba(120, 120, 120, 0.9) rgba(0, 0, 0, 0.08);
+      }
+
+      .dashboard-page .activity-list::-webkit-scrollbar {
+        width: 8px;
+      }
+
+      .dashboard-page .activity-list::-webkit-scrollbar-track {
+        background: rgba(0, 0, 0, 0.08);
+        border-radius: 999px;
+      }
+
+      .dashboard-page .activity-list::-webkit-scrollbar-thumb {
+        background: rgba(120, 120, 120, 0.9);
+        border-radius: 999px;
+      }
+
+      .dashboard-page .activity-list::-webkit-scrollbar-thumb:hover {
+        background: rgba(100, 100, 100, 1);
+      }
+    }
+  </style>
 </head>
-<body class="bg-light">
+<body class="bg-light dashboard-page">
   <nav class="navbar navbar-expand-lg navbar-light navbar-gradient">
     <div class="container-fluid">
       <a class="navbar-brand d-flex align-items-center">
@@ -77,83 +120,85 @@
       </div>
 
       <div class="container-xl px-3 py-4">
-  <div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
-    <div>
-      <h2 class="mb-1 fw-bold">Overview Dashboard</h2>
-      <div class="text-muted">Operational insights and system telemetry for the current cycle.</div>
+  <div class="dashboard-summary">
+    <div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
+      <div>
+        <h2 class="mb-1 fw-bold">Overview Dashboard</h2>
+        <div class="text-muted">Operational insights and system telemetry for the current cycle.</div>
+      </div>
+
+      <button type="button" class="btn btn-success px-4 py-2 rounded-3 shadow-sm">
+        <i class="bi bi-plus-lg me-2" aria-hidden="true"></i>Register New Entity
+      </button>
     </div>
 
-    <button type="button" class="btn btn-success px-4 py-2 rounded-3 shadow-sm">
-      <i class="bi bi-plus-lg me-2" aria-hidden="true"></i>Register New Entity
-    </button>
-  </div>
-
-  <div class="row g-3 mb-4">
-    <div class="col-12 col-md-4">
-      <div class="card border-0 shadow-sm rounded-4 h-100">
-        <div class="card-body p-4">
-          <div class="d-flex align-items-start justify-content-between mb-3">
-            <div class="text-uppercase text-muted small fw-semibold">Total Tenants</div>
-            <div class="bg-success bg-opacity-10 text-success rounded-3 p-2 d-inline-flex">
-              <i class="bi bi-people" aria-hidden="true"></i>
+    <div class="row g-3 mb-4">
+      <div class="col-12 col-md-4">
+        <div class="card border-0 shadow-sm rounded-4 h-100">
+          <div class="card-body p-4">
+            <div class="d-flex align-items-start justify-content-between mb-3">
+              <div class="text-uppercase text-muted small fw-semibold">Total Tenants</div>
+              <div class="bg-success bg-opacity-10 text-success rounded-3 p-2 d-inline-flex">
+                <i class="bi bi-people" aria-hidden="true"></i>
+              </div>
             </div>
-          </div>
 
-          <div class="display-6 fw-bold lh-1">
-            <span id="dashTenants">{{ number_format((int) $tenantCount) }}</span>
-          </div>
+            <div class="display-6 fw-bold lh-1">
+              <span id="dashTenants">{{ number_format((int) $tenantCount) }}</span>
+            </div>
 
-          <div class="small text-success mt-2">
-            <i class="bi bi-graph-up me-1" aria-hidden="true"></i>
-            <span>—</span>
+            <div class="small text-success mt-2">
+              <i class="bi bi-graph-up me-1" aria-hidden="true"></i>
+              <span>—</span>
+            </div>
           </div>
         </div>
       </div>
-    </div>
 
-    <div class="col-12 col-md-4">
-      <div class="card border-0 shadow-sm rounded-4 h-100">
-        <div class="card-body p-4">
-          <div class="d-flex align-items-start justify-content-between mb-3">
-            <div class="text-uppercase text-muted small fw-semibold">Total Owners</div>
-            <div class="bg-success bg-opacity-10 text-success rounded-3 p-2 d-inline-flex">
-              <i class="bi bi-person-badge" aria-hidden="true"></i>
+      <div class="col-12 col-md-4">
+        <div class="card border-0 shadow-sm rounded-4 h-100">
+          <div class="card-body p-4">
+            <div class="d-flex align-items-start justify-content-between mb-3">
+              <div class="text-uppercase text-muted small fw-semibold">Total Owners</div>
+              <div class="bg-success bg-opacity-10 text-success rounded-3 p-2 d-inline-flex">
+                <i class="bi bi-person-badge" aria-hidden="true"></i>
+              </div>
             </div>
-          </div>
 
-          <div class="display-6 fw-bold lh-1">
-            <span id="dashOwners">{{ number_format((int) $ownerCount) }}</span>
-          </div>
+            <div class="display-6 fw-bold lh-1">
+              <span id="dashOwners">{{ number_format((int) $ownerCount) }}</span>
+            </div>
 
-          <div class="small text-muted mt-2">
-            <span>Stable performance</span>
+            <div class="small text-muted mt-2">
+              <span>Stable performance</span>
+            </div>
           </div>
         </div>
       </div>
-    </div>
 
-    <div class="col-12 col-md-4">
-      <div class="card border-0 shadow-sm rounded-4 h-100 position-relative overflow-hidden">
-        <div class="position-absolute top-0 end-0 h-100" style="width: 4px; background: rgba(47, 141, 63, 0.9);"></div>
-        <div class="card-body p-4">
-          <div class="d-flex align-items-start justify-content-between mb-3">
-            <div class="text-uppercase text-muted small fw-semibold">Occupancy Rate</div>
-            <div class="bg-success bg-opacity-10 text-success rounded-3 p-2 d-inline-flex">
-              <i class="bi bi-bar-chart" aria-hidden="true"></i>
+      <div class="col-12 col-md-4">
+        <div class="card border-0 shadow-sm rounded-4 h-100 position-relative overflow-hidden">
+          <div class="position-absolute top-0 end-0 h-100" style="width: 4px; background: rgba(47, 141, 63, 0.9);"></div>
+          <div class="card-body p-4">
+            <div class="d-flex align-items-start justify-content-between mb-3">
+              <div class="text-uppercase text-muted small fw-semibold">Occupancy Rate</div>
+              <div class="bg-success bg-opacity-10 text-success rounded-3 p-2 d-inline-flex">
+                <i class="bi bi-bar-chart" aria-hidden="true"></i>
+              </div>
             </div>
-          </div>
 
-          <div class="display-6 fw-bold lh-1">
-            <span id="dashOccupancyRate">—</span>
-          </div>
+            <div class="display-6 fw-bold lh-1">
+              <span id="dashOccupancyRate">—</span>
+            </div>
 
-          <div class="small text-success mt-2">
-            <i class="bi bi-bullseye me-1" aria-hidden="true"></i>
-            <span>Target: 95%</span>
-          </div>
+            <div class="small text-success mt-2">
+              <i class="bi bi-bullseye me-1" aria-hidden="true"></i>
+              <span>Target: 95%</span>
+            </div>
 
-          <div class="small text-muted mt-2">
-            <span id="dashOccupied">0</span> occupied / <span id="dashVacant">0</span> vacant
+            <div class="small text-muted mt-2">
+              <span id="dashOccupied">0</span> occupied / <span id="dashVacant">0</span> vacant
+            </div>
           </div>
         </div>
       </div>
@@ -162,11 +207,11 @@
 
   <div class="row g-3">
     <div class="col-12">
-      <div class="card border-0 shadow-sm rounded-4 h-100">
+      <div class="card border-0 shadow-sm rounded-4 activity-card">
         <div class="card-body p-4">
           <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
             <h5 class="mb-0 fw-semibold">Recent Activity</h5>
-            <span class="small text-success fw-semibold">{{ $recentActivities->count() }} latest events</span>
+            <span class="small text-success fw-semibold">Showing 3 visible · {{ $activityCount }} total events</span>
           </div>
 
           @if ($recentActivities->isEmpty())
@@ -176,7 +221,7 @@
               <div class="small">Recent events will appear here.</div>
             </div>
           @else
-            <div class="list-group list-group-flush">
+            <div class="list-group list-group-flush activity-list">
               @foreach ($recentActivities as $activity)
                 @php
                   $iconMap = [
@@ -214,13 +259,18 @@
                 </div>
               @endforeach
             </div>
+
+            @if ($activityCount > 0)
+              <div class="text-center mt-3">
+                <a href="{{ route('activity.index') }}" class="btn btn-outline-success px-4 rounded-3">View more</a>
+              </div>
+            @endif
           @endif
         </div>
       </div>
     </div>
 
   </div>
-
   <button
     type="button"
     class="btn btn-success rounded-circle shadow-lg position-fixed bottom-0 end-0 m-4 d-inline-flex align-items-center justify-content-center"
@@ -238,9 +288,3 @@
   <script src="{{ asset('js/dashboard.js') }}"></script>
 </body>
 </html>
-
-
-
-
-
-
