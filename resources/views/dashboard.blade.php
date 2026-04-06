@@ -281,15 +281,6 @@
     </div>
 
   </div>
-
-  <button
-    type="button"
-    class="btn btn-success rounded-circle shadow-lg position-fixed bottom-0 end-0 m-4 d-inline-flex align-items-center justify-content-center"
-    style="width:56px;height:56px;"
-    aria-label="Quick action"
-  >
-    <i class="bi bi-lightning-charge-fill" aria-hidden="true"></i>
-  </button>
 </div>
     </main>
   </div>
@@ -299,6 +290,7 @@
   <script src="{{ asset('js/dashboard.js') }}"></script>
 </body>
 </html>
+
 
 
 
