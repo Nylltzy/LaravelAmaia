@@ -133,7 +133,7 @@
               <th scope="col">Name</th>
               <th scope="col" class="text-center">Tower</th>
               <th scope="col" class="text-center">Unit</th>
-              <th scope="col" class="text-center">Date Registered</th>
+              <th scope="col" class="text-center">Status</th>
               <th scope="col" class="text-center">Actions</th>
             </tr>
           </thead>

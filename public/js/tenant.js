@@ -248,6 +248,28 @@ document.addEventListener('DOMContentLoaded', function(){
     }
   }
 
+  function getResidentStatus(item){
+    const contractEnd = (item.contractEnd || '').trim();
+    if(contractEnd === ''){
+      return 'Active';
+    }
+
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+
+    const contractEndDate = new Date(contractEnd + 'T00:00:00');
+    if(Number.isNaN(contractEndDate.getTime())){
+      return 'Active';
+    }
+
+    return contractEndDate >= today ? 'Active' : 'Inactive';
+  }
+
+  function renderStatusBadge(status){
+    const badgeClass = status === 'Active' ? 'text-bg-success' : 'text-bg-secondary';
+
+    return `<span class="badge ${badgeClass}">${status}</span>`;
+  }
   // render list from an array of entries where each item has {item, index}
   function renderList(entries){
     tenantList.innerHTML='';
@@ -265,7 +287,7 @@ document.addEventListener('DOMContentLoaded', function(){
         <td class="fw-semibold">${item.name}</td>
         <td class="text-center">${item.tower || ''}</td>
         <td class="text-center">${item.unit}</td>
-        <td class="text-center">${item.date}</td>
+        <td class="text-center">${renderStatusBadge(getResidentStatus(item))}</td>
         <td class="text-center tenant-actions">
           <button class="btn btn-sm btn-outline-primary view-btn" data-idx="${index}" title="View"><i class="bi bi-eye"></i></button>
           <button class="btn btn-sm btn-outline-secondary edit-btn" data-idx="${index}" title="Edit"><i class="bi bi-pencil"></i></button>
@@ -913,6 +935,7 @@ document.addEventListener('DOMContentLoaded', function(){
 
   // pagination handlers
   let currentPage = 1;
+  let isSubmittingEditForm = false;
   function showPage(page){
     document.querySelectorAll('.edit-page').forEach(el=> el.classList.add('d-none'));
     const el = document.querySelector('.edit-page[data-page="'+page+'"]');
@@ -923,9 +946,20 @@ document.addEventListener('DOMContentLoaded', function(){
     if(activeBtn) activeBtn.classList.add('active');
     // update button text based on current page
     const submitBtn = document.getElementById('submitEditBtn');
-    if(submitBtn) submitBtn.textContent = page === 3 ? 'SUBMIT' : 'NEXT';
+    if(submitBtn){
+      submitBtn.textContent = isSubmittingEditForm ? 'SUBMITTING...' : (page === 3 ? 'SUBMIT' : 'NEXT');
+      submitBtn.disabled = isSubmittingEditForm;
+    }
     const backBtn = document.getElementById('backEditBtn');
-    if(backBtn) backBtn.classList.toggle('d-none', page === 1);
+    if(backBtn){
+      backBtn.classList.toggle('d-none', page === 1);
+      backBtn.disabled = isSubmittingEditForm;
+    }
+  }
+
+  function setEditSubmitState(isSubmitting){
+    isSubmittingEditForm = isSubmitting;
+    showPage(currentPage);
   }
 
   function isValidEmail(value){
@@ -1210,7 +1244,12 @@ document.addEventListener('DOMContentLoaded', function(){
 
   // submit edits: collect all fields and update tenantRecords array (demo)
   let editModalIndex = -1;
-  document.getElementById('submitEditBtn').addEventListener('click', async function(){
+  const submitEditBtn = document.getElementById('submitEditBtn');
+  if(submitEditBtn){
+    submitEditBtn.addEventListener('click', async function(){
+      if(isSubmittingEditForm){
+        return;
+      }
     // on pages 1 and 2, navigate to next page
     if(currentPage < 3){
       if(currentPage === 1 && !validatePage1(true)) return;
@@ -1294,6 +1333,7 @@ document.addEventListener('DOMContentLoaded', function(){
     updated.emergencyContact = get('teEmergencyContact');
     updated.emergencyList = get('teEmergencyList');
     updated.contact = [updated.emergencyName, updated.emergencyRelation, updated.emergencyContact].filter(Boolean).join(' | ');
+    setEditSubmitState(true);
     try{
       const existingTenant = editModalIndex >= 0 ? tenantRecords[editModalIndex] : null;
       const url = existingTenant && existingTenant.id
@@ -1317,7 +1357,10 @@ document.addEventListener('DOMContentLoaded', function(){
     } catch(error){
       console.error(error);
       alert('Unable to save tenant record to the database.');
+    } finally {
+      setEditSubmitState(false);
     }
-  });
+    });
+  }
 
 });
