@@ -1,5 +1,15 @@
 document.addEventListener('DOMContentLoaded', function(){
   const tbody = document.querySelector('table tbody');
+  const unitsPagination = document.getElementById('unitsPagination');
+  const unitsPaginationSummary = document.getElementById('unitsPaginationSummary');
+  const totalUnitsCount = document.getElementById('totalUnitsCount');
+  const occupiedUnitsCount = document.getElementById('occupiedUnitsCount');
+  const vacantUnitsCount = document.getElementById('vacantUnitsCount');
+  const unitSearch = document.getElementById('unitSearch');
+  const unitSearchBtn = document.getElementById('unitSearchBtn');
+  const towerFilter = document.getElementById('towerFilter');
+  const addTower = document.getElementById('addTower');
+  const addUnitInput = document.getElementById('addUnit');
   const editUnitModalEl = document.getElementById('editUnitModal');
   const editUnitModal = editUnitModalEl ? new bootstrap.Modal(editUnitModalEl) : null;
   const editUnitForm = document.getElementById('editUnitForm');
@@ -58,6 +68,12 @@ document.addEventListener('DOMContentLoaded', function(){
   const saveHistoryRecordBtn = document.getElementById('saveHistoryRecordBtn');
   let currentViewUnit = null;
   let currentDocEntries = [];
+  let isLoadingUnits = false;
+  let currentPage = 1;
+
+  const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content')
+    || document.querySelector('input[name="_token"]')?.value
+    || '';
 
   function statusBadgeClass(status){
     return status === 'Occupied' ? 'text-bg-success' : status === 'Vacant' ? 'text-bg-warning' : 'text-bg-info';
@@ -69,47 +85,365 @@ document.addEventListener('DOMContentLoaded', function(){
 
   const unitRecords = [];
 
+  function getUnitNumberValue(item){
+    const parsedValue = Number.parseInt(item.unitNo, 10);
+    return Number.isNaN(parsedValue) ? 0 : parsedValue;
+  }
+
+  function buildUnitPages(records){
+    const sortedRecords = [...records].sort(function (left, right) {
+      return getUnitNumberValue(left) - getUnitNumberValue(right);
+    });
+
+    return sortedRecords.reduce(function (pages, item) {
+      const unitNumber = getUnitNumberValue(item);
+      const seriesBase = unitNumber >= 100 ? Math.floor(unitNumber / 100) * 100 : 0;
+      const currentPageGroup = pages[pages.length - 1];
+
+      if (!currentPageGroup || currentPageGroup.seriesBase !== seriesBase) {
+        pages.push({
+          seriesBase: seriesBase,
+          items: [item],
+        });
+        return pages;
+      }
+
+      currentPageGroup.items.push(item);
+      return pages;
+    }, []);
+  }
+
+  function getFilteredUnitRecords(){
+    const searchTerm = (unitSearch?.value || '').trim().toLowerCase();
+    const selectedTower = (towerFilter?.value || '').trim();
+
+    return unitRecords.filter(function (item) {
+      const matchesTower = !selectedTower || item.tower === selectedTower;
+      const matchesSearch = !searchTerm
+        || (item.unitNo || '').toLowerCase().includes(searchTerm)
+        || (item.tower || '').toLowerCase().includes(searchTerm)
+        || (item.owner || '').toLowerCase().includes(searchTerm)
+        || (item.tenant || '').toLowerCase().includes(searchTerm);
+
+      return matchesTower && matchesSearch;
+    });
+  }
+
+  async function apiRequest(url, options = {}){
+    const response = await fetch(url, {
+      headers: {
+        'Accept': 'application/json',
+        'Content-Type': 'application/json',
+        ...(csrfToken ? { 'X-CSRF-TOKEN': csrfToken } : {}),
+        ...(options.headers || {}),
+      },
+      credentials: 'same-origin',
+      ...options,
+    });
+
+    if (!response.ok) {
+      let message = 'Unable to save unit data.';
+
+      try {
+        const payload = await response.json();
+        if (payload?.message) {
+          message = payload.message;
+        }
+      } catch (error) {
+      }
+
+      throw new Error(message);
+    }
+
+    if (response.status === 204) {
+      return null;
+    }
+
+    return response.json();
+  }
+
+  async function loadUnits(){
+    if (isLoadingUnits) {
+      return;
+    }
+
+    isLoadingUnits = true;
+
+    try {
+      const units = await apiRequest('/api/units', {
+        method: 'GET',
+        headers: {
+          'Accept': 'application/json',
+        },
+      });
+
+      unitRecords.splice(0, unitRecords.length, ...(units || []));
+      currentPage = 1;
+      renderTableRows();
+    } catch (error) {
+      alert(error.message || 'Unable to load units from the database.');
+    } finally {
+      isLoadingUnits = false;
+    }
+  }
+
   // Render table rows with action buttons
   function renderTableRows(){
     tbody.innerHTML = '';
-    if(!unitRecords.length){
+    const filteredRecords = getFilteredUnitRecords();
+    updateOverviewCards(filteredRecords);
+    const unitPages = buildUnitPages(filteredRecords);
+    const totalPages = Math.max(1, unitPages.length);
+
+    if (currentPage > totalPages) {
+      currentPage = totalPages;
+    }
+
+    if(!filteredRecords.length){
       const emptyRow = document.createElement('tr');
       emptyRow.innerHTML = `
-        <td colspan="6" class="text-center text-muted py-4">No units found.</td>
+        <td colspan="5" class="text-center text-muted py-4">No units found.</td>
       `;
       tbody.appendChild(emptyRow);
+      renderPagination([], 0);
       return;
     }
-    unitRecords.forEach((item, index) => {
+
+    const paginatedRecords = unitPages[currentPage - 1]?.items || [];
+
+    paginatedRecords.forEach((item) => {
+      let residentName = '-';
+      let residentType = '-';
+
+      if (item.owner && item.owner !== '-') {
+        residentName = item.owner;
+        residentType = 'Owner';
+      } else if (item.tenant && item.tenant !== '-') {
+        residentName = item.tenant;
+        residentType = 'Tenant';
+      }
+
       const row = document.createElement('tr');
       row.innerHTML = `
         <td class="ps-3">${item.unitNo}</td>
-        <td>${item.tower}</td>
         <td><span class="badge ${statusBadgeClass(item.status)}">${item.status}</span></td>
-        <td>${item.owner}</td>
-        <td>${item.tenant}</td>
+        <td>${residentName}</td>
+        <td>${residentType}</td>
         <td class="text-end pe-3 unit-actions">
-          <button class="btn btn-sm btn-outline-primary me-2 view-btn" data-idx="${index}" title="View"><i class="bi bi-eye"></i></button>
-          <button class="btn btn-sm btn-outline-secondary me-2 edit-btn" data-idx="${index}" title="Edit"><i class="bi bi-pencil"></i></button>
-          <button class="btn btn-sm btn-outline-danger delete-btn" data-idx="${index}" title="Delete"><i class="bi bi-trash"></i></button>
+          <button class="btn btn-sm btn-outline-primary me-2 view-btn" data-id="${item.id}" title="View"><i class="bi bi-eye"></i></button>
+          <button class="btn btn-sm btn-outline-secondary me-2 edit-btn" data-id="${item.id}" title="Edit"><i class="bi bi-pencil"></i></button>
+          <button class="btn btn-sm btn-outline-danger delete-btn" data-id="${item.id}" title="Delete"><i class="bi bi-trash"></i></button>
         </td>
       `;
       tbody.appendChild(row);
     });
+
+    renderPagination(unitPages, filteredRecords.length);
+  }
+
+  function updateOverviewCards(records){
+    const totalUnits = records.length;
+    const occupiedUnits = records.filter(function (item) {
+      return item.status === 'Occupied';
+    }).length;
+    const vacantUnits = records.filter(function (item) {
+      return item.status === 'Vacant';
+    }).length;
+
+    if (totalUnitsCount) {
+      totalUnitsCount.textContent = String(totalUnits);
+    }
+
+    if (occupiedUnitsCount) {
+      occupiedUnitsCount.textContent = String(occupiedUnits);
+    }
+
+    if (vacantUnitsCount) {
+      vacantUnitsCount.textContent = String(vacantUnits);
+    }
+  }
+
+  function renderPagination(unitPages, totalItems){
+    const totalPages = unitPages.length;
+
+    if (unitsPaginationSummary) {
+      if (totalItems === 0) {
+        unitsPaginationSummary.textContent = 'Showing 0 units';
+      } else {
+        const currentItems = unitPages[currentPage - 1]?.items || [];
+        const firstUnit = currentItems[0]?.unitNo || '-';
+        const lastUnit = currentItems[currentItems.length - 1]?.unitNo || '-';
+        unitsPaginationSummary.textContent = `Showing ${firstUnit}-${lastUnit}`;
+      }
+    }
+
+    if (!unitsPagination) {
+      return;
+    }
+
+    unitsPagination.innerHTML = '';
+
+    if (totalPages <= 1) {
+      return;
+    }
+
+    const appendPageItem = function (label, page, disabled, active, type = 'page') {
+      const li = document.createElement('li');
+      li.className = `page-item${disabled ? ' disabled' : ''}${active ? ' active' : ''}${type === 'arrow' ? ' page-arrow-item' : ''}${type === 'ellipsis' ? ' page-ellipsis-item' : ''}`;
+
+      if (type === 'ellipsis') {
+        const span = document.createElement('span');
+        span.className = 'page-link';
+        span.textContent = label;
+        li.appendChild(span);
+        unitsPagination.appendChild(li);
+        return;
+      }
+
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'page-link';
+      button.setAttribute('aria-label', type === 'arrow' ? label : `Page ${label}`);
+      button.textContent = label;
+      button.disabled = disabled;
+      button.addEventListener('click', function () {
+        if (disabled || page === currentPage) {
+          return;
+        }
+
+        currentPage = page;
+        renderTableRows();
+      });
+
+      li.appendChild(button);
+      unitsPagination.appendChild(li);
+    };
+
+    appendPageItem('‹', currentPage - 1, currentPage === 1, false, 'arrow');
+
+    for (let page = 1; page <= totalPages; page++) {
+      appendPageItem(String(page), page, false, page === currentPage);
+    }
+
+    appendPageItem('›', currentPage + 1, currentPage === totalPages, false, 'arrow');
+  }
+
+  function sortUnitRecords(){
+    unitRecords.sort(function (left, right) {
+      if (left.tower !== right.tower) {
+        return left.tower.localeCompare(right.tower);
+      }
+
+      return String(left.unitNo).localeCompare(String(right.unitNo), undefined, { numeric: true });
+    });
+  }
+
+  function normalizeAddUnitChoices(){
+    if (!addUnitInput) {
+      return;
+    }
+
+    const preferredUnitOrder = [
+      '201', '202', '203', '205', '206', '207', '208', '209', '210', '211', '212', '214', '215', '216',
+      '217', '218', '219', '220', '221', '222', '223', '224', '225', '226', '227', '228', '229', '230',
+      '231', '232', '233', '234', '235', '236', '237', '238',
+      '301', '302', '303', '305', '306', '307', '308', '309', '310', '311', '312', '314',
+      '315', '316', '317', '318', '319', '320', '321', '322', '323', '324', '325', '326', '327', '328',
+      '329', '330', '331', '332', '333', '334', '335', '336', '337', '338',
+      '401', '402', '403', '405', '406', '407', '408', '409', '410', '411', '412', '414',
+      '415', '416', '417', '418', '419', '420', '421', '422', '423', '424', '425', '426', '427', '428',
+      '429', '430', '431', '432', '433', '434', '435', '436', '437', '438',
+      '501', '502', '503', '505', '506', '507', '508', '509', '510', '511', '512', '514',
+      '515', '516', '517', '518', '519', '520', '521', '522', '523', '524', '525', '526', '527', '528',
+      '529', '530', '531', '532', '533', '534', '535', '536', '537', '538',
+      '601', '602', '603', '605', '606', '607', '608', '609', '610', '611', '612', '614',
+      '615', '616', '617', '618', '619', '620', '621', '622', '623', '624', '625', '626', '627', '628',
+      '629', '630', '631', '632', '633', '634', '635', '636', '637', '638',
+      '701', '702', '703', '705', '706', '707', '708', '709', '710', '711', '712', '714',
+      '715', '716', '717', '718', '719', '720', '721', '722', '723', '724', '725', '726', '727', '728',
+      '729', '730', '731', '732', '733', '734', '735', '736', '737', '738',
+      '801', '802', '803', '805', '806', '807', '808', '809', '810', '811', '812', '814',
+      '815', '816', '817', '818', '819', '820', '821', '822', '823', '824', '825', '826', '827', '828',
+      '829', '830', '831', '832', '833', '834', '835', '836', '837', '838',
+      '901', '902', '903', '905', '906', '907', '908', '909', '910', '911', '912', '914',
+      '915', '916', '917', '918', '919', '920', '921', '922', '923', '924', '925', '926', '927', '928',
+      '929', '930', '931', '932', '933', '934', '935', '936', '937', '938',
+    ];
+
+    const placeholderOption = addUnitInput.querySelector('option[value=""]');
+    const existingValues = new Set(
+      Array.from(addUnitInput.querySelectorAll('option'))
+        .map(function (option) { return option.value; })
+        .filter(Boolean)
+    );
+
+    preferredUnitOrder.forEach(function (unitNo) {
+      if (existingValues.has(unitNo)) {
+        return;
+      }
+
+      const option = document.createElement('option');
+      option.value = unitNo;
+      option.textContent = unitNo;
+      addUnitInput.appendChild(option);
+    });
+
+    const optionMap = new Map(
+      Array.from(addUnitInput.querySelectorAll('option'))
+        .filter(function (option) { return option.value; })
+        .map(function (option) { return [option.value, option]; })
+    );
+
+    const orderedOptions = preferredUnitOrder
+      .map(function (unitNo) { return optionMap.get(unitNo); })
+      .filter(Boolean);
+
+    addUnitInput.innerHTML = '';
+
+    if (placeholderOption) {
+      addUnitInput.appendChild(placeholderOption);
+    }
+
+    orderedOptions.forEach(function (option) {
+      addUnitInput.appendChild(option);
+    });
   }
 
   // Initial render
+  normalizeAddUnitChoices();
   renderTableRows();
+  loadUnits();
+
+  if (unitSearch) {
+    unitSearch.addEventListener('input', function () {
+      currentPage = 1;
+      renderTableRows();
+    });
+  }
+
+  if (unitSearchBtn) {
+    unitSearchBtn.addEventListener('click', function () {
+      currentPage = 1;
+      renderTableRows();
+    });
+  }
+
+  if (towerFilter) {
+    towerFilter.addEventListener('change', function () {
+      currentPage = 1;
+      renderTableRows();
+    });
+  }
 
   // Handle button clicks
-  tbody.addEventListener('click', function(e){
+  tbody.addEventListener('click', async function(e){
     const viewBtn = e.target.closest('.view-btn');
     const editBtn = e.target.closest('.edit-btn');
     const deleteBtn = e.target.closest('.delete-btn');
 
     if(viewBtn){
-      const idx = viewBtn.dataset.idx;
-      const unit = unitRecords[idx];
+      const unit = unitRecords.find(function (record) { return String(record.id) === String(viewBtn.dataset.id); });
+      if (!unit) return;
       currentViewUnit = unit;
       if(vuUnitNo) vuUnitNo.textContent = unit.unitNo || '-';
       if(vuTower) vuTower.textContent = unit.tower || '-';
@@ -121,10 +455,10 @@ document.addEventListener('DOMContentLoaded', function(){
       if(vuTenant) vuTenant.textContent = unit.tenant || '-';
       if(unitViewInfoModal) unitViewInfoModal.show();
     } else if(editBtn){
-      const idx = editBtn.dataset.idx;
-      const unit = unitRecords[idx];
+      const unit = unitRecords.find(function (record) { return String(record.id) === String(editBtn.dataset.id); });
+      if (!unit) return;
       if (!editUnitModal) return;
-      editUnitIndex.value = idx;
+      editUnitIndex.value = unit.id;
       editOwnerName.textContent = unit.owner;
       editTower.textContent = unit.tower;
       editUnitNo.textContent = unit.unitNo;
@@ -135,28 +469,56 @@ document.addEventListener('DOMContentLoaded', function(){
       editUnitForm.classList.remove('was-validated');
       editUnitModal.show();
     } else if(deleteBtn){
-      const idx = deleteBtn.dataset.idx;
-      const unit = unitRecords[idx];
+      const unit = unitRecords.find(function (record) { return String(record.id) === String(deleteBtn.dataset.id); });
+      if (!unit) return;
       if(confirm(`Are you sure you want to delete Unit ${unit.unitNo}?`)){
-        unitRecords.splice(idx, 1);
-        renderTableRows();
+        try {
+          await apiRequest(`/api/units/${unit.id}`, {
+            method: 'DELETE',
+          });
+
+          const index = unitRecords.findIndex(function (record) { return record.id === unit.id; });
+          if (index !== -1) {
+            unitRecords.splice(index, 1);
+          }
+          renderTableRows();
+        } catch (error) {
+          alert(error.message || 'Unable to delete unit.');
+        }
       }
     }
   });
 
   if (saveUnitEditBtn) {
-    saveUnitEditBtn.addEventListener('click', function(){
+    saveUnitEditBtn.addEventListener('click', async function(){
       if (editUnitForm.checkValidity() === false) {
         editUnitForm.classList.add('was-validated');
         return;
       }
 
-      const idx = Number(editUnitIndex.value);
-      if (Number.isNaN(idx) || !unitRecords[idx]) return;
+      const unitId = Number(editUnitIndex.value);
+      const unit = unitRecords.find(function (record) { return Number(record.id) === unitId; });
+      if (Number.isNaN(unitId) || !unit) return;
 
-      unitRecords[idx].status = editStatus.value;
-      renderTableRows();
-      editUnitModal.hide();
+      try {
+        const updatedUnit = await apiRequest(`/api/units/${unitId}`, {
+          method: 'PUT',
+          body: JSON.stringify({
+            tower: unit.tower,
+            unit_no: unit.unitNo,
+            status: editStatus.value,
+          }),
+        });
+
+        const index = unitRecords.findIndex(function (record) { return Number(record.id) === unitId; });
+        if (index !== -1) {
+          unitRecords[index] = updatedUnit;
+        }
+        renderTableRows();
+        editUnitModal.hide();
+      } catch (error) {
+        alert(error.message || 'Unable to update unit.');
+      }
     });
   }
 
@@ -1139,7 +1501,7 @@ document.addEventListener('DOMContentLoaded', function(){
   }
 
   if (submitAddUnitBtn && addUnitForm) {
-    submitAddUnitBtn.addEventListener('click', function (event) {
+    submitAddUnitBtn.addEventListener('click', async function (event) {
       const availability = addAvailability ? addAvailability.value : '';
 
       addUnitForm.classList.add('was-validated');
@@ -1152,28 +1514,38 @@ document.addEventListener('DOMContentLoaded', function(){
       const tower = document.getElementById('addTower') ? document.getElementById('addTower').value : '';
       const unit = document.getElementById('addUnit') ? document.getElementById('addUnit').value : '';
 
+      try {
+        const record = await apiRequest('/api/units', {
+          method: 'POST',
+          body: JSON.stringify({
+            tower: tower,
+            unit_no: unit,
+            status: availability,
+          }),
+        });
 
+        const existingIndex = unitRecords.findIndex(function (item) { return item.id === record.id; });
+        if (existingIndex !== -1) {
+          unitRecords[existingIndex] = record;
+        } else {
+          unitRecords.push(record);
+        }
 
-      const record = {
-        unitNo: unit,
-        tower,
-        status: availability,
-        owner: '-',
-        tenant: '-',
-      };
+        sortUnitRecords();
+        renderTableRows();
 
-      unitRecords.push(record);
-      renderTableRows();
+        alert(`Unit added successfully!\n\nTower: ${tower}\nUnit: ${unit}\nStatus: ${availability}`);
 
-      alert(`Unit added successfully!\n\nTower: ${tower}\nUnit: ${unit}\nStatus: ${availability}`);
+        addUnitForm.classList.remove('was-validated');
+        addUnitForm.reset();
+        updateAddUnitCta();
 
-      addUnitForm.classList.remove('was-validated');
-      addUnitForm.reset();
-      updateAddUnitCta();
-
-      const modal = bootstrap.Modal.getInstance(document.getElementById('addUnitModal'));
-      if (modal) {
-        modal.hide();
+        const modal = bootstrap.Modal.getInstance(document.getElementById('addUnitModal'));
+        if (modal) {
+          modal.hide();
+        }
+      } catch (error) {
+        alert(error.message || 'Unable to save unit.');
       }
     });
   }

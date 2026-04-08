@@ -4,6 +4,7 @@ use App\Http\Controllers\Api\NotificationController;
 use App\Http\Controllers\Api\OwnerController;
 use App\Http\Controllers\Api\ReportDocumentController;
 use App\Http\Controllers\Api\TenantController;
+use App\Http\Controllers\Api\UnitController;
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\SettingsController;
 use App\Models\ActivityLog;
@@ -323,6 +324,10 @@ Route::middleware('auth')->group(function () use ($mapOwnerForPrint, $mapTenantF
     Route::post('/api/owners', [OwnerController::class, 'store'])->name('api.owners.store');
     Route::put('/api/owners/{owner}', [OwnerController::class, 'update'])->name('api.owners.update');
     Route::delete('/api/owners/{owner}', [OwnerController::class, 'destroy'])->name('api.owners.destroy');
+    Route::get('/api/units', [UnitController::class, 'index'])->name('api.units.index');
+    Route::post('/api/units', [UnitController::class, 'store'])->name('api.units.store');
+    Route::put('/api/units/{unit}', [UnitController::class, 'update'])->name('api.units.update');
+    Route::delete('/api/units/{unit}', [UnitController::class, 'destroy'])->name('api.units.destroy');
     Route::post('/api/report-documents', [ReportDocumentController::class, 'store'])->name('api.report-documents.store');
     Route::get('/api/notifications', [NotificationController::class, 'index'])->name('api.notifications.index');
     Route::get('/api/notifications/unread-count', [NotificationController::class, 'unreadCount'])->name('api.notifications.unread-count');

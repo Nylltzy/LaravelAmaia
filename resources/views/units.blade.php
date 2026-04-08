@@ -3,6 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="csrf-token" content="{{ csrf_token() }}" />
   <title>Amaia RMS - Units</title>
   <link rel="stylesheet" href="{{ asset('bootstrap_v5.3.8/css/bootstrap.min.css') }}" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css" />
@@ -104,10 +105,8 @@
             <div class="unit-tower-filter">
               <label for="towerFilter" class="visually-hidden">Filter by tower</label>
               <select id="towerFilter" class="form-select" aria-label="Filter by tower">
-                <option value="" selected>All Towers</option>
                 <option value="Tower 1">Tower 1</option>
-                <option value="Tower 2">Tower 2</option>
-                <option value="Tower 3">Tower 3</option>
+                <option value="Tower 2" selected>Tower 2</option>
               </select>
             </div>
             <button class="btn btn-success text-nowrap" type="button" data-bs-toggle="modal" data-bs-target="#addUnitModal">
@@ -121,7 +120,7 @@
             <div class="card border-0 shadow-sm rounded-4 h-100">
               <div class="card-body">
                 <p class="text-muted mb-1">Total Units</p>
-                <h3 class="mb-0 fw-bold text-success">0</h3>
+                <h3 class="mb-0 fw-bold text-success" id="totalUnitsCount">0</h3>
               </div>
             </div>
           </div>
@@ -129,7 +128,7 @@
             <div class="card border-0 shadow-sm rounded-4 h-100">
               <div class="card-body">
                 <p class="text-muted mb-1">Occupied</p>
-                <h3 class="mb-0 fw-bold text-success">0</h3>
+                <h3 class="mb-0 fw-bold text-success" id="occupiedUnitsCount">0</h3>
               </div>
             </div>
           </div>
@@ -137,7 +136,7 @@
             <div class="card border-0 shadow-sm rounded-4 h-100">
               <div class="card-body">
                 <p class="text-muted mb-1">Vacant</p>
-                <h3 class="mb-0 fw-bold text-success">0</h3>
+                <h3 class="mb-0 fw-bold text-success" id="vacantUnitsCount">0</h3>
               </div>
             </div>
           </div>
@@ -150,15 +149,20 @@
                 <thead class="table-light">
                   <tr>
                     <th scope="col" class="ps-3">Unit No.</th>
-                    <th scope="col">Tower</th>
                     <th scope="col">Status</th>
-                    <th scope="col">Owner</th>
-                    <th scope="col">Tenant</th>
+                    <th scope="col">Name</th>
+                    <th scope="col">Type of Resident</th>
                     <th scope="col" class="text-end pe-5">Action</th>
                   </tr>
                 </thead>
                 <tbody></tbody>
               </table>
+            </div>
+            <div class="d-flex flex-column align-items-center gap-2 px-3 py-3 border-top bg-white">
+              <div class="text-muted small text-center" id="unitsPaginationSummary">Showing 0 units</div>
+              <nav aria-label="Units pagination">
+                <ul class="pagination pagination-sm mb-0" id="unitsPagination"></ul>
+              </nav>
             </div>
           </div>
         </div>
@@ -369,20 +373,55 @@
                 <option value="" selected disabled>-- Select Tower --</option>
                 <option value="Tower 1">Tower 1</option>
                 <option value="Tower 2">Tower 2</option>
-                <option value="Tower 3">Tower 3</option>
               </select>
               <div class="invalid-feedback">Please select a tower.</div>
             </div>
 
             <div class="mb-4">
               <label for="addUnit" class="form-label fw-bold text-dark">Unit Number:</label>
-              <input
-                type="text"
+              <select
                 id="addUnit"
-                class="form-control form-control-lg"
-                placeholder="Enter unit number (e.g. 101)"
+                class="form-select form-select-lg"
                 required
-              />
+              >
+                <option value="" selected disabled>-- Select Unit Number --</option>
+                <option value="201">201</option>
+                <option value="202">202</option>
+                <option value="203">203</option>
+                <option value="205">205</option>
+                <option value="206">206</option>
+                <option value="207">207</option>
+                <option value="208">208</option>
+                <option value="209">209</option>
+                <option value="210">210</option>
+                <option value="211">211</option>
+                <option value="212">212</option>
+                <option value="214">214</option>
+                <option value="215">215</option>
+                <option value="216">216</option>
+                <option value="217">217</option>
+                <option value="218">218</option>
+                <option value="219">219</option>
+                <option value="220">220</option>
+                <option value="221">221</option>
+                <option value="222">222</option>
+                <option value="223">223</option>
+                <option value="224">224</option>
+                <option value="225">225</option>
+                <option value="226">226</option>
+                <option value="227">227</option>
+                <option value="228">228</option>
+                <option value="229">229</option>
+                <option value="230">230</option>
+                <option value="231">231</option>
+                <option value="232">232</option>
+                <option value="233">233</option>
+                <option value="234">234</option>
+                <option value="235">235</option>
+                <option value="236">236</option>
+                <option value="237">237</option>
+                <option value="238">238</option>
+              </select>
               <div class="invalid-feedback">Please enter a unit number.</div>
             </div>
 
@@ -460,15 +499,6 @@
   <script src="{{ asset('js/units.js') }}"></script>
 </body>
 </html>
-
-
-
-
-
-
-
-
-
 
 
 
