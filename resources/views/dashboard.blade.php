@@ -11,26 +11,116 @@
   <link rel="icon" type="image/x-icon" href="{{ asset('static/amaia_logo.png') }}">
   <style>
     @media (min-width: 992px) {
-      .dashboard-page .dashboard-summary {
-        position: sticky;
-        top: 72px;
-        z-index: 10;
-        background: #f8f9fa;
-        padding-bottom: 1rem;
+      html,
+      body.dashboard-page {
+        height: 100%;
+        overflow: hidden;
       }
 
-      .dashboard-page .activity-card .card-body {
+      .dashboard-page .page-shell {
+        height: calc(100vh - 72px);
+        min-height: calc(100vh - 72px);
+        overflow: hidden;
+      }
+
+      .dashboard-page .content-wrapper {
+        height: 100%;
         display: flex;
         flex-direction: column;
+        overflow: hidden;
+      }
+
+      .dashboard-page .content-wrapper > .container-xl {
+        flex: 1;
+        min-height: 0;
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+        padding-top: 0.75rem !important;
+        padding-bottom: 0.75rem !important;
+      }
+
+      .dashboard-page .dashboard-summary > .d-flex {
+        margin-bottom: 0.75rem !important;
+      }
+
+      .dashboard-page .dashboard-summary h2 {
+        font-size: 2.25rem;
+        line-height: 1.05;
+        margin-bottom: 0.25rem !important;
+      }
+
+      .dashboard-page .dashboard-summary .text-muted {
+        font-size: 1rem;
+      }
+
+      .dashboard-page .dashboard-summary .row.g-3.mb-4 {
+        --bs-gutter-y: 0.65rem;
+        margin-bottom: 0.65rem !important;
+      }
+
+      .dashboard-page .dashboard-summary .card {
+        border-radius: 1rem !important;
+      }
+
+      .dashboard-page .dashboard-summary .card .card-body {
+        padding: 0.95rem 1.05rem !important;
+      }
+
+      .dashboard-page .dashboard-summary .card .display-6 {
+        font-size: 2rem;
+      }
+
+      .dashboard-page .dashboard-summary .card .text-uppercase {
+        font-size: 0.75rem;
+        letter-spacing: 0.02em;
+      }
+
+      .dashboard-page .dashboard-summary .card .small {
+        font-size: 0.92rem;
+      }
+
+      .dashboard-page .dashboard-summary .card .rounded-3 {
+        padding: 0.4rem !important;
+      }
+
+      .dashboard-page .dashboard-summary + .row.g-3 {
+        flex: 1;
+        min-height: 0;
+      }
+
+      .dashboard-page .dashboard-summary + .row.g-3 > .col-12 {
+        height: 100%;
+        min-height: 0;
+        display: flex;
+      }
+
+      .dashboard-page .dashboard-summary + .row.g-3 .card {
+        flex: 1;
+        min-height: 0;
+        border-radius: 1rem !important;
+      }
+
+      .dashboard-page .dashboard-summary + .row.g-3 .card-body {
+        display: flex;
+        flex-direction: column;
+        min-height: 0;
+        padding: 0.95rem 1.05rem !important;
       }
 
       .dashboard-page .activity-list {
-        max-height: 360px;
+        flex: 1;
+        min-height: 0;
         overflow-y: auto;
-        padding-right: 8px;
+        padding-right: 0.45rem;
         overscroll-behavior: contain;
         scrollbar-width: thin;
         scrollbar-color: rgba(120, 120, 120, 0.9) rgba(0, 0, 0, 0.08);
+      }
+
+      .dashboard-page .activity-list .list-group-item {
+        padding-top: 0.55rem !important;
+        padding-bottom: 0.55rem !important;
       }
 
       .dashboard-page .activity-list::-webkit-scrollbar {
@@ -159,7 +249,7 @@
 
           <div class="small text-success mt-2">
             <i class="bi bi-graph-up me-1" aria-hidden="true"></i>
-            <span>—</span>
+            <span>&mdash;</span>
           </div>
         </div>
       </div>
@@ -198,7 +288,7 @@
             </div>
 
           <div class="display-6 fw-bold lh-1">
-            <span id="dashOccupancyRate">—</span>
+            <span id="dashOccupancyRate">&mdash;</span>
           </div>
 
             <div class="small text-success mt-2">
@@ -221,7 +311,7 @@
         <div class="card-body p-4">
           <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
             <h5 class="mb-0 fw-semibold">Recent Activity</h5>
-            <span class="small text-success fw-semibold">Showing 3 visible · {{ $activityCount }} total events</span>
+            <span class="small text-success fw-semibold">Showing 3 visible &middot; {{ $activityCount }} total events</span>
           </div>
 
           @if ($recentActivities->isEmpty())
@@ -290,11 +380,3 @@
   <script src="{{ asset('js/dashboard.js') }}"></script>
 </body>
 </html>
-
-
-
-
-
-
-
-
