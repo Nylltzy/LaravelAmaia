@@ -137,8 +137,8 @@
                 @endforeach
               </div>
 
-              <div class="pt-3">
-                {{ $activities->links() }}
+              <div class="pt-3 d-flex justify-content-center">
+                {{ $activities->links('pagination::bootstrap-5') }}
               </div>
             @endif
           </div>
