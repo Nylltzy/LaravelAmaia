@@ -108,6 +108,14 @@
     <div class="alert alert-success">{{ session('password_success') }}</div>
   @endif
 
+  @if (session('admin_success'))
+    <div class="alert alert-success">{{ session('admin_success') }}</div>
+  @endif
+
+  @if ($errors->has('admin'))
+    <div class="alert alert-danger">{{ $errors->first('admin') }}</div>
+  @endif
+
   @if (!$admin)
     <div class="alert alert-warning">No admin account found in the users table yet.</div>
   @endif
@@ -344,6 +352,11 @@
       </div>
     </div>
   </div>
+  @php
+    $isSuperAdmin = auth()->user()?->role === 'super_admin';
+  @endphp
+
+  @if($isSuperAdmin)
   <div class="row g-4 mt-4">
     <div class="col-12">
       <div class="card border-0 shadow-sm rounded-4 h-100 admin-accounts-card">
@@ -354,43 +367,72 @@
               <p class="text-muted mb-0">Securely manage your administrative team and define granular permissions for the entire estate ecosystem.</p>
             </div>
             <div class="d-flex flex-wrap align-items-center gap-2">
-              <button type="button" class="btn btn-success admin-accounts-add-btn" data-bs-toggle="collapse" data-bs-target="#adminAccountCreatePanel" aria-expanded="false" aria-controls="adminAccountCreatePanel">
-                <i class="bi bi-person-plus-fill me-2" aria-hidden="true"></i>Add New Account
-              </button>
-              <button type="button" class="btn btn-link text-success text-decoration-none fw-semibold p-0 admin-accounts-export-btn">Export CSV</button>
+              <button type="button" class="btn btn-success admin-accounts-add-btn" data-bs-toggle="modal" data-bs-target="#adminAccountCreateModal">
+                <i class="bi bi-person-plus-fill me-2" aria-hidden="true"></i>Add New Account</button>
             </div>
           </div>
-          <div class="collapse mb-4" id="adminAccountCreatePanel">
-            <div class="card border-0 shadow-sm">
-              <div class="card-body p-3 p-md-4">
-                <div class="d-flex align-items-center gap-2 mb-3">
-                  <i class="bi bi-person-plus-fill text-success" aria-hidden="true"></i>
-                  <div class="fw-semibold">Create Admin Account</div>
+
+          <div class="modal fade" id="adminAccountCreateModal" tabindex="-1" aria-labelledby="adminAccountCreateModalLabel" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered">
+              <div class="modal-content rounded-4 border-0 shadow-sm">
+                <div class="modal-header border-0">
+                  <h5 class="modal-title fw-semibold d-flex align-items-center gap-2" id="adminAccountCreateModalLabel">
+                    <i class="bi bi-person-plus-fill text-success"></i>
+                    Create Admin Account
+                  </h5>
+                  <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
-                <div class="row g-3">
-                  <div class="col-12 col-md-4">
-                    <label class="form-label small fw-semibold text-muted">Full Name</label>
-                    <input type="text" class="form-control" placeholder="Enter full name">
+                <form id="adminAccountCreateForm" method="POST" action="{{ route('settings.admins.store') }}" novalidate>
+                  @csrf
+                  <div class="modal-body p-4">
+                    <div class="row gy-3">
+                      <div class="col-12 col-md-6">
+                        <label for="adminAccountName" class="form-label small fw-semibold text-muted">
+                          <i class="bi bi-person-fill me-1"></i> Full Name
+                        </label>
+                        <input id="adminAccountName" name="name" type="text" class="form-control @error('name') is-invalid @enderror" value="{{ old('name') }}" placeholder="Enter full name" required>
+                        <div class="invalid-feedback">Full name is required.</div>
+                      </div>
+                      <div class="col-12 col-md-6">
+                        <label for="adminAccountEmail" class="form-label small fw-semibold text-muted">
+                          <i class="bi bi-envelope-fill me-1"></i> Email
+                        </label>
+                        <input id="adminAccountEmail" name="email" type="email" class="form-control @error('email') is-invalid @enderror" value="{{ old('email') }}" placeholder="name@example.com" required>
+                        <div class="invalid-feedback">A valid email address is required.</div>
+                      </div>
+                      <div class="col-12 col-md-6">
+                        <label for="adminAccountPassword" class="form-label small fw-semibold text-muted">
+                          <i class="bi bi-lock-fill me-1"></i> Password
+                        </label>
+                        <input id="adminAccountPassword" name="password" type="password" class="form-control @error('password') is-invalid @enderror" placeholder="Create a password" required autocomplete="new-password">
+                        <div class="invalid-feedback">Password is required.</div>
+                      </div>
+                      <div class="col-12 col-md-6">
+                        <label for="adminAccountRole" class="form-label small fw-semibold text-muted">
+                          <i class="bi bi-shield-lock-fill me-1"></i> Assigned Role
+                        </label>
+                        <select id="adminAccountRole" name="role" class="form-select @error('role') is-invalid @enderror" required>
+                          <option value="">Select role</option>
+                          <option value="admin" {{ old('role', 'admin') === 'admin' ? 'selected' : '' }}>Admin</option>
+                          <option value="super_admin" {{ old('role') === 'super_admin' ? 'selected' : '' }}>Super Admin</option>
+                        </select>
+                        <div class="invalid-feedback">Please select a role.</div>
+                      </div>
+                    </div>
                   </div>
-                  <div class="col-12 col-md-4">
-                    <label class="form-label small fw-semibold text-muted">Email</label>
-                    <input type="email" class="form-control" placeholder="name@example.com">
+                  <div class="modal-footer border-0 py-3">
+                    <button type="button" class="btn btn-light border" data-bs-dismiss="modal">
+                      <i class="bi bi-x-lg me-1"></i> Cancel
+                    </button>
+                    <button id="adminAccountCreateButton" type="submit" class="btn btn-success">
+                      <i class="bi bi-check2-circle me-1"></i> Create Account
+                    </button>
                   </div>
-                  <div class="col-12 col-md-4">
-                    <label class="form-label small fw-semibold text-muted">Assigned Role</label>
-                    <select class="form-select">
-                      <option selected>Admin</option>
-                      <option>Super Admin</option>
-                    </select>
-                  </div>
-                </div>
-                <div class="d-flex justify-content-end gap-2 mt-3">
-                  <button type="button" class="btn btn-light border" data-bs-toggle="collapse" data-bs-target="#adminAccountCreatePanel">Cancel</button>
-                  <button type="button" class="btn btn-success">Create Account</button>
-                </div>
+                </form>
               </div>
             </div>
           </div>
+
           <div class="table-responsive admin-accounts-table-wrap">
             <table class="table align-middle mb-0 admin-accounts-table">
               <thead>
@@ -402,75 +444,46 @@
                 </tr>
               </thead>
               <tbody>
-                <tr>
-                  <td>
-                    <div class="d-flex align-items-center gap-2">
-                      <div class="admin-account-avatar">M</div>
-                      <div>
-                        <div class="fw-semibold">Marcus Vane</div>
-                        <div class="text-muted small">marcus.v@theestate.com</div>
+                @forelse($adminAccounts as $account)
+                  <tr>
+                    <td>
+                      <div class="d-flex align-items-center gap-2">
+                        <div class="admin-account-avatar">{{ strtoupper(substr($account->name, 0, 1)) }}</div>
+                        <div>
+                          <div class="fw-semibold">{{ $account->name }}</div>
+                          <div class="text-muted small">{{ $account->email }}</div>
+                        </div>
                       </div>
-                    </div>
-                  </td>
-                  <td><span class="badge rounded-pill admin-role-pill role-super-admin">Super Admin</span></td>
-                  <td class="text-muted">2 mins ago</td>
-                  <td class="text-end">
-                    <div class="dropdown">
-                      <button class="btn btn-sm btn-light border-0" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Actions">
-                        <i class="bi bi-three-dots-vertical"></i>
-                      </button>
-                      <ul class="dropdown-menu dropdown-menu-end">
-                        <li><button class="dropdown-item text-danger" type="button"><i class="bi bi-trash3 me-2"></i>Delete Account</button></li>
-                      </ul>
-                    </div>
-                  </td>
-                </tr>
-                <tr>
-                  <td>
-                    <div class="d-flex align-items-center gap-2">
-                      <div class="admin-account-avatar">E</div>
-                      <div>
-                        <div class="fw-semibold">Elena Rossi</div>
-                        <div class="text-muted small">e.rossi@theestate.com</div>
-                      </div>
-                    </div>
-                  </td>
-                  <td><span class="badge rounded-pill admin-role-pill role-admin">Admin</span></td>
-                  <td class="text-muted">Yesterday, 4:12 PM</td>
-                  <td class="text-end">
-                    <div class="dropdown">
-                      <button class="btn btn-sm btn-light border-0" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Actions">
-                        <i class="bi bi-three-dots-vertical"></i>
-                      </button>
-                      <ul class="dropdown-menu dropdown-menu-end">
-                        <li><button class="dropdown-item text-danger" type="button"><i class="bi bi-trash3 me-2"></i>Delete Account</button></li>
-                      </ul>
-                    </div>
-                  </td>
-                </tr>
-                <tr>
-                  <td>
-                    <div class="d-flex align-items-center gap-2">
-                      <div class="admin-account-avatar">J</div>
-                      <div>
-                        <div class="fw-semibold">Julian Thorne</div>
-                        <div class="text-muted small">j.thorne@theestate.com</div>
-                      </div>
-                    </div>
-                  </td>
-                  <td><span class="badge rounded-pill admin-role-pill role-admin">Admin</span></td>
-                  <td class="text-muted">Oct 12, 2023</td>
-                  <td class="text-end">
-                    <div class="dropdown">
-                      <button class="btn btn-sm btn-light border-0" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Actions">
-                        <i class="bi bi-three-dots-vertical"></i>
-                      </button>
-                      <ul class="dropdown-menu dropdown-menu-end">
-                        <li><button class="dropdown-item text-danger" type="button"><i class="bi bi-trash3 me-2"></i>Delete Account</button></li>
-                      </ul>
-                    </div>
-                  </td>
-                </tr>
+                    </td>
+                    <td>
+                      @php
+                        $roleLabel = $account->role === 'super_admin' ? 'Super Admin' : 'Admin';
+                        $roleClass = $account->role === 'super_admin' ? 'role-super-admin' : 'role-admin';
+                      @endphp
+                      <span class="badge rounded-pill admin-role-pill {{ $roleClass }}">{{ $roleLabel }}</span>
+                    </td>
+                    <td class="text-muted">{{ $account->updated_at?->diffForHumans() ?? 'Never' }}</td>
+                    <td class="text-end">
+                      @if($account->id === auth()->id())
+                        <button class="btn btn-sm btn-secondary border disabled" type="button" aria-label="Cannot delete current account">
+                          <i class="bi bi-lock-fill"></i>
+                        </button>
+                      @else
+                        <form method="POST" action="{{ route('settings.admins.destroy', $account) }}" class="d-inline">
+                          @csrf
+                          @method('DELETE')
+                          <button class="btn btn-sm btn-light border text-danger" type="submit" aria-label="Delete account">
+                            <i class="bi bi-trash3"></i>
+                          </button>
+                        </form>
+                      @endif
+                    </td>
+                  </tr>
+                @empty
+                  <tr>
+                    <td colspan="4" class="text-center text-muted py-4">No admin accounts found.</td>
+                  </tr>
+                @endforelse
               </tbody>
             </table>
           </div>
@@ -478,10 +491,19 @@
       </div>
     </div>
   </div>
+  @endif
     </main>
   </div>
 <script src="{{ asset('bootstrap_v5.3.8/js/bootstrap.bundle.min.js') }}"></script>
   <script src="{{ asset('js/sidebar.js') }}"></script>
   <script src="{{ asset('js/settings.js') }}"></script>
+  @if ($errors->any() && old('name'))
+    <script>
+      document.addEventListener('DOMContentLoaded', function () {
+        var modal = new bootstrap.Modal(document.getElementById('adminAccountCreateModal'));
+        modal.show();
+      });
+    </script>
+  @endif
 </body>
 </html>

@@ -7,6 +7,7 @@ use App\Http\Controllers\Api\TenantController;
 use App\Http\Controllers\Api\UnitController;
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\SettingsController;
+use App\Http\Middleware\EnsureSuperAdmin;
 use App\Models\ActivityLog;
 use App\Models\Owner;
 use App\Models\Tenant;
@@ -316,6 +317,11 @@ Route::middleware('auth')->group(function () use ($mapOwnerForPrint, $mapTenantF
     Route::post('/settings/email/verify', [SettingsController::class, 'verifyEmailChange'])->name('settings.email.verify');
     Route::post('/settings/password', [SettingsController::class, 'updatePassword'])->name('settings.password.update');
 
+    Route::middleware([EnsureSuperAdmin::class])->group(function (): void {
+        Route::post('/settings/admins', [SettingsController::class, 'storeAdmin'])->name('settings.admins.store');
+        Route::delete('/settings/admins/{admin}', [SettingsController::class, 'destroyAdmin'])->name('settings.admins.destroy');
+    });
+
     // API endpoints used by web forms
     Route::get('/api/tenants', [TenantController::class, 'index'])->name('api.tenants.index');
     Route::post('/api/tenants', [TenantController::class, 'store'])->name('api.tenants.store');
@@ -329,7 +335,7 @@ Route::middleware('auth')->group(function () use ($mapOwnerForPrint, $mapTenantF
     Route::post('/api/units', [UnitController::class, 'store'])->name('api.units.store');
     Route::put('/api/units/{unit}', [UnitController::class, 'update'])->name('api.units.update');
     Route::delete('/api/units/{unit}', [UnitController::class, 'destroy'])->name('api.units.destroy');
-    Route::post('/api/report-documents', [ReportDocumentController::class, 'store'])->name('api.report-documents.store');
+    Route::post('/api/report-documents', [ReportDocumentController::class, 'store'])->middleware('throttle:20,1')->name('api.report-documents.store');
     Route::get('/api/notifications', [NotificationController::class, 'index'])->name('api.notifications.index');
     Route::get('/api/notifications/unread-count', [NotificationController::class, 'unreadCount'])->name('api.notifications.unread-count');
     Route::post('/api/notifications/read-all', [NotificationController::class, 'readAll'])->name('api.notifications.read-all');
