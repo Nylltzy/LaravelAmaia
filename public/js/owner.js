@@ -1,8 +1,12 @@
 document.addEventListener('DOMContentLoaded', function(){
   const ownerList = document.getElementById('ownerList');
   const ownerRecords = [];
+  const availableUnits = [];
   const csrfToken = document.querySelector('#editOwnerForm input[name="_token"]')?.value || '';
   const editInfoModalEl = document.getElementById('editInfoModal');
+  const ownerTowerInput = getEditModalField('owTower');
+  const ownerUnitInput = getEditModalField('owUnit');
+  const ownerUnitSuggestionsMenu = getEditModalField('ownerUnitSuggestionsMenu');
 
   function getEditModalField(id){
     return editInfoModalEl ? editInfoModalEl.querySelector('#' + id) : null;
@@ -50,6 +54,141 @@ document.addEventListener('DOMContentLoaded', function(){
       console.error(error);
       alert('Unable to load owner records from the database.');
     }
+  }
+
+  async function loadUnits(){
+    try{
+      const data = await requestJson('/api/units');
+      availableUnits.splice(0, availableUnits.length, ...(Array.isArray(data) ? data : []));
+      refreshOwnerUnitSuggestions();
+    } catch(error){
+      console.error(error);
+    }
+  }
+
+  function normalizeValue(value){
+    return String(value || '').trim().toLowerCase();
+  }
+
+  function getOwnerCurrentUnitKey(){
+    if(editModalIndex < 0 || !ownerRecords[editModalIndex]){
+      return '';
+    }
+
+    const currentOwner = ownerRecords[editModalIndex];
+
+    return `${normalizeValue(currentOwner.tower)}|${normalizeValue(currentOwner.unit)}`;
+  }
+
+  function getOwnerMatchedUnit(){
+    if(!ownerTowerInput || !ownerUnitInput){
+      return null;
+    }
+
+    const tower = normalizeValue(ownerTowerInput.value);
+    const unit = normalizeValue(ownerUnitInput.value);
+    if(tower === '' || unit === ''){
+      return null;
+    }
+
+    return availableUnits.find((entry) => {
+      return normalizeValue(entry.tower) === tower
+        && normalizeValue(entry.unitNo) === unit;
+    }) || null;
+  }
+
+  function isOwnerUnitOccupied(entry){
+    if(!entry){
+      return false;
+    }
+
+    return normalizeValue(entry.status) === 'occupied';
+  }
+
+  function hideOwnerUnitSuggestions(){
+    if(!ownerUnitSuggestionsMenu){
+      return;
+    }
+
+    ownerUnitSuggestionsMenu.classList.add('d-none');
+    ownerUnitSuggestionsMenu.innerHTML = '';
+  }
+
+  function refreshOwnerUnitSuggestions(){
+    if(!ownerUnitSuggestionsMenu || !ownerUnitInput){
+      return;
+    }
+
+    const tower = normalizeValue(ownerTowerInput ? ownerTowerInput.value : '');
+    const search = normalizeValue(ownerUnitInput.value);
+
+    if(tower === ''){
+      hideOwnerUnitSuggestions();
+      return;
+    }
+
+    const seenUnits = new Set();
+    const filteredUnits = availableUnits
+      .filter((entry) => tower !== '' && normalizeValue(entry.tower) === tower)
+      .filter((entry) => search === '' || normalizeValue(entry.unitNo).startsWith(search))
+      .sort((left, right) => String(left.unitNo).localeCompare(String(right.unitNo), undefined, { numeric: true }))
+      .filter((entry) => {
+        const unitKey = normalizeValue(entry.unitNo);
+        if(seenUnits.has(unitKey)){
+          return false;
+        }
+        seenUnits.add(unitKey);
+        return true;
+      });
+
+    if(filteredUnits.length === 0){
+      hideOwnerUnitSuggestions();
+      return;
+    }
+
+    ownerUnitSuggestionsMenu.innerHTML = filteredUnits
+      .map((entry) => {
+        const statusLabel = normalizeValue(entry.status) === 'occupied' ? 'Occupied' : 'Vacant';
+        const statusClass = statusLabel === 'Occupied' ? 'text-bg-success' : 'text-bg-warning';
+        return `<button type="button" class="list-group-item list-group-item-action d-flex align-items-center justify-content-between gap-3" data-unit-value="${String(entry.unitNo).replace(/"/g, '&quot;')}"><span>${entry.unitNo}</span><span class="badge ${statusClass}">${statusLabel}</span></button>`;
+      })
+      .join('');
+    ownerUnitSuggestionsMenu.scrollTop = 0;
+    ownerUnitSuggestionsMenu.classList.remove('d-none');
+  }
+
+  function validateOwnerUnitAvailability(shouldAlert){
+    if(!ownerUnitInput){
+      return true;
+    }
+
+    const tower = normalizeValue(ownerTowerInput ? ownerTowerInput.value : '');
+    const unit = normalizeValue(ownerUnitInput.value);
+    const matchedUnit = getOwnerMatchedUnit();
+    const isOccupied = isOwnerUnitOccupied(matchedUnit);
+    const hasTypedUnit = tower !== '' && unit !== '';
+    const isCompleteUnitSearch = unit.length >= 3;
+    const unitDoesNotExist = hasTypedUnit && isCompleteUnitSearch && !matchedUnit;
+    const selectedKey = matchedUnit
+      ? `${normalizeValue(matchedUnit.tower)}|${normalizeValue(matchedUnit.unitNo)}`
+      : '';
+    const currentKey = getOwnerCurrentUnitKey();
+    const conflictsWithAnotherRecord = isOccupied && selectedKey !== '' && selectedKey !== currentKey;
+    const hasUnitConflict = unitDoesNotExist || conflictsWithAnotherRecord;
+    const message = unitDoesNotExist ? 'This unit does not exist.' : 'This unit is occupied.';
+
+    setInvalid(ownerUnitInput, hasUnitConflict, hasUnitConflict ? message : '');
+
+    const alertKey = unitDoesNotExist ? `missing|${tower}|${unit}` : selectedKey;
+    if(hasUnitConflict && shouldAlert){
+      ownerUnitInput.dataset.occupiedAlertShown = alertKey;
+    }
+
+    if(!hasUnitConflict){
+      ownerUnitInput.dataset.occupiedAlertShown = '';
+    }
+
+    return !hasUnitConflict;
   }
 
   function getResidentStatus(item){
@@ -122,6 +261,7 @@ document.addEventListener('DOMContentLoaded', function(){
   // initial render using filters (no search)
   applyFilters();
   loadOwners();
+  loadUnits();
 
   ownerList.addEventListener('click', function(e){
     const viewBtn = e.target.closest('.view-btn');
@@ -692,6 +832,8 @@ document.addEventListener('DOMContentLoaded', function(){
     const editModal = bootstrap.Modal.getOrCreateInstance(document.getElementById('editInfoModal'));
     editModal.show();
     clearValidation();
+    refreshOwnerUnitSuggestions();
+    validateOwnerUnitAvailability(false);
   }
 
   // pagination handlers
@@ -762,10 +904,23 @@ document.addEventListener('DOMContentLoaded', function(){
     if(!input) return;
     input.classList.toggle('is-invalid', !!invalid);
     const next = input.nextElementSibling;
-    if(next && next.classList.contains('invalid-feedback') && !next.classList.contains('field-error')){
-      if(invalid && message) next.textContent = message;
+    const siblingFeedback = next && next.classList.contains('invalid-feedback') && !next.classList.contains('field-error')
+      ? next
+      : null;
+    const wrappedFeedback = input.parentElement
+      ? Array.from(input.parentElement.children).find((element) => {
+        return element !== input && element.classList && element.classList.contains('invalid-feedback') && !element.classList.contains('field-error');
+      }) || null
+      : null;
+    const feedbackTarget = siblingFeedback || wrappedFeedback;
+
+    if(feedbackTarget){
+      if(invalid && message){
+        feedbackTarget.textContent = message;
+      }
       return;
     }
+
     let feedback = null;
     if(next && next.classList.contains('field-error')) feedback = next;
     if(invalid){
@@ -785,7 +940,9 @@ document.addEventListener('DOMContentLoaded', function(){
     const page1 = document.querySelector('.edit-page[data-page="1"]');
     const inputs = page1.querySelectorAll('input[required], select[required], textarea[required]');
     inputs.forEach(input => {
-      const shouldCheckRequired = !!isSubmit || input.dataset.touched === '1';
+      const shouldCheckRequired = input.id === 'owParking'
+        ? !!isSubmit
+        : (!!isSubmit || input.dataset.touched === '1');
       const empty = input.value.trim() === '';
       const invalid = shouldCheckRequired && empty;
       setInvalid(input, invalid, 'This field is required.');
@@ -812,6 +969,10 @@ document.addEventListener('DOMContentLoaded', function(){
       const badAcr = acr.value.trim() !== '' && !isValidTin(acr.value);
       setInvalid(acr, badAcr, 'ACR must be 12 digits.');
       if(badAcr) isValid = false;
+    }
+
+    if(!validateOwnerUnitAvailability(!!isSubmit)){
+      isValid = false;
     }
 
     const mobile = page1.querySelector('#owMobile');
@@ -979,6 +1140,56 @@ document.addEventListener('DOMContentLoaded', function(){
       });
       input.dataset.idFormatBound = '1';
     });
+
+    if(ownerTowerInput && ownerTowerInput.dataset.unitSuggestionBound !== '1'){
+      ownerTowerInput.addEventListener('change', function(){
+        if(ownerUnitInput){
+          ownerUnitInput.dataset.touched = ownerUnitInput.value.trim() !== '' ? '1' : ownerUnitInput.dataset.touched || '0';
+        }
+        refreshOwnerUnitSuggestions();
+        validateOwnerUnitAvailability(false);
+        if(currentPage === 1){
+          validatePage1(false);
+        }
+      });
+      ownerTowerInput.dataset.unitSuggestionBound = '1';
+    }
+
+    if(ownerUnitInput && ownerUnitInput.dataset.unitSuggestionBound !== '1'){
+      ownerUnitInput.addEventListener('input', function(){
+        refreshOwnerUnitSuggestions();
+        validateOwnerUnitAvailability(true);
+      });
+      ownerUnitInput.addEventListener('focus', function(){
+        refreshOwnerUnitSuggestions();
+      });
+      ownerUnitInput.addEventListener('change', function(){
+        this.dataset.touched = '1';
+        refreshOwnerUnitSuggestions();
+        validateOwnerUnitAvailability(true);
+      });
+      ownerUnitInput.addEventListener('blur', function(){
+        this.dataset.touched = '1';
+        window.setTimeout(hideOwnerUnitSuggestions, 150);
+        validateOwnerUnitAvailability(false);
+      });
+      ownerUnitInput.dataset.unitSuggestionBound = '1';
+    }
+
+    if(ownerUnitSuggestionsMenu && ownerUnitSuggestionsMenu.dataset.bound !== '1'){
+      ownerUnitSuggestionsMenu.addEventListener('mousedown', function(event){
+        const button = event.target.closest('[data-unit-value]');
+        if(!button || !ownerUnitInput){
+          return;
+        }
+
+        ownerUnitInput.value = button.dataset.unitValue || '';
+        ownerUnitInput.dataset.touched = '1';
+        hideOwnerUnitSuggestions();
+        validateOwnerUnitAvailability(true);
+      });
+      ownerUnitSuggestionsMenu.dataset.bound = '1';
+    }
   }
 
   // page numbers are display-only (not clickable)
