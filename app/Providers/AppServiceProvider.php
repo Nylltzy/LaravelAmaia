@@ -22,7 +22,7 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        if (! Schema::hasTable('users')) {
+        if (! Schema::hasTable('users') || ! Schema::hasColumn('users', 'role')) {
             return;
         }
 
