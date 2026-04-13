@@ -20,8 +20,11 @@
                 </div>
                 <div class="mb-3">
                   <label for="owUnit" class="form-label fw-bold">Unit No. or Block No.:</label>
-                  <input type="text" id="owUnit" name="unit" placeholder="Unit No." required class="form-control">
-                  <div class="invalid-feedback">This field is required.</div>
+                  <div class="position-relative">
+                    <input type="text" id="owUnit" name="unit" placeholder="Unit No." required class="form-control" autocomplete="off">
+                    <div id="ownerUnitSuggestionsMenu" class="list-group position-absolute top-100 start-0 end-0 mt-1 shadow-sm d-none" style="max-height: 220px; overflow-y: auto; z-index: 1080;"></div>
+                    <div class="invalid-feedback">This field is required.</div>
+                  </div>
                 </div>
                 <div class="mb-3">
                   <label for="owParking" class="form-label fw-bold">Parking or Lot No.:</label>

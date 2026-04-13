@@ -105,8 +105,8 @@
             <div class="unit-tower-filter">
               <label for="towerFilter" class="visually-hidden">Filter by tower</label>
               <select id="towerFilter" class="form-select" aria-label="Filter by tower">
-                <option value="Tower 1">Tower 1</option>
-                <option value="Tower 2" selected>Tower 2</option>
+                <option value="Tower 1" selected>Tower 1</option>
+                <option value="Tower 2">Tower 2</option>
               </select>
             </div>
             <button class="btn btn-success text-nowrap" type="button" data-bs-toggle="modal" data-bs-target="#addUnitModal">
@@ -379,49 +379,16 @@
 
             <div class="mb-4">
               <label for="addUnit" class="form-label fw-bold text-dark">Unit Number:</label>
-              <select
+              <input
                 id="addUnit"
-                class="form-select form-select-lg"
+                type="text"
+                class="form-control form-control-lg"
+                list="addUnitSuggestions"
+                autocomplete="off"
+                placeholder="Type or select unit number"
                 required
-              >
-                <option value="" selected disabled>-- Select Unit Number --</option>
-                <option value="201">201</option>
-                <option value="202">202</option>
-                <option value="203">203</option>
-                <option value="205">205</option>
-                <option value="206">206</option>
-                <option value="207">207</option>
-                <option value="208">208</option>
-                <option value="209">209</option>
-                <option value="210">210</option>
-                <option value="211">211</option>
-                <option value="212">212</option>
-                <option value="214">214</option>
-                <option value="215">215</option>
-                <option value="216">216</option>
-                <option value="217">217</option>
-                <option value="218">218</option>
-                <option value="219">219</option>
-                <option value="220">220</option>
-                <option value="221">221</option>
-                <option value="222">222</option>
-                <option value="223">223</option>
-                <option value="224">224</option>
-                <option value="225">225</option>
-                <option value="226">226</option>
-                <option value="227">227</option>
-                <option value="228">228</option>
-                <option value="229">229</option>
-                <option value="230">230</option>
-                <option value="231">231</option>
-                <option value="232">232</option>
-                <option value="233">233</option>
-                <option value="234">234</option>
-                <option value="235">235</option>
-                <option value="236">236</option>
-                <option value="237">237</option>
-                <option value="238">238</option>
-              </select>
+              />
+              <datalist id="addUnitSuggestions"></datalist>
               <div class="invalid-feedback">Please enter a unit number.</div>
             </div>
 
@@ -499,8 +466,6 @@
   <script src="{{ asset('js/units.js') }}"></script>
 </body>
 </html>
-
-
 
 
 

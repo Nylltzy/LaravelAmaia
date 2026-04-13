@@ -106,7 +106,7 @@ class UnitController extends Controller
                 ->values()
                 ->all();
 
-            $derivedStatus = ($owner || $tenant) ? 'Occupied' : ($unit->status ?: 'Vacant');
+            $derivedStatus = ($owner || $tenant) ? 'Occupied' : 'Vacant';
 
             return [
                 'id' => $unit->id,

@@ -10,6 +10,7 @@ document.addEventListener('DOMContentLoaded', function(){
   const towerFilter = document.getElementById('towerFilter');
   const addTower = document.getElementById('addTower');
   const addUnitInput = document.getElementById('addUnit');
+  const addUnitSuggestions = document.getElementById('addUnitSuggestions');
   const editUnitModalEl = document.getElementById('editUnitModal');
   const editUnitModal = editUnitModalEl ? new bootstrap.Modal(editUnitModalEl) : null;
   const editUnitForm = document.getElementById('editUnitForm');
@@ -339,7 +340,7 @@ document.addEventListener('DOMContentLoaded', function(){
   }
 
   function normalizeAddUnitChoices(){
-    if (!addUnitInput) {
+    if (!addUnitSuggestions) {
       return;
     }
 
@@ -370,42 +371,12 @@ document.addEventListener('DOMContentLoaded', function(){
       '929', '930', '931', '932', '933', '934', '935', '936', '937', '938',
     ];
 
-    const placeholderOption = addUnitInput.querySelector('option[value=""]');
-    const existingValues = new Set(
-      Array.from(addUnitInput.querySelectorAll('option'))
-        .map(function (option) { return option.value; })
-        .filter(Boolean)
-    );
+    addUnitSuggestions.innerHTML = '';
 
     preferredUnitOrder.forEach(function (unitNo) {
-      if (existingValues.has(unitNo)) {
-        return;
-      }
-
       const option = document.createElement('option');
       option.value = unitNo;
-      option.textContent = unitNo;
-      addUnitInput.appendChild(option);
-    });
-
-    const optionMap = new Map(
-      Array.from(addUnitInput.querySelectorAll('option'))
-        .filter(function (option) { return option.value; })
-        .map(function (option) { return [option.value, option]; })
-    );
-
-    const orderedOptions = preferredUnitOrder
-      .map(function (unitNo) { return optionMap.get(unitNo); })
-      .filter(Boolean);
-
-    addUnitInput.innerHTML = '';
-
-    if (placeholderOption) {
-      addUnitInput.appendChild(placeholderOption);
-    }
-
-    orderedOptions.forEach(function (option) {
-      addUnitInput.appendChild(option);
+      addUnitSuggestions.appendChild(option);
     });
   }
 

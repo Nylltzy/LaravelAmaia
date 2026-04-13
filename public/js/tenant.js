@@ -1,8 +1,12 @@
 document.addEventListener('DOMContentLoaded', function(){
   const tenantList = document.getElementById('tenantList');
   const tenantRecords = [];
+  const availableUnits = [];
   const csrfToken = document.querySelector('#editTenantForm input[name="_token"]')?.value || '';
   const editInfoModalEl = document.getElementById('editInfoModal');
+  const tenantTowerInput = getEditModalField('teTower');
+  const tenantUnitInput = getEditModalField('teUnit');
+  const tenantUnitSuggestionsMenu = getEditModalField('tenantUnitSuggestionsMenu');
   const pageParams = new URLSearchParams(window.location.search);
   const notificationTenantId = Number(pageParams.get('editTenantId') || 0);
   const notificationFocus = pageParams.get('focus') || '';
@@ -248,6 +252,141 @@ document.addEventListener('DOMContentLoaded', function(){
     }
   }
 
+  async function loadUnits(){
+    try{
+      const data = await requestJson('/api/units');
+      availableUnits.splice(0, availableUnits.length, ...(Array.isArray(data) ? data : []));
+      refreshTenantUnitSuggestions();
+    } catch(error){
+      console.error(error);
+    }
+  }
+
+  function normalizeValue(value){
+    return String(value || '').trim().toLowerCase();
+  }
+
+  function getTenantCurrentUnitKey(){
+    if(editModalIndex < 0 || !tenantRecords[editModalIndex]){
+      return '';
+    }
+
+    const currentTenant = tenantRecords[editModalIndex];
+
+    return `${normalizeValue(currentTenant.tower)}|${normalizeValue(currentTenant.unit)}`;
+  }
+
+  function getTenantMatchedUnit(){
+    if(!tenantTowerInput || !tenantUnitInput){
+      return null;
+    }
+
+    const tower = normalizeValue(tenantTowerInput.value);
+    const unit = normalizeValue(tenantUnitInput.value);
+    if(tower === '' || unit === ''){
+      return null;
+    }
+
+    return availableUnits.find((entry) => {
+      return normalizeValue(entry.tower) === tower
+        && normalizeValue(entry.unitNo) === unit;
+    }) || null;
+  }
+
+  function isTenantUnitOccupied(entry){
+    if(!entry){
+      return false;
+    }
+
+    return normalizeValue(entry.status) === 'occupied';
+  }
+
+  function hideTenantUnitSuggestions(){
+    if(!tenantUnitSuggestionsMenu){
+      return;
+    }
+
+    tenantUnitSuggestionsMenu.classList.add('d-none');
+    tenantUnitSuggestionsMenu.innerHTML = '';
+  }
+
+  function refreshTenantUnitSuggestions(){
+    if(!tenantUnitSuggestionsMenu || !tenantUnitInput){
+      return;
+    }
+
+    const tower = normalizeValue(tenantTowerInput ? tenantTowerInput.value : '');
+    const search = normalizeValue(tenantUnitInput.value);
+
+    if(tower === ''){
+      hideTenantUnitSuggestions();
+      return;
+    }
+
+    const seenUnits = new Set();
+    const filteredUnits = availableUnits
+      .filter((entry) => tower !== '' && normalizeValue(entry.tower) === tower)
+      .filter((entry) => search === '' || normalizeValue(entry.unitNo).startsWith(search))
+      .sort((left, right) => String(left.unitNo).localeCompare(String(right.unitNo), undefined, { numeric: true }))
+      .filter((entry) => {
+        const unitKey = normalizeValue(entry.unitNo);
+        if(seenUnits.has(unitKey)){
+          return false;
+        }
+        seenUnits.add(unitKey);
+        return true;
+      });
+
+    if(filteredUnits.length === 0){
+      hideTenantUnitSuggestions();
+      return;
+    }
+
+    tenantUnitSuggestionsMenu.innerHTML = filteredUnits
+      .map((entry) => {
+        const statusLabel = normalizeValue(entry.status) === 'occupied' ? 'Occupied' : 'Vacant';
+        const statusClass = statusLabel === 'Occupied' ? 'text-bg-success' : 'text-bg-warning';
+        return `<button type="button" class="list-group-item list-group-item-action d-flex align-items-center justify-content-between gap-3" data-unit-value="${String(entry.unitNo).replace(/"/g, '&quot;')}"><span>${entry.unitNo}</span><span class="badge ${statusClass}">${statusLabel}</span></button>`;
+      })
+      .join('');
+    tenantUnitSuggestionsMenu.scrollTop = 0;
+    tenantUnitSuggestionsMenu.classList.remove('d-none');
+  }
+
+  function validateTenantUnitAvailability(shouldAlert){
+    if(!tenantUnitInput){
+      return true;
+    }
+
+    const tower = normalizeValue(tenantTowerInput ? tenantTowerInput.value : '');
+    const unit = normalizeValue(tenantUnitInput.value);
+    const matchedUnit = getTenantMatchedUnit();
+    const isOccupied = isTenantUnitOccupied(matchedUnit);
+    const hasTypedUnit = tower !== '' && unit !== '';
+    const isCompleteUnitSearch = unit.length >= 3;
+    const unitDoesNotExist = hasTypedUnit && isCompleteUnitSearch && !matchedUnit;
+    const selectedKey = matchedUnit
+      ? `${normalizeValue(matchedUnit.tower)}|${normalizeValue(matchedUnit.unitNo)}`
+      : '';
+    const currentKey = getTenantCurrentUnitKey();
+    const conflictsWithAnotherRecord = isOccupied && selectedKey !== '' && selectedKey !== currentKey;
+    const hasUnitConflict = unitDoesNotExist || conflictsWithAnotherRecord;
+    const message = unitDoesNotExist ? 'This unit does not exist.' : 'This unit is occupied.';
+
+    setInvalid(tenantUnitInput, hasUnitConflict, hasUnitConflict ? message : '');
+
+    const alertKey = unitDoesNotExist ? `missing|${tower}|${unit}` : selectedKey;
+    if(hasUnitConflict && shouldAlert){
+      tenantUnitInput.dataset.occupiedAlertShown = alertKey;
+    }
+
+    if(!hasUnitConflict){
+      tenantUnitInput.dataset.occupiedAlertShown = '';
+    }
+
+    return !hasUnitConflict;
+  }
+
   function getResidentStatus(item){
     const contractEnd = (item.contractEnd || '').trim();
     if(contractEnd === ''){
@@ -318,6 +457,7 @@ document.addEventListener('DOMContentLoaded', function(){
   // initial render using filters (no search)
   applyFilters();
   loadTenants();
+  loadUnits();
 
   tenantList.addEventListener('click', function(e){
     const viewBtn = e.target.closest('.view-btn');
@@ -931,6 +1071,8 @@ document.addEventListener('DOMContentLoaded', function(){
     const editModal = bootstrap.Modal.getOrCreateInstance(document.getElementById('editInfoModal'));
     editModal.show();
     clearValidation();
+    refreshTenantUnitSuggestions();
+    validateTenantUnitAvailability(false);
   }
 
   // pagination handlers
@@ -1001,10 +1143,23 @@ document.addEventListener('DOMContentLoaded', function(){
     if(!input) return;
     input.classList.toggle('is-invalid', !!invalid);
     const next = input.nextElementSibling;
-    if(next && next.classList.contains('invalid-feedback') && !next.classList.contains('field-error')){
-      if(invalid && message) next.textContent = message;
+    const siblingFeedback = next && next.classList.contains('invalid-feedback') && !next.classList.contains('field-error')
+      ? next
+      : null;
+    const wrappedFeedback = input.parentElement
+      ? Array.from(input.parentElement.children).find((element) => {
+        return element !== input && element.classList && element.classList.contains('invalid-feedback') && !element.classList.contains('field-error');
+      }) || null
+      : null;
+    const feedbackTarget = siblingFeedback || wrappedFeedback;
+
+    if(feedbackTarget){
+      if(invalid && message){
+        feedbackTarget.textContent = message;
+      }
       return;
     }
+
     let feedback = null;
     if(next && next.classList.contains('field-error')) feedback = next;
     if(invalid){
@@ -1024,7 +1179,9 @@ document.addEventListener('DOMContentLoaded', function(){
     const page1 = document.querySelector('.edit-page[data-page="1"]');
     const inputs = page1.querySelectorAll('input[required], select[required], textarea[required]');
     inputs.forEach(input => {
-      const shouldCheckRequired = !!isSubmit || input.dataset.touched === '1';
+      const shouldCheckRequired = input.id === 'teParking'
+        ? !!isSubmit
+        : (!!isSubmit || input.dataset.touched === '1');
       const empty = input.value.trim() === '';
       const invalid = shouldCheckRequired && empty;
       setInvalid(input, invalid, 'This field is required.');
@@ -1060,6 +1217,10 @@ document.addEventListener('DOMContentLoaded', function(){
       const badAcr = acr.value.trim() !== '' && !isValidTin(acr.value);
       setInvalid(acr, badAcr, 'ACR must be 12 digits in XXX-XXX-XXX-XXX format.');
       if(badAcr) isValid = false;
+    }
+
+    if(!validateTenantUnitAvailability(!!isSubmit)){
+      isValid = false;
     }
 
     const mobile = page1.querySelector('#teMobile');
@@ -1227,6 +1388,56 @@ document.addEventListener('DOMContentLoaded', function(){
       });
       input.dataset.idFormatBound = '1';
     });
+
+    if(tenantTowerInput && tenantTowerInput.dataset.unitSuggestionBound !== '1'){
+      tenantTowerInput.addEventListener('change', function(){
+        if(tenantUnitInput){
+          tenantUnitInput.dataset.touched = tenantUnitInput.value.trim() !== '' ? '1' : tenantUnitInput.dataset.touched || '0';
+        }
+        refreshTenantUnitSuggestions();
+        validateTenantUnitAvailability(false);
+        if(currentPage === 1){
+          validatePage1(false);
+        }
+      });
+      tenantTowerInput.dataset.unitSuggestionBound = '1';
+    }
+
+    if(tenantUnitInput && tenantUnitInput.dataset.unitSuggestionBound !== '1'){
+      tenantUnitInput.addEventListener('input', function(){
+        refreshTenantUnitSuggestions();
+        validateTenantUnitAvailability(true);
+      });
+      tenantUnitInput.addEventListener('focus', function(){
+        refreshTenantUnitSuggestions();
+      });
+      tenantUnitInput.addEventListener('change', function(){
+        this.dataset.touched = '1';
+        refreshTenantUnitSuggestions();
+        validateTenantUnitAvailability(true);
+      });
+      tenantUnitInput.addEventListener('blur', function(){
+        this.dataset.touched = '1';
+        window.setTimeout(hideTenantUnitSuggestions, 150);
+        validateTenantUnitAvailability(false);
+      });
+      tenantUnitInput.dataset.unitSuggestionBound = '1';
+    }
+
+    if(tenantUnitSuggestionsMenu && tenantUnitSuggestionsMenu.dataset.bound !== '1'){
+      tenantUnitSuggestionsMenu.addEventListener('mousedown', function(event){
+        const button = event.target.closest('[data-unit-value]');
+        if(!button || !tenantUnitInput){
+          return;
+        }
+
+        tenantUnitInput.value = button.dataset.unitValue || '';
+        tenantUnitInput.dataset.touched = '1';
+        hideTenantUnitSuggestions();
+        validateTenantUnitAvailability(true);
+      });
+      tenantUnitSuggestionsMenu.dataset.bound = '1';
+    }
   }
 
   // page numbers are display-only (not clickable)

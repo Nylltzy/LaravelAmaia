@@ -26,6 +26,10 @@ class AppServiceProvider extends ServiceProvider
             return;
         }
 
+        if (! Schema::hasColumn('users', 'role')) {
+            return;
+        }
+
         $defaultSuperAdminEmail = 'amaiastepsmandauerms@gmail.com';
         $superAdmin = User::where('email', $defaultSuperAdminEmail)->first();
 
