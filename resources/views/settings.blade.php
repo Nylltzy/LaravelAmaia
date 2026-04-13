@@ -93,12 +93,6 @@
       <div class="container-xl px-3 py-4">
   <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
     <h2 class="mb-0 fw-bold text-success"><i class="bi bi-gear me-2" aria-hidden="true"></i>Settings</h2>
-    <div class="d-flex align-items-center gap-2">
-      <span class="badge rounded-pill text-bg-success-subtle text-success-emphasis fw-semibold settings-role-badge">Super Admin</span>
-      <button type="button" class="btn btn-success settings-manage-admin-btn" data-bs-toggle="modal" data-bs-target="#manageAdminAccountsModal">
-        <i class="bi bi-people-fill me-2" aria-hidden="true"></i>Manage Admin Accounts
-      </button>
-    </div>
   </div>
 
   <div class="mb-4">
@@ -131,6 +125,31 @@
 
           <form method="POST" action="{{ route('settings.email.update') }}">
             @csrf
+
+            @php
+              $loggedInUserName = trim((string) (auth()->user()?->name ?? 'Admin'));
+              $nameParts = preg_split('/\s+/', $loggedInUserName, -1, PREG_SPLIT_NO_EMPTY) ?: [];
+              $firstName = $nameParts[0] ?? $loggedInUserName;
+              $lastName = $nameParts[count($nameParts) - 1] ?? '';
+              $currentUserNamePreview = count($nameParts) > 1 ? "{$firstName} {$lastName}" : $firstName;
+            @endphp
+
+            <div class="mb-3">
+              <label for="current_user_name" class="form-label text-muted small fw-semibold">Current User Name</label>
+              <div class="input-group">
+                <input
+                  type="text"
+                  id="current_user_name"
+                  class="form-control bg-light border-0"
+                  value="{{ $currentUserNamePreview }}"
+                  disabled
+                  readonly
+                />
+                <span class="input-group-text bg-light border-0 text-muted">
+                  <i class="bi bi-person-fill" aria-hidden="true"></i>
+                </span>
+              </div>
+            </div>
 
             <div class="mb-3">
               <label for="current_email" class="form-label text-muted small fw-semibold">Current Email</label>
@@ -171,9 +190,62 @@
 
             <div class="d-flex gap-2 text-muted small mt-3">
               <i class="bi bi-info-circle" aria-hidden="true"></i>
-              <div>Changing your email requires verification. A confirmation link will be sent to the new address.</div>
+              <div>Changing your email requires verification. A 6-digit code will be sent to the new address.</div>
             </div>
           </form>
+
+          @if ($pendingEmailChange)
+            <div class="modal fade" id="emailVerificationModal" tabindex="-1" aria-labelledby="emailVerificationModalLabel" aria-hidden="true">
+              <div class="modal-dialog modal-dialog-centered">
+                <div class="modal-content rounded-4">
+                  <div class="modal-header border-0">
+                    <h5 class="modal-title" id="emailVerificationModalLabel">Verify Email Change</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                  </div>
+                  <div class="modal-body">
+                    <p class="text-muted">A verification code was sent to <strong>{{ $pendingEmailChange->new_email }}</strong>. Enter the 6-digit code below to confirm the change.</p>
+
+                    <form method="POST" action="{{ route('settings.email.verify') }}">
+                      @csrf
+
+                      <div class="mb-3">
+                        <label for="verification_code" class="form-label text-muted small fw-semibold">Verification Code</label>
+                        <input
+                          type="text"
+                          inputmode="numeric"
+                          pattern="\d{6}"
+                          maxlength="6"
+                          id="verification_code"
+                          name="code"
+                          class="form-control bg-light border-0 @error('code') is-invalid @enderror"
+                          value="{{ old('code') }}"
+                          placeholder="Enter 6-digit code"
+                          required
+                          oninput="this.value = this.value.replace(/\D/g, '').slice(0, 6);"
+                        />
+                        @error('code')
+                          <div class="invalid-feedback">{{ $message }}</div>
+                        @enderror
+                      </div>
+
+                      <button type="submit" class="btn btn-success w-100 py-2 fw-semibold text-uppercase">
+                        Verify Email Change
+                      </button>
+                    </form>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            @if (session('email_verification_sent') || $errors->has('code') || old('code'))
+              <script>
+                document.addEventListener('DOMContentLoaded', function () {
+                  var emailModal = new bootstrap.Modal(document.getElementById('emailVerificationModal'));
+                  emailModal.show();
+                });
+              </script>
+            @endif
+          @endif
         </div>
       </div>
     </div>
@@ -272,22 +344,15 @@
       </div>
     </div>
   </div>
-</div>
-    </main>
-  </div>
-    <div class="modal fade" id="manageAdminAccountsModal" tabindex="-1" aria-labelledby="manageAdminAccountsLabel" aria-hidden="true">
-    <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
-      <div class="modal-content admin-accounts-modal">
-        <div class="modal-header border-0 pb-0">
-          <div>
-            <h3 class="modal-title fw-bold mb-2" id="manageAdminAccountsLabel">Admin Accounts &amp; Access</h3>
-            <p class="text-muted mb-0">Securely manage your administrative team and define granular permissions for the entire estate ecosystem.</p>
-          </div>
-          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-        </div>
-        <div class="modal-body pt-4">
+  <div class="row g-4 mt-4">
+    <div class="col-12">
+      <div class="card border-0 shadow-sm rounded-4 h-100 admin-accounts-card">
+        <div class="card-body p-4">
           <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3">
-            <h5 class="mb-0 fw-semibold">Active Personnel</h5>
+            <div>
+              <h3 class="fw-bold mb-1">Admin Accounts &amp; Access</h3>
+              <p class="text-muted mb-0">Securely manage your administrative team and define granular permissions for the entire estate ecosystem.</p>
+            </div>
             <div class="d-flex flex-wrap align-items-center gap-2">
               <button type="button" class="btn btn-success admin-accounts-add-btn" data-bs-toggle="collapse" data-bs-target="#adminAccountCreatePanel" aria-expanded="false" aria-controls="adminAccountCreatePanel">
                 <i class="bi bi-person-plus-fill me-2" aria-hidden="true"></i>Add New Account
@@ -413,23 +478,10 @@
       </div>
     </div>
   </div>
+    </main>
+  </div>
 <script src="{{ asset('bootstrap_v5.3.8/js/bootstrap.bundle.min.js') }}"></script>
   <script src="{{ asset('js/sidebar.js') }}"></script>
   <script src="{{ asset('js/settings.js') }}"></script>
 </body>
 </html>
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-

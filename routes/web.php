@@ -313,6 +313,7 @@ Route::middleware('auth')->group(function () use ($mapOwnerForPrint, $mapTenantF
 
     Route::get('/settings', [SettingsController::class, 'index'])->name('settings.index');
     Route::post('/settings/email', [SettingsController::class, 'updateEmail'])->name('settings.email.update');
+    Route::post('/settings/email/verify', [SettingsController::class, 'verifyEmailChange'])->name('settings.email.verify');
     Route::post('/settings/password', [SettingsController::class, 'updatePassword'])->name('settings.password.update');
 
     // API endpoints used by web forms
