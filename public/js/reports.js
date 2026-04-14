@@ -5,6 +5,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const searchInput = document.getElementById('report-search');
   const categorySelect = document.getElementById('report-category');
   const residentSelect = document.getElementById('report-resident');
+  const statusSelect = document.getElementById('report-status');
   const tableBody = document.getElementById('reports-table-body');
   const uploadBtn = document.getElementById('uploadBtn');
 
@@ -478,11 +479,13 @@ document.addEventListener('DOMContentLoaded', () => {
     const query = normalizeText(searchInput?.value || '');
     const category = categorySelect?.value || 'all';
     const residentType = residentSelect?.value || 'all';
+    const status = statusSelect?.value || 'all';
     const haystack = `${formatUnitLabel(entry)} ${entry.residentName} ${entry.residentType}`.toLowerCase();
 
     return (!query || haystack.includes(query))
       && (category === 'all' || entry.category === category)
-      && (residentType === 'all' || entry.residentType.toLowerCase() === residentType);
+      && (residentType === 'all' || entry.residentType.toLowerCase() === residentType)
+      && (status === 'all' || (status === 'active' ? !entry.isPastTenant : entry.isPastTenant));
   }
 
   function getStatusBadge(entry) {
@@ -563,6 +566,7 @@ document.addEventListener('DOMContentLoaded', () => {
   searchInput?.addEventListener('input', renderRows);
   categorySelect?.addEventListener('change', renderRows);
   residentSelect?.addEventListener('change', renderRows);
+  statusSelect?.addEventListener('change', renderRows);
   uploadBtn?.addEventListener('click', openUploadModal);
 
   uploadTowerSelect?.addEventListener('change', () => {

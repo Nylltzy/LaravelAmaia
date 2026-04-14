@@ -128,6 +128,14 @@
                   <option value="tenant">Tenant</option>
                 </select>
               </div>
+              <div class="filter-col">
+                <label for="report-status" class="form-label text-muted small fw-semibold">Status</label>
+                <select class="form-select" id="report-status">
+                  <option value="all">All Statuses</option>
+                  <option value="active">Active</option>
+                  <option value="inactive">Inactive</option>
+                </select>
+              </div>
               <div class="ms-auto">
                 <button class="btn btn-success d-flex align-items-center gap-2 px-3" type="button" id="uploadBtn">
                   <i class="bi bi-upload"></i><span>Upload</span>
