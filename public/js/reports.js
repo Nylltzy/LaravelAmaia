@@ -34,6 +34,63 @@ document.addEventListener('DOMContentLoaded', () => {
     return (value || '').trim().toLowerCase();
   }
 
+  function getQueryParam(key) {
+    return new URLSearchParams(window.location.search).get(key) || '';
+  }
+
+  function findResidentFromQueryParams() {
+    const residentId = getQueryParam('residentId');
+    const residentType = getQueryParam('residentType');
+    const residentName = getQueryParam('residentName');
+    const tower = getQueryParam('tower');
+    const unit = getQueryParam('unit');
+
+    if (residentId && residentType) {
+      const exact = reportData.find(
+        (entry) => String(entry.residentId) === String(residentId) && entry.residentType === residentType
+      );
+      if (exact) {
+        return exact;
+      }
+    }
+
+    return reportData.find((entry) => {
+      if (residentType && entry.residentType !== residentType) {
+        return false;
+      }
+
+      if (tower && String(entry.towerNumber) !== tower) {
+        return false;
+      }
+
+      if (unit && String(entry.unitNumber) !== unit) {
+        return false;
+      }
+
+      if (residentName && normalizeText(entry.residentName) !== normalizeText(residentName)) {
+        return false;
+      }
+
+      return true;
+    });
+  }
+
+  function openUploadFromQuery() {
+    if (getQueryParam('openUpload') !== '1') {
+      return;
+    }
+
+    const resident = findResidentFromQueryParams();
+    if (!resident) {
+      return;
+    }
+
+    const idx = reportData.findIndex((entry) => entry.id === resident.id);
+    if (idx >= 0) {
+      openAddDocumentsModal(resident, idx);
+    }
+  }
+
   function formatUnitLabel(entry) {
     if (entry.towerNumber) {
       return `${entry.towerNumber} - ${entry.unitNumber}`;
@@ -428,6 +485,14 @@ document.addEventListener('DOMContentLoaded', () => {
       && (residentType === 'all' || entry.residentType.toLowerCase() === residentType);
   }
 
+  function getStatusBadge(entry) {
+    const isActive = !entry.isPastTenant;
+    const status = isActive ? 'Active' : 'Inactive';
+    const badgeClass = isActive ? 'text-bg-success' : 'text-bg-secondary';
+
+    return `<span class="badge rounded-pill ${badgeClass}">${status}</span>`;
+  }
+
   function renderRows() {
     if (!tableBody) {
       return;
@@ -436,7 +501,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const filtered = reportData.filter(matchesFilters);
 
     if (!filtered.length) {
-      tableBody.innerHTML = '<tr><td colspan="4" class="text-center text-muted py-4">No reports found.</td></tr>';
+      tableBody.innerHTML = '<tr><td colspan="5" class="text-center text-muted py-4">No reports found.</td></tr>';
       return;
     }
 
@@ -445,15 +510,13 @@ document.addEventListener('DOMContentLoaded', () => {
         const idx = reportData.findIndex((item) => item.id === entry.id);
 
         return `
-          <tr>
+          <tr class="align-middle">
             <td class="fw-semibold">${formatUnitLabel(entry)}</td>
-            <td>
-              ${entry.residentName}
-              ${entry.isPastTenant ? '<span class="badge bg-warning text-dark ms-2">Past occupant</span>' : ''}
-            </td>
+            <td>${entry.residentName}</td>
             <td>${entry.residentType}</td>
-            <td class="text-end">
-              <div class="d-inline-flex gap-2">
+            <td class="text-center">${getStatusBadge(entry)}</td>
+            <td class="text-end align-middle">
+              <div class="d-inline-flex gap-2 align-items-center justify-content-end">
                 <button type="button" class="btn btn-sm btn-outline-primary view-btn" data-idx="${idx}" title="View"><i class="bi bi-eye"></i></button>
                 <button type="button" class="btn btn-sm btn-outline-success add-btn" data-idx="${idx}" title="Add documents"><i class="bi bi-plus-lg"></i></button>
               </div>
@@ -615,4 +678,5 @@ document.addEventListener('DOMContentLoaded', () => {
   populateUnitOptions('');
   populateNameOptions();
   renderRows();
+  openUploadFromQuery();
 });

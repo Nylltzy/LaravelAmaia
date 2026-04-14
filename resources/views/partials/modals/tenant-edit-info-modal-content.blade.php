@@ -41,6 +41,18 @@
                     <input type="date" id="teContractEnd" name="contractEnd" class="form-control">
                   </div>
                 </div>
+                <div id="teHistoricalDocsPanel" class="border rounded p-3 mt-3 d-none">
+                  <div class="alert alert-warning mb-3">
+                    <div class="mb-1">This contract end date is before today, so this occupant is treated as historical. Upload documents for the historical record below.</div>
+                  </div>
+                  <div class="mb-3">
+                    <label for="teHistoricalDocsFiles" class="form-label">Documents</label>
+                    <input type="file" id="teHistoricalDocsFiles" class="form-control" multiple />
+                    <div class="form-text">Upload PDF or image files for historical documents.</div>
+                  </div>
+                  <div id="teHistoricalDocsError" class="mb-2"></div>
+                  <button type="button" class="btn btn-success btn-sm" id="teHistoricalDocsUploadBtn">Upload Historical Documents</button>
+                </div>
               </div>
               <hr/><h6>Resident's Data</h6>
               <div class="mb-3">

@@ -17,8 +17,19 @@ document.addEventListener('DOMContentLoaded', function(){
   const contractEndUnitEl = document.getElementById('editUnit');
   const contractEndInputEl = document.getElementById('editContractEnd');
   const contractEndSaveBtn = document.getElementById('saveChangesBtn');
+  const historicalDocsPanel = document.getElementById('historicalDocsPanel');
+  const historicalDocsFiles = document.getElementById('historicalDocsFiles');
+  const historicalDocsUploadBtn = document.getElementById('historicalDocsUploadBtn');
+  const historicalDocsError = document.getElementById('historicalDocsError');
+  const teContractEndInputEl = getEditModalField('teContractEnd');
+  const teHistoricalDocsPanel = getEditModalField('teHistoricalDocsPanel');
+  const teHistoricalDocsFiles = getEditModalField('teHistoricalDocsFiles');
+  const teHistoricalDocsUploadBtn = getEditModalField('teHistoricalDocsUploadBtn');
+  const teHistoricalDocsError = getEditModalField('teHistoricalDocsError');
   let hasOpenedFromNotification = false;
   let contractEndTenantId = null;
+  let contractEndTenant = null;
+  let teUploadTenantId = null;
 
   function getEditModalField(id){
     return editInfoModalEl ? editInfoModalEl.querySelector('#' + id) : null;
@@ -130,6 +141,7 @@ document.addEventListener('DOMContentLoaded', function(){
     }
 
     contractEndTenantId = tenantId;
+    contractEndTenant = tenant;
 
     const tenantName = tenant.name || [tenant.title, tenant.first, tenant.middle, tenant.last].filter(Boolean).join(' ') || '-';
 
@@ -150,6 +162,7 @@ document.addEventListener('DOMContentLoaded', function(){
       } else {
         contractEndInputEl.removeAttribute('min');
       }
+      updateHistoricalDocsPanel(historicalDocsPanel, historicalDocsError, contractEndInputEl.value, tenantId);
     }
 
     const modal = bootstrap.Modal.getOrCreateInstance(contractEndModalEl);
@@ -157,6 +170,122 @@ document.addEventListener('DOMContentLoaded', function(){
 
     if(contractEndInputEl){
       contractEndInputEl.focus();
+    }
+  }
+
+  function isDateBeforeToday(value){
+    if(!value){
+      return false;
+    }
+    const selected = new Date(value + 'T00:00:00');
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    return selected < today;
+  }
+
+  function getTenantFullName(tenant){
+    if(!tenant){
+      return '';
+    }
+
+    return [tenant.name, tenant.title, tenant.first, tenant.middle, tenant.last]
+      .filter(Boolean)
+      .join(' ')
+      .trim();
+  }
+
+  function toggleVisibility(element, show){
+    if(!element){
+      return;
+    }
+
+    element.classList.toggle('d-none', !show);
+  }
+
+  function clearUploadError(errorEl){
+    if(!errorEl){
+      return;
+    }
+
+    errorEl.innerHTML = '';
+  }
+
+  function setUploadButtonState(button, isLoading){
+    if(!button){
+      return;
+    }
+
+    button.disabled = isLoading;
+    button.textContent = isLoading ? 'Uploading...' : 'Upload Historical Documents';
+  }
+
+  async function uploadHistoricalDocuments({residentId, tower, unit, residentName, files, errorEl, submitBtn}){
+    if(!files || !files.length){
+      if(errorEl){
+        errorEl.innerHTML = '<div class="alert alert-danger mb-0">Please select at least one document to upload.</div>';
+      }
+      return;
+    }
+
+    const formData = new FormData();
+    formData.append('residentId', String(residentId));
+    formData.append('residentType', 'Tenant');
+    formData.append('tower', tower || '');
+    formData.append('unit', unit || '');
+    formData.append('residentName', residentName || '');
+    files.forEach((file) => {
+      formData.append('documents[]', file);
+    });
+
+    try{
+      setUploadButtonState(submitBtn, true);
+      if(errorEl){
+        clearUploadError(errorEl);
+      }
+
+      const response = await fetch('/api/report-documents', {
+        method: 'POST',
+        headers: {
+          'X-CSRF-TOKEN': csrfToken,
+        },
+        credentials: 'same-origin',
+        body: formData,
+      });
+
+      const payload = await response.json().catch(() => null);
+      if(!response.ok){
+        const message = payload && payload.message ? payload.message : 'Unable to upload documents.';
+        throw new Error(message);
+      }
+
+      if(errorEl){
+        errorEl.innerHTML = '<div class="alert alert-success mb-0">Historical documents uploaded successfully.</div>';
+      }
+
+      if(historicalDocsFiles){
+        historicalDocsFiles.value = '';
+      }
+      if(teHistoricalDocsFiles){
+        teHistoricalDocsFiles.value = '';
+      }
+    } catch(error){
+      if(errorEl){
+        errorEl.innerHTML = `<div class="alert alert-danger mb-0">${error.message || 'Unable to upload documents.'}</div>`;
+      }
+    } finally {
+      setUploadButtonState(submitBtn, false);
+    }
+  }
+
+  function updateHistoricalDocsPanel(panel, errorEl, value, tenantId){
+    if(!panel){
+      return;
+    }
+
+    const shouldShow = isDateBeforeToday(value) && tenantId !== null;
+    toggleVisibility(panel, shouldShow);
+    if(!shouldShow && errorEl){
+      clearUploadError(errorEl);
     }
   }
 
@@ -224,6 +353,59 @@ document.addEventListener('DOMContentLoaded', function(){
     }
   }
 
+  if(contractEndInputEl){
+    contractEndInputEl.addEventListener('input', function(){
+      updateHistoricalDocsPanel(historicalDocsPanel, historicalDocsError, contractEndInputEl.value, contractEndTenantId);
+    });
+  }
+
+  if(historicalDocsUploadBtn){
+    historicalDocsUploadBtn.addEventListener('click', function(){
+      if(contractEndTenantId === null || !contractEndTenant){
+        return;
+      }
+
+      uploadHistoricalDocuments({
+        residentId: contractEndTenantId,
+        tower: contractEndTenant.tower || '',
+        unit: contractEndTenant.unit || '',
+        residentName: getTenantFullName(contractEndTenant),
+        files: Array.from(historicalDocsFiles?.files || []),
+        errorEl: historicalDocsError,
+        submitBtn: historicalDocsUploadBtn,
+      });
+    });
+  }
+
+  if(teContractEndInputEl){
+    teContractEndInputEl.addEventListener('input', function(){
+      updateHistoricalDocsPanel(teHistoricalDocsPanel, teHistoricalDocsError, teContractEndInputEl.value, teUploadTenantId);
+    });
+  }
+
+  if(teHistoricalDocsUploadBtn){
+    teHistoricalDocsUploadBtn.addEventListener('click', function(){
+      const existingTenant = editModalIndex >= 0 ? tenantRecords[editModalIndex] : null;
+      const tenantId = existingTenant ? Number(existingTenant.id) : teUploadTenantId;
+      if(tenantId === null || tenantId <= 0 || !existingTenant){
+        if(teHistoricalDocsError){
+          teHistoricalDocsError.innerHTML = '<div class="alert alert-danger mb-0">Save or load an existing tenant before uploading historical documents.</div>';
+        }
+        return;
+      }
+
+      uploadHistoricalDocuments({
+        residentId: tenantId,
+        tower: existingTenant.tower || '',
+        unit: existingTenant.unit || '',
+        residentName: getTenantFullName(existingTenant),
+        files: Array.from(teHistoricalDocsFiles?.files || []),
+        errorEl: teHistoricalDocsError,
+        submitBtn: teHistoricalDocsUploadBtn,
+      });
+    });
+  }
+
   if(contractEndSaveBtn){
     contractEndSaveBtn.addEventListener('click', function(){
       saveContractEndUpdate();
@@ -233,9 +415,33 @@ document.addEventListener('DOMContentLoaded', function(){
   if(contractEndModalEl){
     contractEndModalEl.addEventListener('hidden.bs.modal', function(){
       contractEndTenantId = null;
+      contractEndTenant = null;
       if(contractEndInputEl){
         contractEndInputEl.value = '';
         contractEndInputEl.removeAttribute('min');
+      }
+      if(historicalDocsPanel){
+        toggleVisibility(historicalDocsPanel, false);
+      }
+      if(historicalDocsError){
+        clearUploadError(historicalDocsError);
+      }
+      if(historicalDocsFiles){
+        historicalDocsFiles.value = '';
+      }
+    });
+  }
+
+  if(editInfoModalEl){
+    editInfoModalEl.addEventListener('hidden.bs.modal', function(){
+      if(teHistoricalDocsPanel){
+        toggleVisibility(teHistoricalDocsPanel, false);
+      }
+      if(teHistoricalDocsError){
+        clearUploadError(teHistoricalDocsError);
+      }
+      if(teHistoricalDocsFiles){
+        teHistoricalDocsFiles.value = '';
       }
     });
   }
@@ -1001,6 +1207,8 @@ document.addEventListener('DOMContentLoaded', function(){
     setVal('teParking', tenant.parking);
     setVal('teContractStart', tenant.contractStart);
     setVal('teContractEnd', tenant.contractEnd);
+    teUploadTenantId = Number(tenant.id || 0) > 0 ? Number(tenant.id) : null;
+    updateHistoricalDocsPanel(teHistoricalDocsPanel, teHistoricalDocsError, tenant.contractEnd || '', teUploadTenantId);
     setVal('teTitle', tenant.title);
     setVal('teLast', tenant.last || tenant.name);
     setVal('teFirst', tenant.first);

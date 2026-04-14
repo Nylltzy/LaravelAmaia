@@ -19,6 +19,30 @@
   font-weight: 600; 
 }
 
+.status-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 96px;
+  padding: 0.35rem 0.8rem;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  text-transform: capitalize;
+}
+
+.status-badge.badge {
+  color: #fff;
+}
+
+.status-badge.bg-secondary {
+  background-color: #6c757d !important;
+}
+
+.status-badge.bg-success {
+  background-color: #198754 !important;
+}
+
 .form-label { 
   margin-bottom: 6px; 
 }

@@ -41,7 +41,8 @@
       <a class="sidebar-link" href="/tenant"><i class="bi bi-people"></i><span>Tenants</span></a>
       <a class="sidebar-link" href="/owner"><i class="bi bi-person-badge"></i><span>Owners</span></a>
       <a class="sidebar-link" href="/units"><i class="bi bi-building"></i><span>Units</span></a>
-      <a class="sidebar-link" href="{{ route('reports.index') }}"><i class="bi bi-file-earmark-text"></i><span>Reports</span></a>        <a class="sidebar-link" href="{{ route('pastoccupants.index') }}"><i class="bi bi-clock-history"></i><span>Past Occupants</span></a>
+      <a class="sidebar-link" href="{{ route('reports.index') }}"><i class="bi bi-file-earmark-text"></i><span>Reports</span></a>
+      <a class="sidebar-link" href="{{ route('pastoccupants.index') }}"><i class="bi bi-clock-history"></i><span>Past Occupants</span></a>
     </nav>
     </div>
   </div>
@@ -54,7 +55,8 @@
       <a class="sidebar-link" href="/tenant"><i class="bi bi-people"></i><span>Tenants</span></a>
       <a class="sidebar-link" href="/owner"><i class="bi bi-person-badge"></i><span>Owners</span></a>
       <a class="sidebar-link" href="/units"><i class="bi bi-building"></i><span>Units</span></a>
-      <a class="sidebar-link" href="{{ route('reports.index') }}"><i class="bi bi-file-earmark-text"></i><span>Reports</span></a>        <a class="sidebar-link" href="{{ route('pastoccupants.index') }}"><i class="bi bi-clock-history"></i><span>Past Occupants</span></a>
+      <a class="sidebar-link" href="{{ route('reports.index') }}"><i class="bi bi-file-earmark-text"></i><span>Reports</span></a>
+      <a class="sidebar-link" href="{{ route('pastoccupants.index') }}"><i class="bi bi-clock-history"></i><span>Past Occupants</span></a>
     </nav>
       <div class="sidebar-account dropdown dropup mt-auto">
         <button
@@ -271,6 +273,18 @@
             <label for="editContractEnd" class="form-label fw-bold">Contract End:</label>
             <input type="date" id="editContractEnd" class="form-control" required>
           </div>
+          <div id="historicalDocsPanel" class="border rounded p-3 mb-3 d-none">
+            <div class="alert alert-warning mb-3">
+              <div class="mb-1">This contract end date is before today, so this occupant is treated as historical. Upload documents for the historical record below.</div>
+            </div>
+            <div class="mb-3">
+              <label for="historicalDocsFiles" class="form-label">Documents</label>
+              <input type="file" id="historicalDocsFiles" class="form-control" multiple />
+              <div class="form-text">Upload PDF or image files for historical documents.</div>
+            </div>
+            <div id="historicalDocsError" class="mb-2"></div>
+            <button type="button" class="btn btn-success btn-sm" id="historicalDocsUploadBtn">Upload Historical Documents</button>
+          </div>
         </div>
         <div class="modal-footer">
           <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
@@ -292,7 +306,6 @@
 
 </body>
 </html>
-
 
 
 
