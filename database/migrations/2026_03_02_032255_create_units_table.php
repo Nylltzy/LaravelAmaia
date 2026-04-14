@@ -10,7 +10,7 @@ return new class extends Migration {
             $table->id();
             $table->string('tower', 20);
             $table->string('unit_no', 20);
-            $table->enum('status', ['Occupied', 'Vacant', 'Maintenance'])->default('Vacant');
+            $table->enum('status', ['Occupied', 'Vacant'])->default('Vacant');
             $table->timestamps();
 
             $table->unique(['tower', 'unit_no']);
