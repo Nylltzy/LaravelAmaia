@@ -8,6 +8,7 @@ document.addEventListener('DOMContentLoaded', function(){
   const unitSearch = document.getElementById('unitSearch');
   const unitSearchBtn = document.getElementById('unitSearchBtn');
   const towerFilter = document.getElementById('towerFilter');
+  const statusFilter = document.getElementById('statusFilter');
   const addTower = document.getElementById('addTower');
   const addUnitInput = document.getElementById('addUnit');
   const addUnitSuggestions = document.getElementById('addUnitSuggestions');
@@ -114,19 +115,21 @@ document.addEventListener('DOMContentLoaded', function(){
     }, []);
   }
 
-  function getFilteredUnitRecords(){
+  function getFilteredUnitRecords(includeStatusFilter = true){
     const searchTerm = (unitSearch?.value || '').trim().toLowerCase();
     const selectedTower = (towerFilter?.value || '').trim();
+    const selectedStatus = (statusFilter?.value || '').trim();
 
     return unitRecords.filter(function (item) {
       const matchesTower = !selectedTower || item.tower === selectedTower;
+      const matchesStatus = !includeStatusFilter || !selectedStatus || item.status === selectedStatus;
       const matchesSearch = !searchTerm
         || (item.unitNo || '').toLowerCase().includes(searchTerm)
         || (item.tower || '').toLowerCase().includes(searchTerm)
         || (item.owner || '').toLowerCase().includes(searchTerm)
         || (item.tenant || '').toLowerCase().includes(searchTerm);
 
-      return matchesTower && matchesSearch;
+      return matchesTower && matchesStatus && matchesSearch;
     });
   }
 
@@ -191,8 +194,8 @@ document.addEventListener('DOMContentLoaded', function(){
   // Render table rows with action buttons
   function renderTableRows(){
     tbody.innerHTML = '';
-    const filteredRecords = getFilteredUnitRecords();
-    updateOverviewCards(filteredRecords);
+    const filteredRecords = getFilteredUnitRecords(true);
+    updateOverviewCards(getFilteredUnitRecords(false));
     const unitPages = buildUnitPages(filteredRecords);
     const totalPages = Math.max(1, unitPages.length);
 
@@ -401,6 +404,13 @@ document.addEventListener('DOMContentLoaded', function(){
 
   if (towerFilter) {
     towerFilter.addEventListener('change', function () {
+      currentPage = 1;
+      renderTableRows();
+    });
+  }
+
+  if (statusFilter) {
+    statusFilter.addEventListener('change', function () {
       currentPage = 1;
       renderTableRows();
     });

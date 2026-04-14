@@ -109,6 +109,15 @@
                 <option value="Tower 2">Tower 2</option>
               </select>
             </div>
+            <div class="unit-status-filter">
+              <label for="statusFilter" class="visually-hidden">Filter by status</label>
+              <select id="statusFilter" class="form-select" aria-label="Filter by status">
+                <option value="">All Statuses</option>
+                <option value="Occupied">Occupied</option>
+                <option value="Vacant">Vacant</option>
+                <option value="Under Maintenance">Under Maintenance</option>
+              </select>
+            </div>
             <button class="btn btn-success text-nowrap" type="button" data-bs-toggle="modal" data-bs-target="#addUnitModal">
               <i class="bi bi-plus-circle me-1"></i>Add Unit
             </button>
@@ -466,7 +475,6 @@
   <script src="{{ asset('js/units.js') }}"></script>
 </body>
 </html>
-
 
 
 

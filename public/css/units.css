@@ -33,6 +33,11 @@
   flex: 0 0 170px;
 }
 
+.unit-status-filter {
+  width: 210px;
+  flex: 0 0 210px;
+}
+
 .unit-actions {
   white-space: nowrap;
 }
@@ -179,6 +184,11 @@
 
 @media (max-width: 767.98px) {
   .unit-tower-filter {
+    width: 100%;
+    flex: 1 1 100%;
+  }
+
+  .unit-status-filter {
     width: 100%;
     flex: 1 1 100%;
   }
