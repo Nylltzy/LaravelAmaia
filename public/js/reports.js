@@ -25,6 +25,8 @@ document.addEventListener('DOMContentLoaded', () => {
   const uploadRole = document.getElementById('uploadRole');
   const uploadDocs = document.getElementById('uploadDocs');
   const uploadError = document.getElementById('uploadError');
+  const uploadSubmitButton = uploadForm?.querySelector('button[type="submit"]');
+  const uploadSubmitDefaultHtml = uploadSubmitButton?.innerHTML || 'Upload';
 
   let uploadMode = { type: 'new', targetIndex: null };
 
@@ -108,6 +110,17 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     uploadError.innerHTML = '';
+  }
+
+  function setUploadSubmitLoading(isLoading) {
+    if (!uploadSubmitButton) {
+      return;
+    }
+
+    uploadSubmitButton.disabled = isLoading;
+    uploadSubmitButton.innerHTML = isLoading
+      ? '<span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>Uploading...'
+      : uploadSubmitDefaultHtml;
   }
 
   function populateTowerOptions() {
@@ -224,6 +237,7 @@ document.addEventListener('DOMContentLoaded', () => {
     uploadForm?.reset();
     clearUploadError();
     clearSelectedResident();
+    setUploadSubmitLoading(false);
 
     if (uploadTowerSelect) {
       uploadTowerSelect.disabled = false;
@@ -389,11 +403,15 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     renderDocs(entry.documents || [], docsList);
-    renderHistory(entry.history || [], historyList);
+    renderHistory(entry.history && entry.history.length ? entry.history : entry.isPastTenant ? [entry] : [], historyList);
 
-    const tabTrigger = document.getElementById('reports-current-tab');
-    if (tabTrigger) {
-      bootstrap.Tab.getOrCreateInstance(tabTrigger).show();
+    const currentTabTrigger = document.getElementById('reports-current-tab');
+    const historyTabTrigger = document.getElementById('reports-history-tab');
+
+    if (entry.isPastTenant && historyTabTrigger) {
+      bootstrap.Tab.getOrCreateInstance(historyTabTrigger).show();
+    } else if (currentTabTrigger) {
+      bootstrap.Tab.getOrCreateInstance(currentTabTrigger).show();
     }
 
     bootstrap.Modal.getOrCreateInstance(modalEl).show();
@@ -429,7 +447,10 @@ document.addEventListener('DOMContentLoaded', () => {
         return `
           <tr>
             <td class="fw-semibold">${formatUnitLabel(entry)}</td>
-            <td>${entry.residentName}</td>
+            <td>
+              ${entry.residentName}
+              ${entry.isPastTenant ? '<span class="badge bg-warning text-dark ms-2">Past occupant</span>' : ''}
+            </td>
             <td>${entry.residentType}</td>
             <td class="text-end">
               <div class="d-inline-flex gap-2">
@@ -542,17 +563,20 @@ document.addEventListener('DOMContentLoaded', () => {
   uploadForm?.addEventListener('submit', async (event) => {
     event.preventDefault();
     clearUploadError();
+    setUploadSubmitLoading(true);
 
     const resident = findResidentByCurrentFields();
 
     if (!resident) {
       showUploadError('Please select a valid resident so the information can be filled automatically.');
+      setUploadSubmitLoading(false);
       return;
     }
 
     const files = Array.from(uploadDocs?.files || []);
     if (!files.length) {
       showUploadError('Please upload at least one document.');
+      setUploadSubmitLoading(false);
       return;
     }
 
@@ -582,6 +606,8 @@ document.addEventListener('DOMContentLoaded', () => {
       bootstrap.Modal.getOrCreateInstance(uploadModalEl).hide();
     } catch (error) {
       showUploadError(error.message || 'Unable to upload report documents.');
+    } finally {
+      setUploadSubmitLoading(false);
     }
   });
 

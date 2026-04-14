@@ -9,7 +9,7 @@
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css" />
   <link rel="stylesheet" href="{{ asset('css/navbar.css') }}" />
   <link rel="stylesheet" href="{{ asset('css/sidebar.css') }}" />
-<link rel="icon" type="image/x-icon" href="{{ asset('static/amaia_logo.png') }}">
+  <link rel="icon" type="image/x-icon" href="{{ asset('static/amaia_logo.png') }}">
   <link rel="stylesheet" href="{{ asset('css/reports.css') }}" />
 </head>
 <body class="bg-light">
@@ -42,6 +42,7 @@
         <a class="sidebar-link" href="/owner"><i class="bi bi-person-badge"></i><span>Owners</span></a>
         <a class="sidebar-link" href="/units"><i class="bi bi-building"></i><span>Units</span></a>
         <a class="sidebar-link active" href="{{ route('reports.index') }}"><i class="bi bi-file-earmark-text"></i><span>Reports</span></a>
+        <a class="sidebar-link" href="{{ route('pastoccupants.index') }}"><i class="bi bi-clock-history"></i><span>Past Occupants</span></a>
       </nav>
     </div>
   </div>
@@ -55,6 +56,7 @@
         <a class="sidebar-link" href="/owner"><i class="bi bi-person-badge"></i><span>Owners</span></a>
         <a class="sidebar-link" href="/units"><i class="bi bi-building"></i><span>Units</span></a>
         <a class="sidebar-link active" href="{{ route('reports.index') }}"><i class="bi bi-file-earmark-text"></i><span>Reports</span></a>
+        <a class="sidebar-link" href="{{ route('pastoccupants.index') }}"><i class="bi bi-clock-history"></i><span>Past Occupants</span></a>
       </nav>
       <div class="sidebar-account dropdown dropup mt-auto">
         <button

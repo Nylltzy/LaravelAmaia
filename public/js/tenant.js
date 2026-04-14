@@ -535,6 +535,7 @@ document.addEventListener('DOMContentLoaded', function(){
   // wire tower and sort selects
   const towerSelect = document.getElementById('towerFilter');
   const sortSelect = document.getElementById('sortOrder');
+
   if(towerSelect) towerSelect.addEventListener('change', applyFilters);
   if(sortSelect) sortSelect.addEventListener('change', applyFilters);
 
