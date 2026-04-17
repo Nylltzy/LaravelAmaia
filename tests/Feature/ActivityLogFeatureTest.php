@@ -43,7 +43,7 @@ class ActivityLogFeatureTest extends TestCase
             ->get('/dashboard')
             ->assertOk()
             ->assertSee('Recent Activity')
-            ->assertSee('Showing 3 visible · 8 total events')
+            ->assertSee('Showing 3 visible &middot; 8 total events', false)
             ->assertSee('View more');
     }
 

@@ -81,15 +81,15 @@ class NotificationModuleTest extends TestCase
             $user = User::factory()->create();
 
             $tenant = Tenant::query()->create([
-                'tower' => 'Tower 2',
-                'unit_label' => '202',
+                'tower' => 'Tower Z',
+                'unit_label' => '999',
                 'first_name' => 'Ana',
                 'last_name' => 'Santos',
             ]);
 
             $unit = Unit::query()->create([
-                'tower' => 'Tower 2',
-                'unit_no' => '202',
+                'tower' => 'Tower Z',
+                'unit_no' => '999',
                 'status' => 'Occupied',
             ]);
 

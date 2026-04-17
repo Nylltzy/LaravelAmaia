@@ -18,7 +18,9 @@ class ReportDocumentUploadTest extends TestCase
     {
         Storage::fake('public');
 
-        $user = User::factory()->create();
+        $user = User::factory()->create([
+            'role' => 'admin',
+        ]);
         $owner = Owner::query()->create([
             'tower' => 'Tower 1',
             'unit_label' => '101',
