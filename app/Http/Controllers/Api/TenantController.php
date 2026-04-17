@@ -77,6 +77,7 @@ class TenantController extends Controller
         $tenantName = $this->tenantName($tenant);
         $residentLabel = ActivityLogger::locationLabel($tenant->tower, $tenant->unit_label) ?? 'the tenant registry';
 
+        $tenant->leases()->where('is_active', true)->update(['is_active' => false]);
         $tenant->delete();
 
         ActivityLogger::log(
@@ -94,7 +95,7 @@ class TenantController extends Controller
     {
         $normalizedTower = $this->normalizeTower($data['tower'] ?? null);
 
-        $tenant->fill([
+        $tenantData = [
             'unit_label' => $data['unit'] ?? null,
             'tower' => $normalizedTower,
             'parking' => $data['parking'] ?? null,
@@ -118,34 +119,42 @@ class TenantController extends Controller
             'email_work' => $data['emailWork'] ?? null,
             'hobbies' => $data['hobbies'] ?? null,
             'sports' => $data['sports'] ?? null,
-            'spouse_data' => [
-                'title' => $data['spouseTitle'] ?? null,
-                'last_name' => $data['spouseLast'] ?? null,
-                'first_name' => $data['spouseFirst'] ?? null,
-                'middle_name' => $data['spouseMiddle'] ?? null,
-                'birthdate' => $data['spouseBirth'] ?? null,
-                'gender' => $data['spouseGender'] ?? null,
-                'civil_status' => $data['spouseCivil'] ?? null,
-                'nationality' => $data['spouseNationality'] ?? null,
-                'company_name' => $data['spouseCompany'] ?? null,
-                'profession' => $data['spouseProfession'] ?? null,
-                'tin' => $data['spouseTIN'] ?? null,
-                'mobile_phone' => $data['spouseMobile'] ?? null,
-                'home_phone' => $data['spouseHome'] ?? null,
-                'work_phone' => $data['spouseWork'] ?? null,
-                'email_personal' => $data['spouseEmailPersonal'] ?? null,
-                'email_work' => $data['spouseEmailWork'] ?? null,
-                'hobbies' => $data['spouseHobbies'] ?? null,
-                'sports' => $data['spouseSports'] ?? null,
-            ],
-            'kids' => $this->parsePipeRows($data['kids'] ?? '', ['name', 'gender', 'age', 'birthdate', 'grade']),
-            'relatives' => $this->parsePipeRows($data['relatives'] ?? '', ['name', 'age', 'relation']),
-            'helpers' => $this->parsePipeRows($data['helpers'] ?? '', ['name', 'position', 'stayin', 'stayout', 'dayoff']),
-            'special_needs' => $this->parsePipeRows($data['needs'] ?? '', ['name', 'pwd', 'others', 'description']),
-            'vehicles' => $this->parsePipeRows($data['vehicles'] ?? '', ['type', 'brand', 'model', 'color', 'plate']),
-            'emergency_contacts' => $this->buildEmergencyContacts($data),
-            'updated_by' => $userId,
-        ]);
+        ];
+
+        if ($this->tenantsHaveColumn('lease_type')) {
+            $tenantData['lease_type'] = $data['leaseType'] ?? null;
+        }
+
+        $tenantData['spouse_data'] = [
+            'title' => $data['spouseTitle'] ?? null,
+            'last_name' => $data['spouseLast'] ?? null,
+            'first_name' => $data['spouseFirst'] ?? null,
+            'middle_name' => $data['spouseMiddle'] ?? null,
+            'birthdate' => $data['spouseBirth'] ?? null,
+            'gender' => $data['spouseGender'] ?? null,
+            'civil_status' => $data['spouseCivil'] ?? null,
+            'nationality' => $data['spouseNationality'] ?? null,
+            'company_name' => $data['spouseCompany'] ?? null,
+            'profession' => $data['spouseProfession'] ?? null,
+            'tin' => $data['spouseTIN'] ?? null,
+            'mobile_phone' => $data['spouseMobile'] ?? null,
+            'home_phone' => $data['spouseHome'] ?? null,
+            'work_phone' => $data['spouseWork'] ?? null,
+            'email_personal' => $data['spouseEmailPersonal'] ?? null,
+            'email_work' => $data['spouseEmailWork'] ?? null,
+            'hobbies' => $data['spouseHobbies'] ?? null,
+            'sports' => $data['spouseSports'] ?? null,
+        ];
+
+        $tenantData['kids'] = $this->parsePipeRows($data['kids'] ?? '', ['name', 'gender', 'age', 'birthdate', 'grade']);
+        $tenantData['relatives'] = $this->parsePipeRows($data['relatives'] ?? '', ['name', 'age', 'relation']);
+        $tenantData['helpers'] = $this->parsePipeRows($data['helpers'] ?? '', ['name', 'position', 'stayin', 'stayout', 'dayoff']);
+        $tenantData['special_needs'] = $this->parsePipeRows($data['needs'] ?? '', ['name', 'pwd', 'others', 'description']);
+        $tenantData['vehicles'] = $this->parsePipeRows($data['vehicles'] ?? '', ['type', 'brand', 'model', 'color', 'plate']);
+        $tenantData['emergency_contacts'] = $this->buildEmergencyContacts($data);
+        $tenantData['updated_by'] = $userId;
+
+        $tenant->fill($tenantData);
 
         if (! $tenant->exists) {
             $tenant->created_by = $userId;
@@ -264,6 +273,7 @@ class TenantController extends Controller
             'emergencyName' => $primaryEmergency['name'] ?? null,
             'emergencyRelation' => $primaryEmergency['relation'] ?? null,
             'emergencyContact' => $primaryEmergency['contact'] ?? null,
+            'leaseType' => $tenant->lease_type ?? ((empty($lease) || ! $lease->contract_end) ? 'Short Term' : 'Long Term'),
             'contact' => implode(' | ', array_filter([
                 $primaryEmergency['name'] ?? null,
                 $primaryEmergency['relation'] ?? null,
@@ -322,6 +332,17 @@ class TenantController extends Controller
         }
 
         return in_array($column, $unitColumns, true);
+    }
+
+    private function tenantsHaveColumn(string $column): bool
+    {
+        static $tenantColumns = null;
+
+        if ($tenantColumns === null) {
+            $tenantColumns = Schema::getColumnListing('tenants');
+        }
+
+        return in_array($column, $tenantColumns, true);
     }
 
     private function parsePipeRows(string $value, array $keys): array

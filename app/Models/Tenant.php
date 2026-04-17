@@ -35,6 +35,7 @@ class Tenant extends Model
         'email_work',
         'hobbies',
         'sports',
+        'lease_type',
         'spouse_data',
         'kids',
         'relatives',
@@ -46,20 +47,17 @@ class Tenant extends Model
         'updated_by',
     ];
 
-    protected function casts(): array
-    {
-        return [
-            'birthdate' => 'date',
-            'deleted_at' => 'datetime',
-            'spouse_data' => 'array',
-            'kids' => 'array',
-            'relatives' => 'array',
-            'helpers' => 'array',
-            'special_needs' => 'array',
-            'vehicles' => 'array',
-            'emergency_contacts' => 'array',
-        ];
-    }
+    protected $casts = [
+        'birthdate' => 'date',
+        'deleted_at' => 'datetime',
+        'spouse_data' => 'array',
+        'kids' => 'array',
+        'relatives' => 'array',
+        'helpers' => 'array',
+        'special_needs' => 'array',
+        'vehicles' => 'array',
+        'emergency_contacts' => 'array',
+    ];
 
     public function creator()
     {

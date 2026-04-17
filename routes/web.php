@@ -1,4 +1,4 @@
-﻿<?php
+<?php
 
 use App\Http\Controllers\Api\NotificationController;
 use App\Http\Controllers\Api\OwnerController;
@@ -181,7 +181,7 @@ Route::middleware('guest')->group(function (): void {
     })->name('password.request');
 });
 
-Route::middleware('auth')->group(function () use ($mapOwnerForPrint, $mapTenantForPrint, $normalizeReportTower): void {
+Route::middleware('auth')->group(function () use ($mapOwnerForPrint, $mapTenantForPrint): void {
     Route::get('/dashboard', function () {
         return view('dashboard', [
             'ownerCount' => Owner::query()->count(),
@@ -327,7 +327,7 @@ Route::middleware('auth')->group(function () use ($mapOwnerForPrint, $mapTenantF
 
     Route::get('/past-occupants', function () {
         $tenantRecords = Lease::query()
-            ->with('tenant')
+            ->with(['tenant' => fn ($query) => $query->withTrashed()])
             ->where(function ($query) {
                 $query->where('is_active', false)
                     ->orWhereDate('contract_end', '<', now()->startOfDay());
@@ -348,12 +348,13 @@ Route::middleware('auth')->group(function () use ($mapOwnerForPrint, $mapTenantF
                         $tenant?->last_name,
                     ]))),
                     'residentType' => 'Tenant',
+                    'leaseType' => $tenant?->lease_type ?? 'Long Term',
                     'contractEnd' => optional($lease->contract_end)->format('M d, Y'),
                 ];
             });
 
         $ownerRecords = UnitOwnerAssignment::query()
-            ->with('owner')
+            ->with(['owner' => fn ($query) => $query->withTrashed()])
             ->where(function ($query) {
                 $query->where('is_active', false)
                     ->orWhereDate('assigned_end', '<', now()->startOfDay());
@@ -378,7 +379,28 @@ Route::middleware('auth')->group(function () use ($mapOwnerForPrint, $mapTenantF
                 ];
             });
 
+        $deletedTenantRecords = Tenant::query()
+            ->onlyTrashed()
+            ->doesntHave('leases')
+            ->orderByDesc('deleted_at')
+            ->get()
+            ->map(static function (Tenant $tenant): array {
+                return [
+                    'tower' => $tenant->tower,
+                    'unitLabel' => $tenant->unit_label,
+                    'residentName' => trim(implode(' ', array_filter([
+                        $tenant->first_name,
+                        $tenant->middle_name,
+                        $tenant->last_name,
+                    ]))),
+                    'residentType' => 'Tenant',
+                    'leaseType' => $tenant->lease_type ?? 'Long Term',
+                    'contractEnd' => optional($tenant->deleted_at)->format('M d, Y'),
+                ];
+            });
+
         $pastOccupants = $tenantRecords
+            ->concat($deletedTenantRecords)
             ->concat($ownerRecords)
             ->sortByDesc('contractEnd')
             ->values();
@@ -392,29 +414,29 @@ Route::middleware('auth')->group(function () use ($mapOwnerForPrint, $mapTenantF
         $type = trim((string) $request->query('type', 'all'));
 
         $tenantQuery = Lease::query()
-            ->with('tenant')
+            ->with(['tenant' => fn ($query) => $query->withTrashed()])
             ->where(function ($query) {
                 $query->where('is_active', false)
                     ->orWhereDate('contract_end', '<', now()->startOfDay());
             });
 
         $ownerQuery = UnitOwnerAssignment::query()
-            ->with('owner')
+            ->with(['owner' => fn ($query) => $query->withTrashed()])
             ->where(function ($query) {
                 $query->where('is_active', false)
                     ->orWhereDate('assigned_end', '<', now()->startOfDay());
             });
 
         if ($tower !== 'all') {
-            $tenantQuery->whereHas('tenant', fn ($query) => $query->where('tower', $tower));
-            $ownerQuery->whereHas('owner', fn ($query) => $query->where('tower', $tower));
+            $tenantQuery->whereHas('tenant', fn ($query) => $query->withTrashed()->where('tower', $tower));
+            $ownerQuery->whereHas('owner', fn ($query) => $query->withTrashed()->where('tower', $tower));
         }
 
         if ($search !== '') {
             $like = "%{$search}%";
 
             $tenantQuery->whereHas('tenant', function ($query) use ($like) {
-                $query->where('unit_label', 'like', $like)
+                $query->withTrashed()->where('unit_label', 'like', $like)
                     ->orWhere('tower', 'like', $like)
                     ->orWhere('first_name', 'like', $like)
                     ->orWhere('middle_name', 'like', $like)
@@ -422,7 +444,7 @@ Route::middleware('auth')->group(function () use ($mapOwnerForPrint, $mapTenantF
             });
 
             $ownerQuery->whereHas('owner', function ($query) use ($like) {
-                $query->where('unit_label', 'like', $like)
+                $query->withTrashed()->where('unit_label', 'like', $like)
                     ->orWhere('tower', 'like', $like)
                     ->orWhere('first_name', 'like', $like)
                     ->orWhere('middle_name', 'like', $like)
@@ -432,6 +454,26 @@ Route::middleware('auth')->group(function () use ($mapOwnerForPrint, $mapTenantF
 
         $tenantRecords = collect();
         $ownerRecords = collect();
+
+        $deletedTenantQuery = Tenant::query()
+            ->onlyTrashed()
+            ->doesntHave('leases');
+
+        if ($tower !== 'all') {
+            $deletedTenantQuery->where('tower', $tower);
+        }
+
+        if ($search !== '') {
+            $like = "%{$search}%";
+
+            $deletedTenantQuery->where(function ($query) use ($like) {
+                $query->where('unit_label', 'like', $like)
+                    ->orWhere('tower', 'like', $like)
+                    ->orWhere('first_name', 'like', $like)
+                    ->orWhere('middle_name', 'like', $like)
+                    ->orWhere('last_name', 'like', $like);
+            });
+        }
 
         if ($type === 'all' || $type === 'tenant') {
             $tenantRecords = $tenantQuery
@@ -451,9 +493,31 @@ Route::middleware('auth')->group(function () use ($mapOwnerForPrint, $mapTenantF
                             $tenant?->last_name,
                         ]))),
                         'residentType' => 'Tenant',
+                        'leaseType' => $tenant?->lease_type ?? 'Long Term',
                         'contractEnd' => optional($lease->contract_end)->format('M d, Y'),
                     ];
                 });
+
+            $deletedTenantRecords = $deletedTenantQuery
+                ->orderByDesc('deleted_at')
+                ->get()
+                ->values()
+                ->map(static function (Tenant $tenant): array {
+                    return [
+                        'tower' => $tenant->tower,
+                        'unitLabel' => $tenant->unit_label,
+                        'residentName' => trim(implode(' ', array_filter([
+                            $tenant->first_name,
+                            $tenant->middle_name,
+                            $tenant->last_name,
+                        ]))),
+                        'residentType' => 'Tenant',
+                        'leaseType' => $tenant->lease_type ?? 'Long Term',
+                        'contractEnd' => optional($tenant->deleted_at)->format('M d, Y'),
+                    ];
+                });
+
+            $tenantRecords = $tenantRecords->concat($deletedTenantRecords);
         }
 
         if ($type === 'all' || $type === 'owner') {
@@ -474,6 +538,7 @@ Route::middleware('auth')->group(function () use ($mapOwnerForPrint, $mapTenantF
                             $owner?->last_name,
                         ]))),
                         'residentType' => 'Owner',
+                        'leaseType' => 'Ownership',
                         'contractEnd' => optional($assignment->assigned_end)->format('M d, Y'),
                     ];
                 });
@@ -534,4 +599,3 @@ Route::middleware('auth')->group(function () use ($mapOwnerForPrint, $mapTenantF
     Route::get('/api/notifications/unread-count', [NotificationController::class, 'unreadCount'])->name('api.notifications.unread-count');
     Route::post('/api/notifications/read-all', [NotificationController::class, 'readAll'])->name('api.notifications.read-all');
 });
-

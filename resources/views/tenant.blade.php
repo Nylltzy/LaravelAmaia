@@ -134,7 +134,7 @@
               <th scope="col">Name</th>
               <th scope="col" class="text-center">Tower</th>
               <th scope="col" class="text-center">Unit</th>
-              <th scope="col" class="text-center">Status</th>
+              <th scope="col" class="text-center">Lease Type</th>
               <th scope="col" class="text-center">Actions</th>
             </tr>
           </thead>
@@ -303,10 +303,5 @@
     <script src="{{ asset('bootstrap_v5.3.8/js/bootstrap.bundle.min.js') }}"></script>
     <script src="{{ asset('js/sidebar.js') }}"></script>
     <script src="{{ asset('js/tenant.js') }}"></script>
-
 </body>
 </html>
-
-
-
-

@@ -26,7 +26,7 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 
     if (isLoading) {
-      tableBody.innerHTML = '<tr><td colspan="5" class="text-center text-muted py-4">Loading past occupants...</td></tr>';
+      tableBody.innerHTML = '<tr><td colspan="6" class="text-center text-muted py-4">Loading past occupants...</td></tr>';
     }
   }
 
@@ -36,7 +36,7 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 
     if (!Array.isArray(records) || records.length === 0) {
-      tableBody.innerHTML = '<tr><td colspan="5" class="text-center text-muted py-4">No historical occupant records found.</td></tr>';
+      tableBody.innerHTML = '<tr><td colspan="6" class="text-center text-muted py-4">No historical occupant records found.</td></tr>';
       return;
     }
 
@@ -46,6 +46,7 @@ document.addEventListener('DOMContentLoaded', function () {
         const unitLabel = occupant.unitLabel || '—';
         const residentName = occupant.residentName || 'Unknown';
         const residentType = occupant.residentType || 'Tenant';
+        const leaseType = occupant.leaseType || '—';
         const contractEnd = occupant.contractEnd || '—';
 
         return `
@@ -53,6 +54,7 @@ document.addEventListener('DOMContentLoaded', function () {
             <td>${tower} / ${unitLabel}</td>
             <td>${residentName}</td>
             <td>${residentType}</td>
+            <td>${leaseType}</td>
             <td>${contractEnd}</td>
             <td class="text-end">
               <button class="btn btn-sm btn-outline-secondary" type="button">View</button>
@@ -162,4 +164,5 @@ document.addEventListener('DOMContentLoaded', function () {
   }
 
   fetchPastOccupants();
+  window.setInterval(fetchPastOccupants, 60000);
 });

@@ -19,6 +19,7 @@ class TenantRecordRequest extends FormRequest
             'parking' => ['nullable', 'string', 'max:50'],
             'contractStart' => ['nullable', 'date'],
             'contractEnd' => ['nullable', 'date', 'after_or_equal:contractStart'],
+            'leaseType' => ['nullable', 'string', 'in:Short Term,Long Term'],
 
             'title' => ['nullable', 'string', 'max:30'],
             'first' => ['nullable', 'string', 'max:100'],

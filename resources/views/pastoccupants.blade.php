@@ -140,6 +140,7 @@
                     <th scope="col">Tower / Unit</th>
                     <th scope="col">Resident Name</th>
                     <th scope="col">Resident Type</th>
+                    <th scope="col">Lease Type</th>
                     <th scope="col">Contract End</th>
                     <th scope="col" class="text-end">Actions</th>
                   </tr>
@@ -150,6 +151,7 @@
                       <td>{{ $occupant['tower'] ?? '—' }} / {{ $occupant['unitLabel'] ?? '—' }}</td>
                       <td>{{ $occupant['residentName'] ?: 'Unknown' }}</td>
                       <td>{{ $occupant['residentType'] }}</td>
+                      <td>{{ $occupant['leaseType'] ?? '—' }}</td>
                       <td>{{ $occupant['contractEnd'] ?? '—' }}</td>
                       <td class="text-end">
                         <button class="btn btn-sm btn-outline-secondary" type="button">View</button>
@@ -157,7 +159,7 @@
                     </tr>
                   @empty
                     <tr>
-                      <td colspan="5" class="text-center text-muted py-4">Historical occupant records will appear here.</td>
+                      <td colspan="6" class="text-center text-muted py-4">Historical occupant records will appear here.</td>
                     </tr>
                   @endforelse
                 </tbody>

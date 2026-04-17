@@ -26,10 +26,20 @@ document.addEventListener('DOMContentLoaded', function(){
   const teHistoricalDocsFiles = getEditModalField('teHistoricalDocsFiles');
   const teHistoricalDocsUploadBtn = getEditModalField('teHistoricalDocsUploadBtn');
   const teHistoricalDocsError = getEditModalField('teHistoricalDocsError');
+  const teContractDatesRow = getEditModalField('teContractDatesRow');
+  const shortTermLeaseCheckbox = getEditModalField('teLeaseTypeShort');
+  const longTermLeaseCheckbox = getEditModalField('teLeaseTypeLong');
+  const leaseTypeInput = getEditModalField('teLeaseType');
+  const longTermPage1Fields = getEditModalField('teLongTermPage1Fields');
+  const paginationNumberEls = editInfoModalEl ? Array.from(editInfoModalEl.querySelectorAll('.page-num')) : [];
+  const longTermRequiredInputs = longTermPage1Fields
+    ? Array.from(longTermPage1Fields.querySelectorAll('input[required], select[required], textarea[required]'))
+    : [];
   let hasOpenedFromNotification = false;
   let contractEndTenantId = null;
   let contractEndTenant = null;
   let teUploadTenantId = null;
+  let isShortTermLease = false;
 
   function getEditModalField(id){
     return editInfoModalEl ? editInfoModalEl.querySelector('#' + id) : null;
@@ -67,6 +77,14 @@ document.addEventListener('DOMContentLoaded', function(){
 
     return payload;
   }
+  function getSelectedLeaseType(){
+    if(shortTermLeaseCheckbox && shortTermLeaseCheckbox.checked){
+      return 'Short Term';
+    }
+
+    return 'Long Term';
+  }
+
   function buildTenantUpdatePayload(tenant, overrides){
     const payload = {
       tower: tenant.tower ?? null,
@@ -74,6 +92,7 @@ document.addEventListener('DOMContentLoaded', function(){
       parking: tenant.parking ?? null,
       contractStart: tenant.contractStart ?? null,
       contractEnd: tenant.contractEnd ?? null,
+      leaseType: tenant.leaseType ?? null,
       title: tenant.title ?? null,
       first: tenant.first ?? null,
       middle: tenant.middle ?? null,
@@ -200,6 +219,71 @@ document.addEventListener('DOMContentLoaded', function(){
     }
 
     element.classList.toggle('d-none', !show);
+  }
+
+  function getMaxEditPage(){
+    return isShortTermLease ? 1 : 3;
+  }
+
+  function toggleLongTermRequiredFields(enable){
+    longTermRequiredInputs.forEach((input) => {
+      if(enable){
+        input.setAttribute('required', 'required');
+        return;
+      }
+
+      input.removeAttribute('required');
+      setInvalid(input, false);
+    });
+  }
+
+  function applyLeaseTypeMode(){
+    isShortTermLease = !!(shortTermLeaseCheckbox && shortTermLeaseCheckbox.checked);
+
+    toggleVisibility(teContractDatesRow, !isShortTermLease);
+    toggleVisibility(longTermPage1Fields, !isShortTermLease);
+    toggleLongTermRequiredFields(!isShortTermLease);
+
+    if(isShortTermLease && teContractEndInputEl){
+      const contractStartInput = getEditModalField('teContractStart');
+      if(contractStartInput){
+        contractStartInput.value = '';
+      }
+      teContractEndInputEl.value = '';
+      updateHistoricalDocsPanel(teHistoricalDocsPanel, teHistoricalDocsError, '', null);
+    }
+
+    paginationNumberEls.forEach((pageNumberEl) => {
+      const pageNumber = Number(pageNumberEl.dataset.page || 0);
+      pageNumberEl.classList.toggle('d-none', isShortTermLease && pageNumber > 1);
+    });
+
+    const maxPage = getMaxEditPage();
+    if(currentPage > maxPage){
+      currentPage = maxPage;
+    }
+
+    showPage(currentPage);
+  }
+
+  function setLeaseType(mode){
+    if(!shortTermLeaseCheckbox || !longTermLeaseCheckbox){
+      return;
+    }
+
+    if(mode === 'short'){
+      shortTermLeaseCheckbox.checked = true;
+      longTermLeaseCheckbox.checked = false;
+    } else {
+      shortTermLeaseCheckbox.checked = false;
+      longTermLeaseCheckbox.checked = true;
+    }
+
+    if(leaseTypeInput){
+      leaseTypeInput.value = mode === 'short' ? 'Short Term' : 'Long Term';
+    }
+
+    applyLeaseTypeMode();
   }
 
   function clearUploadError(errorEl){
@@ -615,13 +699,27 @@ document.addEventListener('DOMContentLoaded', function(){
 
     return `<span class="badge ${badgeClass}">${status}</span>`;
   }
+
+  function getLeaseType(item){
+    if(item && item.leaseType){
+      return item.leaseType;
+    }
+
+    return (item && (item.contractEnd || '').trim() === '') ? 'Short Term' : 'Long Term';
+  }
+
+  function renderLeaseTypeBadge(leaseType){
+    const badgeClass = leaseType === 'Short Term' ? 'text-bg-info' : 'text-bg-primary';
+
+    return `<span class="badge ${badgeClass}">${leaseType}</span>`;
+  }
   // render list from an array of entries where each item has {item, index}
   function renderList(entries){
     tenantList.innerHTML='';
     if(!entries.length){
       const emptyRow = document.createElement('tr');
       emptyRow.innerHTML = `
-        <td colspan="4" class="text-center text-muted py-4">No tenants found.</td>
+        <td colspan="5" class="text-center text-muted py-4">No tenants found.</td>
       `;
       tenantList.appendChild(emptyRow);
       return;
@@ -632,7 +730,7 @@ document.addEventListener('DOMContentLoaded', function(){
         <td class="fw-semibold">${item.name}</td>
         <td class="text-center">${item.tower || ''}</td>
         <td class="text-center">${item.unit}</td>
-        <td class="text-center">${renderStatusBadge(getResidentStatus(item))}</td>
+        <td class="text-center">${renderLeaseTypeBadge(getLeaseType(item))}</td>
         <td class="text-center tenant-actions">
           <button class="btn btn-sm btn-outline-primary view-btn" data-idx="${index}" title="View"><i class="bi bi-eye"></i></button>
           <button class="btn btn-sm btn-outline-secondary edit-btn" data-idx="${index}" title="Edit"><i class="bi bi-pencil"></i></button>
@@ -1269,8 +1367,12 @@ document.addEventListener('DOMContentLoaded', function(){
     setVal('teEmergencyContact', tenant.emergencyContact);
     fillEmergencyTable(tenant.emergencyList, tenant.emergencyName, tenant.emergencyRelation, tenant.emergencyContact);
 
-    // reset pagination
-    currentPage = 1; showPage(currentPage);
+    // reset pagination and default mode
+    currentPage = 1;
+    const leaseTypeMode = tenant.leaseType && tenant.leaseType.toLowerCase().includes('short')
+      ? 'short'
+      : (tenant.leaseType && tenant.leaseType.toLowerCase().includes('long') ? 'long' : ((tenant.contractEnd || '').trim() === '' ? 'short' : 'long'));
+    setLeaseType(leaseTypeMode);
 
     // set title based on add or edit
     document.getElementById('editInfoLabel').textContent = tenant.name ? 'Edit Tenant Information' : 'Add Tenant Information';
@@ -1288,22 +1390,29 @@ document.addEventListener('DOMContentLoaded', function(){
   let currentPage = 1;
   let isSubmittingEditForm = false;
   function showPage(page){
+    const maxPage = getMaxEditPage();
+    const targetPage = Math.min(Math.max(Number(page) || 1, 1), maxPage);
+    currentPage = targetPage;
+
     document.querySelectorAll('.edit-page').forEach(el=> el.classList.add('d-none'));
-    const el = document.querySelector('.edit-page[data-page="'+page+'"]');
+    const el = document.querySelector('.edit-page[data-page="'+targetPage+'"]');
     if(el) el.classList.remove('d-none');
     // update active page number button
-    document.querySelectorAll('.page-num').forEach(btn=> btn.classList.remove('active'));
-    const activeBtn = document.querySelector('.page-num[data-page="'+page+'"]');
+    paginationNumberEls.forEach((btn) => btn.classList.remove('active'));
+    const activeBtn = editInfoModalEl
+      ? editInfoModalEl.querySelector('.page-num[data-page="'+targetPage+'"]')
+      : null;
     if(activeBtn) activeBtn.classList.add('active');
     // update button text based on current page
     const submitBtn = document.getElementById('submitEditBtn');
     if(submitBtn){
-      submitBtn.textContent = isSubmittingEditForm ? 'SUBMITTING...' : (page === 3 ? 'SUBMIT' : 'NEXT');
+      const isFinalStep = targetPage >= maxPage;
+      submitBtn.textContent = isSubmittingEditForm ? 'SUBMITTING...' : (isFinalStep ? 'SUBMIT' : 'NEXT');
       submitBtn.disabled = isSubmittingEditForm;
     }
     const backBtn = document.getElementById('backEditBtn');
     if(backBtn){
-      backBtn.classList.toggle('d-none', page === 1);
+      backBtn.classList.toggle('d-none', targetPage === 1 || isShortTermLease);
       backBtn.disabled = isSubmittingEditForm;
     }
   }
@@ -1386,6 +1495,10 @@ document.addEventListener('DOMContentLoaded', function(){
   function validatePage1(isSubmit){
     let isValid = true;
     const page1 = document.querySelector('.edit-page[data-page="1"]');
+    if(!page1){
+      return true;
+    }
+
     const inputs = page1.querySelectorAll('input[required], select[required], textarea[required]');
     inputs.forEach(input => {
       const shouldCheckRequired = input.id === 'teParking'
@@ -1414,63 +1527,69 @@ document.addEventListener('DOMContentLoaded', function(){
       if(badRange) isValid = false;
     }
 
-    const tin = page1.querySelector('#teTIN');
-    if(tin){
-      const badTin = tin.value.trim() !== '' && !isValidTin(tin.value);
-      setInvalid(tin, badTin, 'TIN must be 12 digits in XXX-XXX-XXX-XXX format.');
-      if(badTin) isValid = false;
-    }
-
-    const acr = page1.querySelector('#teACR');
-    if(acr){
-      const badAcr = acr.value.trim() !== '' && !isValidTin(acr.value);
-      setInvalid(acr, badAcr, 'ACR must be 12 digits in XXX-XXX-XXX-XXX format.');
-      if(badAcr) isValid = false;
-    }
-
     if(!validateTenantUnitAvailability(!!isSubmit)){
       isValid = false;
     }
 
-    const mobile = page1.querySelector('#teMobile');
-    if(mobile){
-      const badMobile = mobile.value.trim() !== '' && !isValidPhone(mobile.value, true);
-      setInvalid(mobile, badMobile, 'Mobile must be in 09XXXXXXXXX format.');
-      if(badMobile) isValid = false;
-    }
+    if(!isShortTermLease){
+      const tin = page1.querySelector('#teTIN');
+      if(tin){
+        const badTin = tin.value.trim() !== '' && !isValidTin(tin.value);
+        setInvalid(tin, badTin, 'TIN must be 12 digits in XXX-XXX-XXX-XXX format.');
+        if(badTin) isValid = false;
+      }
 
-    const home = page1.querySelector('#teHome');
-    if(home){
-      const badHome = home.value.trim() !== '' && !isValidPhone(home.value, false);
-      setInvalid(home, badHome, 'Phone must be in 09XXXXXXXXX format.');
-      if(badHome) isValid = false;
-    }
+      const acr = page1.querySelector('#teACR');
+      if(acr){
+        const badAcr = acr.value.trim() !== '' && !isValidTin(acr.value);
+        setInvalid(acr, badAcr, 'ACR must be 12 digits in XXX-XXX-XXX-XXX format.');
+        if(badAcr) isValid = false;
+      }
 
-    const work = page1.querySelector('#teWork');
-    if(work){
-      const badWork = work.value.trim() !== '' && !isValidPhone(work.value, false);
-      setInvalid(work, badWork, 'Phone must be in 09XXXXXXXXX format.');
-      if(badWork) isValid = false;
-    }
+      const mobile = page1.querySelector('#teMobile');
+      if(mobile){
+        const badMobile = mobile.value.trim() !== '' && !isValidPhone(mobile.value, true);
+        setInvalid(mobile, badMobile, 'Mobile must be in 09XXXXXXXXX format.');
+        if(badMobile) isValid = false;
+      }
 
-    const emailPersonal = page1.querySelector('#teEmailPersonal');
-    if(emailPersonal){
-      const badEmail = emailPersonal.value.trim() !== '' && !isValidEmail(emailPersonal.value.trim());
-      setInvalid(emailPersonal, badEmail, 'Enter a valid email address.');
-      if(badEmail) isValid = false;
-    }
+      const home = page1.querySelector('#teHome');
+      if(home){
+        const badHome = home.value.trim() !== '' && !isValidPhone(home.value, false);
+        setInvalid(home, badHome, 'Phone must be in 09XXXXXXXXX format.');
+        if(badHome) isValid = false;
+      }
 
-    const emailWork = page1.querySelector('#teEmailWork');
-    if(emailWork){
-      const badEmail = emailWork.value.trim() !== '' && !isValidEmail(emailWork.value.trim());
-      setInvalid(emailWork, badEmail, 'Enter a valid email address.');
-      if(badEmail) isValid = false;
+      const work = page1.querySelector('#teWork');
+      if(work){
+        const badWork = work.value.trim() !== '' && !isValidPhone(work.value, false);
+        setInvalid(work, badWork, 'Phone must be in 09XXXXXXXXX format.');
+        if(badWork) isValid = false;
+      }
+
+      const emailPersonal = page1.querySelector('#teEmailPersonal');
+      if(emailPersonal){
+        const badEmail = emailPersonal.value.trim() !== '' && !isValidEmail(emailPersonal.value.trim());
+        setInvalid(emailPersonal, badEmail, 'Enter a valid email address.');
+        if(badEmail) isValid = false;
+      }
+
+      const emailWork = page1.querySelector('#teEmailWork');
+      if(emailWork){
+        const badEmail = emailWork.value.trim() !== '' && !isValidEmail(emailWork.value.trim());
+        setInvalid(emailWork, badEmail, 'Enter a valid email address.');
+        if(badEmail) isValid = false;
+      }
     }
 
     return isValid;
   }
 
   function validatePage2(isSubmit){
+    if(isShortTermLease){
+      return true;
+    }
+
     let isValid = true;
     const page2 = document.querySelector('.edit-page[data-page="2"]');
     if(!page2) return true;
@@ -1542,6 +1661,10 @@ document.addEventListener('DOMContentLoaded', function(){
   }
 
   function validateAllRequired(){
+    if(isShortTermLease){
+      return validatePage1(true);
+    }
+
     let isValid = true;
     const editModalEl = document.getElementById('editInfoModal');
     const inputs = editModalEl.querySelectorAll('input[required], select[required], textarea[required]');
@@ -1649,6 +1772,34 @@ document.addEventListener('DOMContentLoaded', function(){
     }
   }
 
+  if(shortTermLeaseCheckbox && longTermLeaseCheckbox){
+    shortTermLeaseCheckbox.addEventListener('change', function(){
+      if(shortTermLeaseCheckbox.checked){
+        setLeaseType('short');
+        return;
+      }
+
+      if(!longTermLeaseCheckbox.checked){
+        setLeaseType('long');
+      } else {
+        applyLeaseTypeMode();
+      }
+    });
+
+    longTermLeaseCheckbox.addEventListener('change', function(){
+      if(longTermLeaseCheckbox.checked){
+        setLeaseType('long');
+        return;
+      }
+
+      if(!shortTermLeaseCheckbox.checked){
+        setLeaseType('short');
+      } else {
+        applyLeaseTypeMode();
+      }
+    });
+  }
+
   // page numbers are display-only (not clickable)
   // they only show current progress and are updated by showPage()
   const backBtn = document.getElementById('backEditBtn');
@@ -1670,116 +1821,122 @@ document.addEventListener('DOMContentLoaded', function(){
       if(isSubmittingEditForm){
         return;
       }
-    // on pages 1 and 2, navigate to next page
-    if(currentPage < 3){
-      if(currentPage === 1 && !validatePage1(true)) return;
-      if(currentPage === 2 && !validatePage2(true)) return;
-      currentPage++;
-      showPage(currentPage);
-      return;
-    }
-    // on page 3, submit the form
-    if(!validateAllRequired()){
-      return; // prevent submission if required fields are empty
-    }
-    syncKidsTableToHidden();
-    syncRelativesTableToHidden();
-    syncHelpersTableToHidden();
-    syncNeedsTableToHidden();
-    syncVehiclesTableToHidden();
-    syncEmergencyTable();
-    // collect values
-    const editModalEl = document.getElementById('editInfoModal');
-    const get = id=> {
-      const el = editModalEl.querySelector('#' + id);
-      return el ? el.value : '';
-    };
-    const updated = {
-      tower: get('teTower'),
-      unit: get('teUnit'),
-      parking: get('teParking'),
-      contractStart: get('teContractStart'),
-      contractEnd: get('teContractEnd'),
-      name: [get('teTitle'), get('teFirst'), get('teMiddle'), get('teLast')].filter(Boolean).join(' '),
-      date: new Date().toISOString().split('T')[0], // today's date
-      title: get('teTitle'),
-      last: get('teLast'),
-      first: get('teFirst'),
-      middle: get('teMiddle'),
-      birth: get('teBirth'),
-      civil: get('teCivil'),
-      nationality: get('teNationality'),
-      company: get('teCompany'),
-      profession: get('teProfession'),
-      tin: get('teTIN'),
-      acr: get('teACR'),
-      permanent: get('tePermanent'),
-      mailing: get('teMailing'),
-      mobile: get('teMobile'),
-      home: get('teHome'),
-      work: get('teWork'),
-      emailPersonal: get('teEmailPersonal'),
-      emailWork: get('teEmailWork'),
-      hobbies: get('teHobbies'),
-      sports: get('teSports'),
-      // spouse
-      spouseTitle: get('teSpouseTitle'),
-      spouseLast: get('teSpouseLast'),
-      spouseFirst: get('teSpouseFirst'),
-      spouseMiddle: get('teSpouseMiddle'),
-      spouseBirth: get('teSpouseBirth'),
-      spouseGender: get('teSpouseGender'),
-      spouseCivil: get('teSpouseCivil'),
-      spouseNationality: get('teSpouseNationality'),
-      spouseCompany: get('teSpouseCompany'),
-      spouseProfession: get('teSpouseProfession'),
-      spouseTIN: get('teSpouseTIN'),
-      spouseMobile: get('teSpouseMobile'),
-      spouseHome: get('teSpouseHome'),
-      spouseWork: get('teSpouseWork'),
-      spouseEmailPersonal: get('teSpouseEmailPersonal'),
-      spouseEmailWork: get('teSpouseEmailWork'),
-      spouseHobbies: get('teSpouseHobbies'),
-      spouseSports: get('teSpouseSports'),
-      kids: get('teKids'),
-      relatives: get('teRelatives'),
-      helpers: get('teHelpers'),
-      needs: get('teNeeds'),
-      vehicles: get('teVehicles')
-    };
-    // emergency contact
-    updated.emergencyName = get('teEmergencyName');
-    updated.emergencyRelation = get('teEmergencyRelation');
-    updated.emergencyContact = get('teEmergencyContact');
-    updated.emergencyList = get('teEmergencyList');
-    updated.contact = [updated.emergencyName, updated.emergencyRelation, updated.emergencyContact].filter(Boolean).join(' | ');
-    setEditSubmitState(true);
-    try{
-      const existingTenant = editModalIndex >= 0 ? tenantRecords[editModalIndex] : null;
-      const url = existingTenant && existingTenant.id
-        ? '/api/tenants/' + encodeURIComponent(existingTenant.id)
-        : '/api/tenants';
-      const method = existingTenant && existingTenant.id ? 'PUT' : 'POST';
-      const savedTenant = await requestJson(url, {
-        method,
-        body: JSON.stringify(updated)
-      });
-
-      if(editModalIndex >= 0 && tenantRecords[editModalIndex]){
-        tenantRecords[editModalIndex] = savedTenant;
-      } else {
-        tenantRecords.push(savedTenant);
+      // on pages before the final step, navigate to next page
+      const maxPage = getMaxEditPage();
+      if(currentPage < maxPage){
+        if(currentPage === 1 && !validatePage1(true)) return;
+        if(currentPage === 2 && !validatePage2(true)) return;
+        currentPage++;
+        showPage(currentPage);
+        return;
       }
 
-      applyFilters();
-      const editModal = bootstrap.Modal.getOrCreateInstance(document.getElementById('editInfoModal'));
-      editModal.hide();
-    } catch(error){
-      console.error(error);
-      alert('Unable to save tenant record to the database.');
-    } finally {
-      setEditSubmitState(false);
-    }
+      // on final step, submit the form
+      if(!validateAllRequired()){
+        return;
+      }
+
+      syncKidsTableToHidden();
+      syncRelativesTableToHidden();
+      syncHelpersTableToHidden();
+      syncNeedsTableToHidden();
+      syncVehiclesTableToHidden();
+      syncEmergencyTable();
+
+      // collect values
+      const editModalEl = document.getElementById('editInfoModal');
+      const get = id=> {
+        const el = editModalEl.querySelector('#' + id);
+        return el ? el.value : '';
+      };
+      const updated = {
+        tower: get('teTower'),
+        unit: get('teUnit'),
+        parking: get('teParking'),
+        contractStart: get('teContractStart'),
+        contractEnd: get('teContractEnd'),
+        leaseType: getSelectedLeaseType(),
+        name: [get('teTitle'), get('teFirst'), get('teMiddle'), get('teLast')].filter(Boolean).join(' '),
+        date: new Date().toISOString().split('T')[0], // today's date
+        title: get('teTitle'),
+        last: get('teLast'),
+        first: get('teFirst'),
+        middle: get('teMiddle'),
+        birth: get('teBirth'),
+        civil: get('teCivil'),
+        nationality: get('teNationality'),
+        company: get('teCompany'),
+        profession: get('teProfession'),
+        tin: get('teTIN'),
+        acr: get('teACR'),
+        permanent: get('tePermanent'),
+        mailing: get('teMailing'),
+        mobile: get('teMobile'),
+        home: get('teHome'),
+        work: get('teWork'),
+        emailPersonal: get('teEmailPersonal'),
+        emailWork: get('teEmailWork'),
+        hobbies: get('teHobbies'),
+        sports: get('teSports'),
+        // spouse
+        spouseTitle: get('teSpouseTitle'),
+        spouseLast: get('teSpouseLast'),
+        spouseFirst: get('teSpouseFirst'),
+        spouseMiddle: get('teSpouseMiddle'),
+        spouseBirth: get('teSpouseBirth'),
+        spouseGender: get('teSpouseGender'),
+        spouseCivil: get('teSpouseCivil'),
+        spouseNationality: get('teSpouseNationality'),
+        spouseCompany: get('teSpouseCompany'),
+        spouseProfession: get('teSpouseProfession'),
+        spouseTIN: get('teSpouseTIN'),
+        spouseMobile: get('teSpouseMobile'),
+        spouseHome: get('teSpouseHome'),
+        spouseWork: get('teSpouseWork'),
+        spouseEmailPersonal: get('teSpouseEmailPersonal'),
+        spouseEmailWork: get('teSpouseEmailWork'),
+        spouseHobbies: get('teSpouseHobbies'),
+        spouseSports: get('teSpouseSports'),
+        kids: get('teKids'),
+        relatives: get('teRelatives'),
+        helpers: get('teHelpers'),
+        needs: get('teNeeds'),
+        vehicles: get('teVehicles')
+      };
+
+      // emergency contact
+      updated.emergencyName = get('teEmergencyName');
+      updated.emergencyRelation = get('teEmergencyRelation');
+      updated.emergencyContact = get('teEmergencyContact');
+      updated.emergencyList = get('teEmergencyList');
+      updated.contact = [updated.emergencyName, updated.emergencyRelation, updated.emergencyContact].filter(Boolean).join(' | ');
+      setEditSubmitState(true);
+      try{
+        const existingTenant = editModalIndex >= 0 ? tenantRecords[editModalIndex] : null;
+        const url = existingTenant && existingTenant.id
+          ? '/api/tenants/' + encodeURIComponent(existingTenant.id)
+          : '/api/tenants';
+        const method = existingTenant && existingTenant.id ? 'PUT' : 'POST';
+        const savedTenant = await requestJson(url, {
+          method,
+          body: JSON.stringify(updated)
+        });
+
+        if(editModalIndex >= 0 && tenantRecords[editModalIndex]){
+          tenantRecords[editModalIndex] = savedTenant;
+        } else {
+          tenantRecords.push(savedTenant);
+        }
+
+        applyFilters();
+        const editModal = bootstrap.Modal.getOrCreateInstance(document.getElementById('editInfoModal'));
+        editModal.hide();
+      } catch(error){
+        console.error(error);
+        alert('Unable to save tenant record to the database.');
+      } finally {
+        setEditSubmitState(false);
+      }
     });
   }
 

@@ -150,7 +150,7 @@
                     <th scope="col">Tower / Unit Number</th>
                     <th scope="col">Resident Name</th>
                     <th scope="col">Resident Type</th>
-                    <th scope="col">Status</th>
+                    <th scope="col" class="text-center">Status</th>
                     <th scope="col" class="text-end">Actions</th>
                   </tr>
                 </thead>
