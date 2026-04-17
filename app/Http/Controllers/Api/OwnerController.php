@@ -164,6 +164,7 @@ class OwnerController extends Controller
     {
         $unitId = $this->resolveUnitId($data['tower'] ?? null, $data['unit'] ?? null);
         $activeAssignment = $owner->unitAssignments()->where('is_active', true)->latest('assigned_start')->first();
+        $isHistoricalOwner = filter_var($data['isHistoricalOwner'] ?? false, FILTER_VALIDATE_BOOLEAN);
 
         if ($unitId === null) {
             if ($activeAssignment) {
@@ -182,7 +183,7 @@ class OwnerController extends Controller
             'owner_id' => $owner->id,
             'assigned_start' => $data['contractStart'] ?? $assignment->assigned_start ?? now()->toDateString(),
             'assigned_end' => $data['contractEnd'] ?? null,
-            'is_active' => true,
+            'is_active' => ! $isHistoricalOwner,
             'updated_by' => $userId,
         ]);
 
@@ -235,6 +236,7 @@ class OwnerController extends Controller
             'emailWork' => $owner->email_work,
             'hobbies' => $owner->hobbies,
             'sports' => $owner->sports,
+            'isHistoricalOwner' => ! ($assignment?->is_active ?? true),
             'spouseTitle' => $spouse->get('title'),
             'spouseLast' => $spouse->get('last_name'),
             'spouseFirst' => $spouse->get('first_name'),

@@ -19,6 +19,7 @@ class OwnerRecordRequest extends FormRequest
             'parking' => ['nullable', 'string', 'max:50'],
             'contractStart' => ['nullable', 'date'],
             'contractEnd' => ['nullable', 'date', 'after_or_equal:contractStart'],
+            'isHistoricalOwner' => ['nullable', 'boolean'],
 
             'title' => ['nullable', 'string', 'max:30'],
             'first' => ['nullable', 'string', 'max:100'],

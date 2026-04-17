@@ -192,6 +192,9 @@ document.addEventListener('DOMContentLoaded', function(){
   }
 
   function getResidentStatus(item){
+    if(item.isHistoricalOwner){
+      return 'Inactive';
+    }
     const contractEnd = (item.contractEnd || '').trim();
     if(contractEnd === ''){
       return 'Active';
@@ -752,14 +755,20 @@ document.addEventListener('DOMContentLoaded', function(){
     function setVal(id, value){
       const el = editModalEl.querySelector('#' + id);
       if(!el){ console.warn('edit modal missing element', id); return; }
-      if(el.tagName === 'INPUT' || el.tagName === 'TEXTAREA' || el.tagName === 'SELECT') el.value = value || '';
-      else el.textContent = value || '';
+      if(el.tagName === 'INPUT' && el.type === 'checkbox'){
+        el.checked = !!value;
+      } else if(el.tagName === 'INPUT' || el.tagName === 'TEXTAREA' || el.tagName === 'SELECT'){
+        el.value = value || '';
+      } else {
+        el.textContent = value || '';
+      }
     }
 
     // page 1
     setVal('owTower', owner.tower);
     setVal('owUnit', owner.unit);
     setVal('owParking', owner.parking);
+    setVal('owHistoricalOwner', owner.isHistoricalOwner);
     setVal('owTitle', owner.title);
     setVal('owLast', owner.last || owner.name);
     setVal('owFirst', owner.first);
@@ -1234,13 +1243,20 @@ document.addEventListener('DOMContentLoaded', function(){
     // collect values
     const editModalEl = document.getElementById('editInfoModal');
     const get = id=> {
-    const el = editModalEl.querySelector('#' + id);
-    return el ? el.value : '';
-};
+      const el = editModalEl.querySelector('#' + id);
+      if(!el){
+        return '';
+      }
+      if(el.tagName === 'INPUT' && el.type === 'checkbox'){
+        return el.checked ? '1' : '0';
+      }
+      return el.value;
+    };
     const updated = {
       tower: get('owTower'),
       unit: get('owUnit'),
       parking: get('owParking'),
+      isHistoricalOwner: get('owHistoricalOwner'),
       name: [get('owTitle'), get('owFirst'), get('owMiddle'), get('owLast')].filter(Boolean).join(' '),
       date: new Date().toISOString().split('T')[0], // today's date
       title: get('owTitle'),

@@ -179,7 +179,7 @@
           <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
         </div>
         <div class="modal-body">
-          <p class="mb-4">Choose the resident type for the historical occupancy record.</p>
+          <p class="mb-4">Choose the resident type and continue to the standard Tenant or Owner add form.</p>
           <div class="row gy-3">
             <div class="col-12 col-md-6">
               <button id="pastoccupants-add-tenant" type="button" class="card h-100 text-start text-decoration-none border border-2 border-primary shadow-sm p-3 d-flex flex-column justify-content-between">
@@ -191,7 +191,7 @@
                   <h5 class="card-title mb-2">Historical Tenant</h5>
                   <p class="card-text text-muted mb-0">Record a past lease, move-out, or expired tenancy.</p>
                 </div>
-                <span class="mt-4 text-primary fw-semibold">Select Tenant</span>
+                <span class="mt-4 text-primary fw-semibold">Open Tenant Form</span>
               </button>
             </div>
             <div class="col-12 col-md-6">
@@ -204,69 +204,11 @@
                   <h5 class="card-title mb-2">Historical Owner</h5>
                   <p class="card-text text-muted mb-0">Record a past owner sale or ownership transfer.</p>
                 </div>
-                <span class="mt-4 text-secondary fw-semibold">Select Owner</span>
+                <span class="mt-4 text-secondary fw-semibold">Open Owner Form</span>
               </button>
             </div>
           </div>
         </div>
-      </div>
-    </div>
-  </div>
-
-  <div class="modal fade" id="pastOccupantFormModal" tabindex="-1" aria-labelledby="pastOccupantFormModalLabel" aria-hidden="true">
-    <div class="modal-dialog modal-dialog-centered modal-lg">
-      <div class="modal-content">
-        <div class="modal-header">
-          <h5 class="modal-title" id="pastoccupant-form-title">Add Historical Record</h5>
-          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-        </div>
-        <form id="pastoccupant-form">
-          <input type="hidden" id="pastoccupant-type-input" name="residentType" value="" />
-          <div class="modal-body">
-            <div class="row gx-3 gy-3">
-              <div class="col-12 col-md-6">
-                <label for="pastoccupant-tower" class="form-label">Tower</label>
-                <select id="pastoccupant-tower" class="form-select" required>
-                  <option value="">Choose tower...</option>
-                  <option value="Tower 1">Tower 1</option>
-                  <option value="Tower 2">Tower 2</option>
-                </select>
-              </div>
-              <div class="col-12 col-md-6">
-                <label for="pastoccupant-unit" class="form-label">Unit</label>
-                <input type="text" id="pastoccupant-unit" class="form-control" placeholder="Enter unit label" required />
-              </div>
-              <div class="col-12 col-md-4">
-                <label for="pastoccupant-first-name" class="form-label">First Name</label>
-                <input type="text" id="pastoccupant-first-name" class="form-control" placeholder="First name" required />
-              </div>
-              <div class="col-12 col-md-4">
-                <label for="pastoccupant-middle-name" class="form-label">Middle Name</label>
-                <input type="text" id="pastoccupant-middle-name" class="form-control" placeholder="Middle name" />
-              </div>
-              <div class="col-12 col-md-4">
-                <label for="pastoccupant-last-name" class="form-label">Last Name</label>
-                <input type="text" id="pastoccupant-last-name" class="form-control" placeholder="Last name" required />
-              </div>
-              <div class="col-12 col-md-6">
-                <label for="pastoccupant-contract-end" class="form-label">Contract End</label>
-                <input type="date" id="pastoccupant-contract-end" class="form-control" required />
-              </div>
-              <div class="col-12 col-md-6">
-                <label for="pastoccupant-reference" class="form-label">Reference</label>
-                <input type="text" id="pastoccupant-reference" class="form-control" placeholder="Sale document or lease reference" />
-              </div>
-              <div class="col-12">
-                <label for="pastoccupant-notes" class="form-label">Notes</label>
-                <textarea id="pastoccupant-notes" class="form-control" rows="3" placeholder="Additional remarks"></textarea>
-              </div>
-            </div>
-          </div>
-          <div class="modal-footer">
-            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
-            <button type="submit" class="btn btn-success">Save Historical Record</button>
-          </div>
-        </form>
       </div>
     </div>
   </div>

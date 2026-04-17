@@ -5,13 +5,8 @@ document.addEventListener('DOMContentLoaded', function () {
   const addBtn = document.getElementById('pastoccupants-add');
   const addTenantBtn = document.getElementById('pastoccupants-add-tenant');
   const addOwnerBtn = document.getElementById('pastoccupants-add-owner');
-  const formModalElement = document.getElementById('pastOccupantFormModal');
-  const formModal = formModalElement ? new bootstrap.Modal(formModalElement) : null;
   const typeModalElement = document.getElementById('pastOccupantTypeModal');
   const typeModal = typeModalElement ? new bootstrap.Modal(typeModalElement) : null;
-  const formTitle = document.getElementById('pastoccupant-form-title');
-  const occupantTypeInput = document.getElementById('pastoccupant-type-input');
-  const pastOccupantForm = document.getElementById('pastoccupant-form');
   const tableBody = document.getElementById('pastoccupants-table-body');
 
   if (!tableBody) {
@@ -131,35 +126,25 @@ document.addEventListener('DOMContentLoaded', function () {
     });
   }
 
-  function openHistoricalForm(residentType) {
-    if (!formModal || !typeModal || !formTitle || !occupantTypeInput) {
+  function navigateToResidentForm(residentType) {
+    if (!typeModal) {
       return;
     }
 
     typeModal.hide();
-    occupantTypeInput.value = residentType;
-    formTitle.textContent = residentType === 'Owner' ? 'Add Historical Owner Record' : 'Add Historical Tenant Record';
-    formModal.show();
+    const path = residentType === 'Owner' ? '/owner' : '/tenant';
+    window.location.href = `${path}?source=past-occupants`;
   }
 
   if (addTenantBtn) {
     addTenantBtn.addEventListener('click', function () {
-      openHistoricalForm('Tenant');
+      navigateToResidentForm('Tenant');
     });
   }
 
   if (addOwnerBtn) {
     addOwnerBtn.addEventListener('click', function () {
-      openHistoricalForm('Owner');
-    });
-  }
-
-  if (pastOccupantForm) {
-    pastOccupantForm.addEventListener('submit', function (event) {
-      event.preventDefault();
-      if (formModal) {
-        formModal.hide();
-      }
+      navigateToResidentForm('Owner');
     });
   }
 

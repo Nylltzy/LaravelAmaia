@@ -246,11 +246,6 @@
             <div class="display-6 fw-bold lh-1">
               <span id="dashTenants">{{ number_format((int) $tenantCount) }}</span>
             </div>
-
-          <div class="small text-success mt-2">
-            <i class="bi bi-graph-up me-1" aria-hidden="true"></i>
-            <span>&mdash;</span>
-          </div>
         </div>
       </div>
     </div>
@@ -267,10 +262,6 @@
 
             <div class="display-6 fw-bold lh-1">
               <span id="dashOwners">{{ number_format((int) $ownerCount) }}</span>
-            </div>
-
-            <div class="small text-muted mt-2">
-              <span>Stable performance</span>
             </div>
           </div>
         </div>
@@ -290,15 +281,6 @@
           <div class="display-6 fw-bold lh-1">
             <span id="dashOccupancyRate">&mdash;</span>
           </div>
-
-            <div class="small text-success mt-2">
-              <i class="bi bi-bullseye me-1" aria-hidden="true"></i>
-              <span>Target: 95%</span>
-            </div>
-
-            <div class="small text-muted mt-2">
-              <span id="dashOccupied">0</span> occupied / <span id="dashVacant">0</span> vacant
-            </div>
           </div>
         </div>
       </div>

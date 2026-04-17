@@ -31,6 +31,11 @@
                   <input type="text" id="owParking" name="parking" placeholder="Parking" required class="form-control">
                   <div class="invalid-feedback">This field is required.</div>
                 </div>
+                <div class="mb-3 form-check">
+                  <input type="checkbox" id="owHistoricalOwner" name="isHistoricalOwner" class="form-check-input">
+                  <label for="owHistoricalOwner" class="form-check-label">Historical Owner</label>
+                  <div class="form-text">Check this when the owner record is for a past/historical ownership rather than an active owner.</div>
+                </div>
               </div>
               <hr/><h6><i class="bi bi-person-lines-fill me-2 text-primary"></i>Resident's Data</h6>
               <div class="mb-3">
