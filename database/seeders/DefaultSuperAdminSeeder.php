@@ -34,7 +34,7 @@ class DefaultSuperAdminSeeder extends Seeder
             User::query()->create([
                 'name' => 'Super Admin',
                 'email' => $defaultSuperAdminEmail,
-                'password' => Hash::make('AmaiaStepsMandaUerms!2'),
+                'password' => Hash::make('AmaiaSteps'),
                 'role' => 'super_admin',
                 'email_verified_at' => now(),
             ]);
