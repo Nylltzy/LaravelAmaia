@@ -30,14 +30,12 @@ class DefaultSuperAdminSeeder extends Seeder
             return;
         }
 
-        if (! User::query()->where('role', 'super_admin')->exists()) {
-            User::query()->create([
-                'name' => 'Super Admin',
-                'email' => $defaultSuperAdminEmail,
-                'password' => Hash::make('AmaiaSteps'),
-                'role' => 'super_admin',
-                'email_verified_at' => now(),
-            ]);
-        }
+        User::query()->create([
+            'name' => 'Super Admin',
+            'email' => $defaultSuperAdminEmail,
+            'password' => Hash::make('AmaiaSteps'),
+            'role' => 'super_admin',
+            'email_verified_at' => now(),
+        ]);
     }
 }
