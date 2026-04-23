@@ -72,6 +72,7 @@ document.addEventListener('DOMContentLoaded', function(){
   let currentDocEntries = [];
   let isLoadingUnits = false;
   let currentPage = 1;
+  const expandedUnitRows = new Set();
 
   const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content')
     || document.querySelector('input[name="_token"]')?.value
@@ -83,6 +84,15 @@ document.addEventListener('DOMContentLoaded', function(){
 
   function createDoc(title, category, type, size, uploaded){
     return { title, category, type, size, uploaded };
+  }
+
+  function escapeHtml(value){
+    return String(value || '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
   }
 
   const unitRecords = [];
@@ -216,23 +226,26 @@ document.addEventListener('DOMContentLoaded', function(){
     const paginatedRecords = unitPages[currentPage - 1]?.items || [];
 
     paginatedRecords.forEach((item) => {
-      let residentName = '-';
-      let residentType = '-';
-
-      if (item.owner && item.owner !== '-') {
-        residentName = item.owner;
-        residentType = 'Owner';
-      } else if (item.tenant && item.tenant !== '-') {
-        residentName = item.tenant;
-        residentType = 'Tenant';
-      }
+      const hasOwner = !!(item.owner && item.owner !== '-');
+      const hasTenant = !!(item.tenant && item.tenant !== '-');
+      const residentName = hasOwner ? item.owner : hasTenant ? item.tenant : '-';
+      const residentType = hasOwner ? 'Owner' : hasTenant ? 'Tenant' : '-';
+      const isExpanded = expandedUnitRows.has(String(item.id));
+      const canExpandTenant = hasOwner && hasTenant;
+      const occupantMarkup = canExpandTenant
+        ? `<button type="button" class="btn btn-link unit-occupant-toggle p-0 text-start text-decoration-none" data-toggle-tenant="${item.id}" aria-expanded="${isExpanded ? 'true' : 'false'}">
+            <span class="unit-occupant-name">${escapeHtml(residentName)}</span>
+            <i class="bi bi-chevron-${isExpanded ? 'up' : 'down'} unit-occupant-icon" aria-hidden="true"></i>
+          </button>`
+        : `<span class="unit-occupant-name">${escapeHtml(residentName)}</span>`;
 
       const row = document.createElement('tr');
+      row.className = canExpandTenant ? 'has-tenant-dropdown' : '';
       row.innerHTML = `
-        <td class="ps-3">${item.unitNo}</td>
-        <td><span class="badge ${statusBadgeClass(item.status)}">${item.status}</span></td>
-        <td>${residentName}</td>
-        <td>${residentType}</td>
+        <td class="ps-3">${escapeHtml(item.unitNo)}</td>
+        <td><span class="badge ${statusBadgeClass(item.status)}">${escapeHtml(item.status)}</span></td>
+        <td>${occupantMarkup}</td>
+        <td>${escapeHtml(residentType)}</td>
         <td class="text-end pe-3 unit-actions">
           <button class="btn btn-sm btn-outline-primary me-2 view-btn" data-id="${item.id}" title="View"><i class="bi bi-eye"></i></button>
           <button class="btn btn-sm btn-outline-secondary me-2 edit-btn" data-id="${item.id}" title="Edit"><i class="bi bi-pencil"></i></button>
@@ -240,6 +253,34 @@ document.addEventListener('DOMContentLoaded', function(){
         </td>
       `;
       tbody.appendChild(row);
+
+      if (canExpandTenant && isExpanded) {
+        const tenantLeaseType = item.tenantLeaseType || 'Short Term';
+        const showContractEnd = tenantLeaseType === 'Long Term' && item.tenantContractEnd;
+        const detailRow = document.createElement('tr');
+        detailRow.className = 'unit-tenant-detail-row';
+        detailRow.innerHTML = `
+          <td colspan="5" class="ps-3 pe-3 py-0 border-0">
+            <div class="unit-tenant-detail">
+              <div class="unit-tenant-section unit-tenant-section-left">
+                <span class="unit-tenant-detail-label">Tenant</span>
+                <span class="unit-tenant-detail-name">${escapeHtml(item.tenant)}</span>
+              </div>
+              <div class="unit-tenant-section unit-tenant-section-center">
+                <span class="unit-tenant-meta-label">Lease Type</span>
+                <span class="unit-tenant-meta-value">${escapeHtml(tenantLeaseType)}</span>
+              </div>
+              ${showContractEnd ? `
+                <div class="unit-tenant-section unit-tenant-section-right">
+                  <span class="unit-tenant-meta-label">Contract End</span>
+                  <span class="unit-tenant-meta-value">${escapeHtml(item.tenantContractEnd)}</span>
+                </div>
+              ` : '<div class="unit-tenant-section unit-tenant-section-right"></div>'}
+            </div>
+          </td>
+        `;
+        tbody.appendChild(detailRow);
+      }
     });
 
     renderPagination(unitPages, filteredRecords.length);
@@ -418,11 +459,20 @@ document.addEventListener('DOMContentLoaded', function(){
 
   // Handle button clicks
   tbody.addEventListener('click', async function(e){
+    const toggleTenantBtn = e.target.closest('[data-toggle-tenant]');
     const viewBtn = e.target.closest('.view-btn');
     const editBtn = e.target.closest('.edit-btn');
     const deleteBtn = e.target.closest('.delete-btn');
 
-    if(viewBtn){
+    if(toggleTenantBtn){
+      const unitId = String(toggleTenantBtn.dataset.toggleTenant || '');
+      if (expandedUnitRows.has(unitId)) {
+        expandedUnitRows.delete(unitId);
+      } else {
+        expandedUnitRows.add(unitId);
+      }
+      renderTableRows();
+    } else if(viewBtn){
       const unit = unitRecords.find(function (record) { return String(record.id) === String(viewBtn.dataset.id); });
       if (!unit) return;
       currentViewUnit = unit;

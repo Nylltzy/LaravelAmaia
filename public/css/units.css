@@ -42,6 +42,94 @@
   white-space: nowrap;
 }
 
+.unit-occupant-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: #1f5137;
+  font-weight: 600;
+}
+
+.unit-occupant-toggle:hover,
+.unit-occupant-toggle:focus {
+  color: #146c43;
+}
+
+.unit-occupant-name {
+  color: inherit;
+}
+
+.unit-occupant-icon {
+  font-size: 0.85rem;
+}
+
+.unit-tenant-detail-row td {
+  background: #f6fbf7;
+}
+
+.unit-tenant-detail {
+  margin-left: 1.5rem;
+  padding: 0.9rem 1rem 0.95rem;
+  border-left: 3px solid #8ec5a1;
+  display: grid;
+  grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr) minmax(0, 1fr);
+  column-gap: 1.5rem;
+  row-gap: 0.65rem;
+  align-items: center;
+}
+
+.unit-tenant-section {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-width: 0;
+}
+
+.unit-tenant-section-center {
+  justify-content: center;
+}
+
+.unit-tenant-section-right {
+  justify-content: flex-end;
+}
+
+.unit-tenant-detail-label {
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #5c6f63;
+}
+
+.unit-tenant-detail-name {
+  font-weight: 600;
+  color: #1f2a37;
+}
+
+.unit-tenant-meta-label {
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  color: #5c6f63;
+}
+
+.unit-tenant-meta-value {
+  font-weight: 600;
+  color: #1f2a37;
+}
+
+@media (max-width: 767.98px) {
+  .unit-tenant-detail {
+    grid-template-columns: 1fr;
+  }
+
+  .unit-tenant-section-center,
+  .unit-tenant-section-right {
+    justify-content: flex-start;
+  }
+}
+
 #unitsPagination {
   gap: 0;
   padding: 0.35rem;

@@ -7,6 +7,7 @@ use App\Http\Requests\TenantRecordRequest;
 use App\Models\Lease;
 use App\Models\Tenant;
 use App\Models\Unit;
+use App\Models\UnitOwnerAssignment;
 use App\Support\ActivityLogger;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Collection;
@@ -216,6 +217,7 @@ class TenantController extends Controller
             'tower' => $this->normalizeTower($tenant->tower),
             'unit' => $tenant->unit_label,
             'parking' => $tenant->parking,
+            'ownerName' => $this->resolveOwnerName($tenant),
             'contractStart' => optional($lease?->contract_start)->format('Y-m-d'),
             'contractEnd' => optional($lease?->contract_end)->format('Y-m-d'),
             'name' => trim(implode(' ', array_filter([$tenant->title, $tenant->first_name, $tenant->middle_name, $tenant->last_name]))),
@@ -305,6 +307,44 @@ class TenantController extends Controller
             'unit_no' => $unit,
             'status' => 'Occupied',
         ])->id;
+    }
+
+    private function resolveOwnerName(Tenant $tenant): ?string
+    {
+        $unitId = $this->findUnitId($tenant->tower, $tenant->unit_label);
+        if ($unitId === null) {
+            return null;
+        }
+
+        $assignment = UnitOwnerAssignment::query()
+            ->with(['owner' => fn ($query) => $query->withTrashed()])
+            ->where('unit_id', $unitId)
+            ->where('is_active', true)
+            ->latest('assigned_start')
+            ->first();
+
+        if (! $assignment || ! $assignment->owner) {
+            return null;
+        }
+
+        return trim(implode(' ', array_filter([
+            $assignment->owner->title,
+            $assignment->owner->first_name,
+            $assignment->owner->middle_name,
+            $assignment->owner->last_name,
+        ]))) ?: null;
+    }
+
+    private function findUnitId(?string $tower, ?string $unit): ?int
+    {
+        if (! $tower || ! $unit || ! $this->unitsHaveColumn('tower') || ! $this->unitsHaveColumn('unit_no')) {
+            return null;
+        }
+
+        return Unit::query()
+            ->where('tower', $this->normalizeTower($tower))
+            ->where('unit_no', trim($unit))
+            ->value('id');
     }
 
     private function normalizeTower(?string $tower): ?string

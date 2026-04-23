@@ -5,9 +5,9 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\UnitRecordRequest;
 use App\Models\Document;
-use App\Models\Owner;
 use App\Models\Tenant;
 use App\Models\Unit;
+use App\Models\UnitOwnerAssignment;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Collection;
 
@@ -65,20 +65,37 @@ class UnitController extends Controller
         $towers = $units->pluck('tower')->filter()->unique()->values();
         $unitNumbers = $units->pluck('unit_no')->filter()->unique()->values();
 
-        $ownersByUnit = Owner::query()
-            ->whereIn('tower', $towers)
-            ->whereIn('unit_label', $unitNumbers)
-            ->orderByDesc('id')
+        $ownersByUnit = UnitOwnerAssignment::query()
+            ->with([
+                'owner' => fn ($query) => $query->withTrashed(),
+                'unit',
+            ])
+            ->where('is_active', true)
+            ->whereHas('unit', function ($query) use ($towers, $unitNumbers): void {
+                $query->whereIn('tower', $towers)
+                    ->whereIn('unit_no', $unitNumbers);
+            })
+            ->latest('assigned_start')
             ->get()
-            ->mapWithKeys(function (Owner $owner): array {
-                return [$this->unitKey($owner->tower, $owner->unit_label) => $owner];
+            ->unique('unit_id')
+            ->mapWithKeys(function (UnitOwnerAssignment $assignment): array {
+                $owner = $assignment->owner;
+                $unit = $assignment->unit;
+
+                if (! $owner || ! $unit) {
+                    return [];
+                }
+
+                return [$this->unitKey($unit->tower, $unit->unit_no) => $owner];
             });
 
         $tenantsByUnit = Tenant::query()
             ->whereIn('tower', $towers)
             ->whereIn('unit_label', $unitNumbers)
+            ->with(['leases' => fn ($query) => $query->latest('contract_start')])
             ->orderByDesc('id')
             ->get()
+            ->unique(fn (Tenant $tenant): string => $this->unitKey($tenant->tower, $tenant->unit_label))
             ->mapWithKeys(function (Tenant $tenant): array {
                 return [$this->unitKey($tenant->tower, $tenant->unit_label) => $tenant];
             });
@@ -107,6 +124,8 @@ class UnitController extends Controller
                 ->all();
 
             $derivedStatus = ($owner || $tenant) ? 'Occupied' : 'Vacant';
+            $latestLease = $tenant?->leases?->first();
+            $leaseType = $tenant?->lease_type ?? ((empty($latestLease) || ! $latestLease->contract_end) ? 'Short Term' : 'Long Term');
 
             return [
                 'id' => $unit->id,
@@ -115,6 +134,8 @@ class UnitController extends Controller
                 'status' => $derivedStatus,
                 'owner' => $owner ? $this->fullName($owner->title, $owner->first_name, $owner->middle_name, $owner->last_name) : '-',
                 'tenant' => $tenant ? $this->fullName($tenant->title, $tenant->first_name, $tenant->middle_name, $tenant->last_name) : '-',
+                'tenantLeaseType' => $tenant ? $leaseType : null,
+                'tenantContractEnd' => $tenant ? optional($latestLease?->contract_end)->format('Y-m-d') : null,
                 'currentDocs' => $documents,
                 'history' => [
                     'owners' => [],

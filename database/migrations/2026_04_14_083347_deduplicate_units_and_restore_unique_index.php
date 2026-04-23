@@ -78,11 +78,18 @@ return new class extends Migration
 
     private function dropLegacyUniqueIndexIfPresent(): void
     {
+        $driver = DB::getDriverName();
+
         /** @var Collection<int, object> $indexes */
-        $indexes = collect(DB::select('SHOW INDEX FROM units'));
+        $indexes = match ($driver) {
+            'sqlite' => collect(DB::select("PRAGMA index_list('units')")),
+            default => collect(DB::select('SHOW INDEX FROM units')),
+        };
+
+        $indexNameColumn = $driver === 'sqlite' ? 'name' : 'Key_name';
 
         $hasCompositeUnique = $indexes
-            ->where('Key_name', 'units_tower_unit_no_unique')
+            ->where($indexNameColumn, 'units_tower_unit_no_unique')
             ->count() > 0;
 
         if (! $hasCompositeUnique) {

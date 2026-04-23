@@ -172,7 +172,7 @@
         <a class="sidebar-link" href="{{ route('tenant.index') }}"><i class="bi bi-people"></i><span>Tenants</span></a>
         <a class="sidebar-link" href="{{ route('owner.index') }}"><i class="bi bi-person-badge"></i><span>Owners</span></a>
         <a class="sidebar-link" href="{{ route('units.index') }}"><i class="bi bi-building"></i><span>Units</span></a>
-        <a class="sidebar-link" href="{{ route('reports.index') }}"><i class="bi bi-file-earmark-text"></i><span>Reports</span></a>        <a class="sidebar-link" href="{{ route('pastoccupants.index') }}"><i class="bi bi-clock-history"></i><span>Past Occupants</span></a>
+        <a class="sidebar-link" href="{{ route('reports.index') }}"><i class="bi bi-file-earmark-text"></i><span>Unit Documentations</span></a>        <a class="sidebar-link" href="{{ route('pastoccupants.index') }}"><i class="bi bi-clock-history"></i><span>Past Occupants</span></a>
       </nav>
     </div>
   </div>
@@ -185,7 +185,7 @@
         <a class="sidebar-link" href="{{ route('tenant.index') }}"><i class="bi bi-people"></i><span>Tenants</span></a>
         <a class="sidebar-link" href="{{ route('owner.index') }}"><i class="bi bi-person-badge"></i><span>Owners</span></a>
         <a class="sidebar-link" href="{{ route('units.index') }}"><i class="bi bi-building"></i><span>Units</span></a>
-        <a class="sidebar-link" href="{{ route('reports.index') }}"><i class="bi bi-file-earmark-text"></i><span>Reports</span></a>        <a class="sidebar-link" href="{{ route('pastoccupants.index') }}"><i class="bi bi-clock-history"></i><span>Past Occupants</span></a>
+        <a class="sidebar-link" href="{{ route('reports.index') }}"><i class="bi bi-file-earmark-text"></i><span>Unit Documentations</span></a>        <a class="sidebar-link" href="{{ route('pastoccupants.index') }}"><i class="bi bi-clock-history"></i><span>Past Occupants</span></a>
       </nav>
       <div class="sidebar-account dropdown dropup mt-auto">
         <button
@@ -226,8 +226,7 @@
   <div class="dashboard-summary">
     <div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
       <div>
-        <h2 class="mb-1 fw-bold">Overview Dashboard</h2>
-        <div class="text-muted">Operational insights and system telemetry for the current cycle.</div>
+        <h2 class="mb-0 fw-bold text-success"><i class="bi bi-speedometer2 me-2" aria-hidden="true"></i>Dashboard Overview</h2>
       </div>
 
   </div>
@@ -362,4 +361,3 @@
   <script src="{{ asset('js/dashboard.js') }}"></script>
 </body>
 </html>
-

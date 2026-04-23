@@ -41,7 +41,7 @@
         <a class="sidebar-link" href="/tenant"><i class="bi bi-people"></i><span>Tenants</span></a>
         <a class="sidebar-link" href="/owner"><i class="bi bi-person-badge"></i><span>Owners</span></a>
         <a class="sidebar-link" href="/units"><i class="bi bi-building"></i><span>Units</span></a>
-        <a class="sidebar-link active" href="{{ route('reports.index') }}"><i class="bi bi-file-earmark-text"></i><span>Reports</span></a>
+        <a class="sidebar-link active" href="{{ route('reports.index') }}"><i class="bi bi-file-earmark-text"></i><span>Unit Documentations</span></a>
         <a class="sidebar-link" href="{{ route('pastoccupants.index') }}"><i class="bi bi-clock-history"></i><span>Past Occupants</span></a>
       </nav>
     </div>
@@ -55,7 +55,7 @@
         <a class="sidebar-link" href="/tenant"><i class="bi bi-people"></i><span>Tenants</span></a>
         <a class="sidebar-link" href="/owner"><i class="bi bi-person-badge"></i><span>Owners</span></a>
         <a class="sidebar-link" href="/units"><i class="bi bi-building"></i><span>Units</span></a>
-        <a class="sidebar-link active" href="{{ route('reports.index') }}"><i class="bi bi-file-earmark-text"></i><span>Reports</span></a>
+        <a class="sidebar-link active" href="{{ route('reports.index') }}"><i class="bi bi-file-earmark-text"></i><span>Unit Documentations</span></a>
         <a class="sidebar-link" href="{{ route('pastoccupants.index') }}"><i class="bi bi-clock-history"></i><span>Past Occupants</span></a>
       </nav>
       <div class="sidebar-account dropdown dropup mt-auto">
@@ -95,7 +95,7 @@
 
       <div class="container-xl px-3 py-4">
         <div class="mb-4">
-          <h2 class="mb-1 fw-bold text-success"><i class="bi bi-file-earmark-text me-2" aria-hidden="true"></i>Unit Reports</h2>
+          <h2 class="mb-1 fw-bold text-success"><i class="bi bi-file-earmark-text me-2" aria-hidden="true"></i>Unit Documentations</h2>
           <div class="text-muted">Central hub for documents across Units, Owners, and Tenants.</div>
         </div>
 
@@ -255,7 +255,6 @@
   <script src="{{ asset('js/reports.js') }}"></script>
 </body>
 </html>
-
 
 
 

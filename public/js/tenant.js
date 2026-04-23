@@ -6,6 +6,7 @@ document.addEventListener('DOMContentLoaded', function(){
   const editInfoModalEl = document.getElementById('editInfoModal');
   const tenantTowerInput = getEditModalField('teTower');
   const tenantUnitInput = getEditModalField('teUnit');
+  const tenantOwnerNameInput = getEditModalField('teOwnerName');
   const tenantUnitSuggestionsMenu = getEditModalField('tenantUnitSuggestionsMenu');
   const pageParams = new URLSearchParams(window.location.search);
   const notificationTenantId = Number(pageParams.get('editTenantId') || 0);
@@ -30,8 +31,13 @@ document.addEventListener('DOMContentLoaded', function(){
   const shortTermLeaseCheckbox = getEditModalField('teLeaseTypeShort');
   const longTermLeaseCheckbox = getEditModalField('teLeaseTypeLong');
   const leaseTypeInput = getEditModalField('teLeaseType');
+  const leaseAssignmentFields = getEditModalField('teLeaseAssignmentFields');
+  const longTermLeaseFields = getEditModalField('teLongTermLeaseFields');
   const longTermPage1Fields = getEditModalField('teLongTermPage1Fields');
   const paginationNumberEls = editInfoModalEl ? Array.from(editInfoModalEl.querySelectorAll('.page-num')) : [];
+  const leaseAssignmentRequiredInputs = leaseAssignmentFields
+    ? Array.from(leaseAssignmentFields.querySelectorAll('input[required], select[required], textarea[required]'))
+    : [];
   const longTermRequiredInputs = longTermPage1Fields
     ? Array.from(longTermPage1Fields.querySelectorAll('input[required], select[required], textarea[required]'))
     : [];
@@ -237,19 +243,36 @@ document.addEventListener('DOMContentLoaded', function(){
     });
   }
 
+  function toggleLeaseAssignmentRequiredFields(enable){
+    leaseAssignmentRequiredInputs.forEach((input) => {
+      if(enable){
+        input.setAttribute('required', 'required');
+        return;
+      }
+
+      input.removeAttribute('required');
+      setInvalid(input, false);
+    });
+  }
+
   function applyLeaseTypeMode(){
     isShortTermLease = !!(shortTermLeaseCheckbox && shortTermLeaseCheckbox.checked);
 
-    toggleVisibility(teContractDatesRow, !isShortTermLease);
+    toggleVisibility(leaseAssignmentFields, true);
+    toggleVisibility(longTermLeaseFields, !isShortTermLease);
     toggleVisibility(longTermPage1Fields, !isShortTermLease);
+    toggleLeaseAssignmentRequiredFields(true);
     toggleLongTermRequiredFields(!isShortTermLease);
 
-    if(isShortTermLease && teContractEndInputEl){
+    if(isShortTermLease){
       const contractStartInput = getEditModalField('teContractStart');
       if(contractStartInput){
         contractStartInput.value = '';
       }
-      teContractEndInputEl.value = '';
+      if(teContractEndInputEl){
+        teContractEndInputEl.value = '';
+      }
+      hideTenantUnitSuggestions();
       updateHistoricalDocsPanel(teHistoricalDocsPanel, teHistoricalDocsError, '', null);
     }
 
@@ -583,6 +606,23 @@ document.addEventListener('DOMContentLoaded', function(){
     }) || null;
   }
 
+  function getTenantUnitOwnerName(){
+    const matchedUnit = getTenantMatchedUnit();
+    const ownerName = matchedUnit && matchedUnit.owner && matchedUnit.owner !== '-'
+      ? matchedUnit.owner
+      : '';
+
+    return ownerName || 'No owner assigned to this unit.';
+  }
+
+  function refreshTenantOwnerName(){
+    if(!tenantOwnerNameInput){
+      return;
+    }
+
+    tenantOwnerNameInput.value = getTenantUnitOwnerName();
+  }
+
   function isTenantUnitOccupied(entry){
     if(!entry){
       return false;
@@ -774,6 +814,7 @@ document.addEventListener('DOMContentLoaded', function(){
       // populate modal fields
       document.getElementById('teTower').textContent = tenant.tower || '-';
       document.getElementById('teUnit').textContent = tenant.unit || '-';
+      document.getElementById('teViewOwnerName').textContent = tenant.ownerName || '-';
       document.getElementById('teName').textContent = tenant.name || '-';
       document.getElementById('teContractStart').textContent = tenant.contractStart || '-';
       document.getElementById('teContractEnd').textContent = tenant.contractEnd || '-';
@@ -1302,6 +1343,7 @@ document.addEventListener('DOMContentLoaded', function(){
     // page 1
     setVal('teTower', tenant.tower);
     setVal('teUnit', tenant.unit);
+    setVal('teOwnerName', tenant.ownerName || getTenantUnitOwnerName());
     setVal('teParking', tenant.parking);
     setVal('teContractStart', tenant.contractStart);
     setVal('teContractEnd', tenant.contractEnd);
@@ -1382,6 +1424,7 @@ document.addEventListener('DOMContentLoaded', function(){
     const editModal = bootstrap.Modal.getOrCreateInstance(document.getElementById('editInfoModal'));
     editModal.show();
     clearValidation();
+    refreshTenantOwnerName();
     refreshTenantUnitSuggestions();
     validateTenantUnitAvailability(false);
   }
@@ -1520,7 +1563,7 @@ document.addEventListener('DOMContentLoaded', function(){
 
     const contractStart = page1.querySelector('#teContractStart');
     const contractEnd = page1.querySelector('#teContractEnd');
-    if(contractStart && contractEnd && contractStart.value && contractEnd.value){
+    if(!isShortTermLease && contractStart && contractEnd && contractStart.value && contractEnd.value){
       const badRange = contractEnd.value < contractStart.value;
       setInvalid(contractStart, badRange, 'Contract end must be on or after contract start.');
       setInvalid(contractEnd, badRange, 'Contract end must be on or after contract start.');
@@ -1726,6 +1769,7 @@ document.addEventListener('DOMContentLoaded', function(){
         if(tenantUnitInput){
           tenantUnitInput.dataset.touched = tenantUnitInput.value.trim() !== '' ? '1' : tenantUnitInput.dataset.touched || '0';
         }
+        refreshTenantOwnerName();
         refreshTenantUnitSuggestions();
         validateTenantUnitAvailability(false);
         if(currentPage === 1){
@@ -1737,19 +1781,23 @@ document.addEventListener('DOMContentLoaded', function(){
 
     if(tenantUnitInput && tenantUnitInput.dataset.unitSuggestionBound !== '1'){
       tenantUnitInput.addEventListener('input', function(){
+        refreshTenantOwnerName();
         refreshTenantUnitSuggestions();
         validateTenantUnitAvailability(true);
       });
       tenantUnitInput.addEventListener('focus', function(){
+        refreshTenantOwnerName();
         refreshTenantUnitSuggestions();
       });
       tenantUnitInput.addEventListener('change', function(){
         this.dataset.touched = '1';
+        refreshTenantOwnerName();
         refreshTenantUnitSuggestions();
         validateTenantUnitAvailability(true);
       });
       tenantUnitInput.addEventListener('blur', function(){
         this.dataset.touched = '1';
+        refreshTenantOwnerName();
         window.setTimeout(hideTenantUnitSuggestions, 150);
         validateTenantUnitAvailability(false);
       });
@@ -1765,6 +1813,7 @@ document.addEventListener('DOMContentLoaded', function(){
 
         tenantUnitInput.value = button.dataset.unitValue || '';
         tenantUnitInput.dataset.touched = '1';
+        refreshTenantOwnerName();
         hideTenantUnitSuggestions();
         validateTenantUnitAvailability(true);
       });

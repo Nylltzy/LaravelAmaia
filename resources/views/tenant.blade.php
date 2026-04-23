@@ -41,7 +41,7 @@
       <a class="sidebar-link" href="/tenant"><i class="bi bi-people"></i><span>Tenants</span></a>
       <a class="sidebar-link" href="/owner"><i class="bi bi-person-badge"></i><span>Owners</span></a>
       <a class="sidebar-link" href="/units"><i class="bi bi-building"></i><span>Units</span></a>
-      <a class="sidebar-link" href="{{ route('reports.index') }}"><i class="bi bi-file-earmark-text"></i><span>Reports</span></a>
+      <a class="sidebar-link" href="{{ route('reports.index') }}"><i class="bi bi-file-earmark-text"></i><span>Unit Documentations</span></a>
       <a class="sidebar-link" href="{{ route('pastoccupants.index') }}"><i class="bi bi-clock-history"></i><span>Past Occupants</span></a>
     </nav>
     </div>
@@ -55,7 +55,7 @@
       <a class="sidebar-link" href="/tenant"><i class="bi bi-people"></i><span>Tenants</span></a>
       <a class="sidebar-link" href="/owner"><i class="bi bi-person-badge"></i><span>Owners</span></a>
       <a class="sidebar-link" href="/units"><i class="bi bi-building"></i><span>Units</span></a>
-      <a class="sidebar-link" href="{{ route('reports.index') }}"><i class="bi bi-file-earmark-text"></i><span>Reports</span></a>
+      <a class="sidebar-link" href="{{ route('reports.index') }}"><i class="bi bi-file-earmark-text"></i><span>Unit Documentations</span></a>
       <a class="sidebar-link" href="{{ route('pastoccupants.index') }}"><i class="bi bi-clock-history"></i><span>Past Occupants</span></a>
     </nav>
       <div class="sidebar-account dropdown dropup mt-auto">
@@ -158,6 +158,7 @@
           <div class="tenant-details row g-3">
             <div class="col-12 col-md-6"><strong>Tower:</strong> <span id="teTower">-</span></div>
             <div class="col-12 col-md-6"><strong>Unit No:</strong> <span id="teUnit">-</span></div>
+            <div class="col-12 col-md-6"><strong>Owner of Unit:</strong> <span id="teViewOwnerName">-</span></div>
             <div class="col-12 col-md-6"><strong>Name:</strong> <span id="teName">-</span></div>
             <div class="col-12 col-md-6"><strong>Contract Started:</strong> <span id="teContractStart">-</span></div>
             <div class="col-12 col-md-6"><strong>Contract Ends:</strong> <span id="teContractEnd">-</span></div>

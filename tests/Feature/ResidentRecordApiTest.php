@@ -151,4 +151,56 @@ class ResidentRecordApiTest extends TestCase
         $this->assertNull(Tenant::query()->find($tenantId));
         $this->assertNotNull(Tenant::withTrashed()->find($tenantId));
     }
+
+    public function test_tenant_records_include_the_owner_of_the_selected_unit(): void
+    {
+        $user = User::factory()->create();
+
+        $this->actingAs($user)->postJson('/api/owners', [
+            'tower' => 'A',
+            'unit' => '303',
+            'parking' => 'P-21',
+            'contractStart' => '2026-01-01',
+            'contractEnd' => '2027-01-01',
+            'title' => 'Mr.',
+            'first' => 'Carlos',
+            'middle' => 'Dela',
+            'last' => 'Rosa',
+            'tin' => '123-456-789-000',
+        ])->assertCreated();
+
+        $tenantResponse = $this->actingAs($user)->postJson('/api/tenants', [
+            'tower' => 'A',
+            'unit' => '303',
+            'parking' => 'P-22',
+            'contractStart' => '2026-06-01',
+            'contractEnd' => '2027-06-01',
+            'title' => 'Ms.',
+            'first' => 'Andrea',
+            'last' => 'Lopez',
+            'tin' => '321-654-987-000',
+        ]);
+
+        $tenantResponse
+            ->assertCreated()
+            ->assertJsonPath('ownerName', 'Mr. Carlos Dela Rosa');
+
+        $this->actingAs($user)->getJson('/api/tenants')
+            ->assertOk()
+            ->assertJsonFragment([
+                'unit' => '303',
+                'ownerName' => 'Mr. Carlos Dela Rosa',
+            ]);
+
+        $this->actingAs($user)->getJson('/api/units')
+            ->assertOk()
+            ->assertJsonFragment([
+                'tower' => 'Tower 1',
+                'unitNo' => '303',
+                'owner' => 'Mr. Carlos Dela Rosa',
+                'tenant' => 'Ms. Andrea Lopez',
+                'tenantLeaseType' => 'Long Term',
+                'tenantContractEnd' => '2027-06-01',
+            ]);
+    }
 }

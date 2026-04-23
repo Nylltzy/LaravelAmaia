@@ -9,26 +9,32 @@
             <div class="edit-page" data-page="1">
               <div class="mb-3">
                 <h5 class="text-center mb-4 fw-bold">RESIDENT'S INFORMATION SHEET</h5>
-                <div class="mb-3">
-                  <label for="teTower" class="form-label fw-bold">Tower or Phase:</label>
-                  <select id="teTower" name="tower" required class="form-select">
-                    <option value="">-- Select Tower --</option>
-                    <option value="Tower 1">Tower 1</option>
-                    <option value="Tower 2">Tower 2</option>
-                  </select>
-                  <div class="invalid-feedback">This field is required.</div>
-                </div>
-                <div class="mb-3">
-                  <label for="teUnit" class="form-label fw-bold">Unit No. or Block No.:</label>
-                  <div class="position-relative">
-                    <input type="text" id="teUnit" placeholder="Unit No." name="unit" required class="form-control" autocomplete="off">
-                    <div id="tenantUnitSuggestionsMenu" class="list-group position-absolute top-100 start-0 end-0 mt-1 shadow-sm d-none" style="max-height: 220px; overflow-y: auto; z-index: 1080;"></div>
+                <div id="teLeaseAssignmentFields">
+                  <div class="mb-3">
+                    <label for="teTower" class="form-label fw-bold">Tower or Phase:</label>
+                    <select id="teTower" name="tower" required class="form-select">
+                      <option value="">-- Select Tower --</option>
+                      <option value="Tower 1">Tower 1</option>
+                      <option value="Tower 2">Tower 2</option>
+                    </select>
                     <div class="invalid-feedback">This field is required.</div>
                   </div>
-                </div>
-                <div class="mb-3">
-                  <label for="teParking" class="form-label fw-bold">Parking or Lot No.:</label>
-                  <input type="text" id="teParking" placeholder="Parking" name="parking" class="form-control">
+                  <div class="mb-3">
+                    <label for="teUnit" class="form-label fw-bold">Unit No. or Block No.:</label>
+                    <div class="position-relative">
+                      <input type="text" id="teUnit" placeholder="Unit No." name="unit" required class="form-control" autocomplete="off">
+                      <div id="tenantUnitSuggestionsMenu" class="list-group position-absolute top-100 start-0 end-0 mt-1 shadow-sm d-none" style="max-height: 220px; overflow-y: auto; z-index: 1080;"></div>
+                      <div class="invalid-feedback">This field is required.</div>
+                    </div>
+                  </div>
+                  <div class="mb-3">
+                    <label for="teOwnerName" class="form-label fw-bold">Owner of Unit:</label>
+                    <input type="text" id="teOwnerName" class="form-control" value="No owner assigned to this unit." readonly>
+                  </div>
+                  <div class="mb-3">
+                    <label for="teParking" class="form-label fw-bold">Parking or Lot No.:</label>
+                    <input type="text" id="teParking" placeholder="Parking" name="parking" class="form-control">
+                  </div>
                 </div>
                 <div class="mb-3">
                   <div class="form-label fw-bold mb-2">Lease Type:</div>
@@ -44,6 +50,29 @@
                   </div>
                   <input type="hidden" id="teLeaseType" name="leaseType" value="Long Term">
                 </div>
+
+                <div class="mb-3">
+                  <h6>Resident's Name</h6>
+                  <div class="mb-3">
+                    <label for="teTitle" class="form-label fw-bold">Title:</label>
+                    <input type="text" id="teTitle" name="title" required class="form-control">
+                  </div>
+                  <div class="mb-3">
+                    <label for="teLast" class="form-label fw-bold">Last Name:</label>
+                    <input type="text" id="teLast" name="last" required class="form-control">
+                  </div>
+                  <div class="mb-3">
+                    <label for="teFirst" class="form-label fw-bold">First Name:</label>
+                    <input type="text" id="teFirst" name="first" required class="form-control">
+                  </div>
+                  <div class="mb-3">
+                    <label for="teMiddle" class="form-label fw-bold">Middle Name:</label>
+                    <input type="text" id="teMiddle" name="middle" required class="form-control">
+                  </div>
+                </div>
+              </div>
+
+              <div id="teLongTermLeaseFields">
                 <div id="teContractDatesRow" class="row g-3">
                   <div class="col-12 col-md-6">
                     <label for="teContractStart" class="form-label fw-bold">Contract Started:</label>
@@ -67,24 +96,9 @@
                   <button type="button" class="btn btn-success btn-sm" id="teHistoricalDocsUploadBtn">Upload Historical Documents</button>
                 </div>
               </div>
+
               <div id="teLongTermPage1Fields">
                 <hr/><h6>Resident's Data</h6>
-                <div class="mb-3">
-                  <label for="teTitle" class="form-label fw-bold">Title:</label>
-                  <input type="text" id="teTitle" name="title" required class="form-control">
-                </div>
-                <div class="mb-3">
-                  <label for="teLast" class="form-label fw-bold">Last Name:</label>
-                  <input type="text" id="teLast" name="last" required class="form-control">
-                </div>
-                <div class="mb-3">
-                  <label for="teFirst" class="form-label fw-bold">First Name:</label>
-                  <input type="text" id="teFirst" name="first" required class="form-control">
-                </div>
-                <div class="mb-3">
-                  <label for="teMiddle" class="form-label fw-bold">Middle Name:</label>
-                  <input type="text" id="teMiddle" name="middle" required class="form-control">
-                </div>
                 <div class="mb-3">
                   <label for="teBirth" class="form-label fw-bold">Birthdate (mm/dd/yyyy):</label>
                   <input id="teBirth" type="date" name="birth" class="form-control">
