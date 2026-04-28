@@ -154,7 +154,14 @@
                       <td>{{ $occupant['leaseType'] ?? '—' }}</td>
                       <td>{{ $occupant['contractEnd'] ?? '—' }}</td>
                       <td class="text-end">
-                        <button class="btn btn-sm btn-outline-secondary" type="button">View</button>
+                        <button
+                          class="btn btn-sm btn-outline-secondary pastoccupants-view-btn"
+                          type="button"
+                          data-resident-id="{{ $occupant['residentId'] ?? '' }}"
+                          data-resident-type="{{ $occupant['residentTypeKey'] ?? '' }}"
+                        >
+                          View
+                        </button>
                       </td>
                     </tr>
                   @empty
@@ -208,6 +215,46 @@
               </button>
             </div>
           </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal fade" id="pastOccupantDetailsModal" tabindex="-1" aria-labelledby="pastOccupantDetailsLabel" aria-hidden="true">
+    <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
+      <div class="modal-content">
+        <div class="modal-header">
+          <div>
+            <h5 class="modal-title" id="pastOccupantDetailsLabel">Past Occupant Details</h5>
+            <div class="text-muted small" id="pastOccupantDetailsSub">Historical record</div>
+          </div>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <div id="pastOccupantDetailsState" class="text-muted">Select a record to view occupant information and documents.</div>
+          <div id="pastOccupantDetailsContent" class="d-none">
+            <div class="row g-4">
+              <div class="col-12 col-lg-7">
+                <section class="border rounded-3 p-3 bg-light h-100">
+                  <h6 class="fw-semibold mb-3">Occupant Information</h6>
+                  <div id="pastOccupantSummaryFields" class="row g-3 mb-4"></div>
+                  <div id="pastOccupantInfoSections" class="vstack gap-3"></div>
+                </section>
+              </div>
+              <div class="col-12 col-lg-5">
+                <section class="border rounded-3 p-3 h-100">
+                  <div class="d-flex align-items-center justify-content-between gap-3 mb-3">
+                    <h6 class="fw-semibold mb-0">Documents</h6>
+                    <span id="pastOccupantDocumentCount" class="badge text-bg-secondary">0</span>
+                  </div>
+                  <div id="pastOccupantDocumentsList" class="list-group list-group-flush"></div>
+                </section>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
         </div>
       </div>
     </div>

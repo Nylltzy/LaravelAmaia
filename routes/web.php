@@ -172,6 +172,24 @@ $normalizeReportTower = static function (?string $tower): ?string {
     };
 };
 
+$transformResidentDocuments = static function ($documents): array {
+    return collect($documents)
+        ->sortByDesc('created_at')
+        ->values()
+        ->map(static function ($document): array {
+            return [
+                'id' => $document->id,
+                'title' => $document->title ?: basename($document->file_path),
+                'type' => strtoupper(pathinfo($document->file_path, PATHINFO_EXTENSION) ?: 'FILE'),
+                'category' => $document->category ?: 'General',
+                'uploaded' => optional($document->created_at)->format('M d, Y'),
+                'description' => $document->description,
+                'downloadUrl' => asset('storage/'.$document->file_path),
+            ];
+        })
+        ->all();
+};
+
 Route::middleware('guest')->group(function (): void {
     Route::get('/login', [AuthenticatedSessionController::class, 'create'])->name('login');
     Route::post('/login', [AuthenticatedSessionController::class, 'store'])->name('login.store');
@@ -181,7 +199,7 @@ Route::middleware('guest')->group(function (): void {
     })->name('password.request');
 });
 
-Route::middleware('auth')->group(function () use ($mapOwnerForPrint, $mapTenantForPrint): void {
+Route::middleware('auth')->group(function () use ($mapOwnerForPrint, $mapTenantForPrint, $transformResidentDocuments): void {
     Route::get('/dashboard', function () {
         return view('dashboard', [
             'ownerCount' => Owner::query()->count(),
@@ -340,6 +358,8 @@ Route::middleware('auth')->group(function () use ($mapOwnerForPrint, $mapTenantF
                 $tenant = $lease->tenant;
 
                 return [
+                    'residentId' => $tenant?->id,
+                    'residentTypeKey' => 'tenant',
                     'tower' => $tenant?->tower,
                     'unitLabel' => $tenant?->unit_label,
                     'residentName' => trim(implode(' ', array_filter([
@@ -367,6 +387,8 @@ Route::middleware('auth')->group(function () use ($mapOwnerForPrint, $mapTenantF
                 $owner = $assignment->owner;
 
                 return [
+                    'residentId' => $owner?->id,
+                    'residentTypeKey' => 'owner',
                     'tower' => $owner?->tower,
                     'unitLabel' => $owner?->unit_label,
                     'residentName' => trim(implode(' ', array_filter([
@@ -386,6 +408,8 @@ Route::middleware('auth')->group(function () use ($mapOwnerForPrint, $mapTenantF
             ->get()
             ->map(static function (Tenant $tenant): array {
                 return [
+                    'residentId' => $tenant->id,
+                    'residentTypeKey' => 'tenant',
                     'tower' => $tenant->tower,
                     'unitLabel' => $tenant->unit_label,
                     'residentName' => trim(implode(' ', array_filter([
@@ -485,6 +509,8 @@ Route::middleware('auth')->group(function () use ($mapOwnerForPrint, $mapTenantF
                     $tenant = $lease->tenant;
 
                     return [
+                        'residentId' => $tenant?->id,
+                        'residentTypeKey' => 'tenant',
                         'tower' => $tenant?->tower,
                         'unitLabel' => $tenant?->unit_label,
                         'residentName' => trim(implode(' ', array_filter([
@@ -504,6 +530,8 @@ Route::middleware('auth')->group(function () use ($mapOwnerForPrint, $mapTenantF
                 ->values()
                 ->map(static function (Tenant $tenant): array {
                     return [
+                        'residentId' => $tenant->id,
+                        'residentTypeKey' => 'tenant',
                         'tower' => $tenant->tower,
                         'unitLabel' => $tenant->unit_label,
                         'residentName' => trim(implode(' ', array_filter([
@@ -530,6 +558,8 @@ Route::middleware('auth')->group(function () use ($mapOwnerForPrint, $mapTenantF
                     $owner = $assignment->owner;
 
                     return [
+                        'residentId' => $owner?->id,
+                        'residentTypeKey' => 'owner',
                         'tower' => $owner?->tower,
                         'unitLabel' => $owner?->unit_label,
                         'residentName' => trim(implode(' ', array_filter([
@@ -550,6 +580,135 @@ Route::middleware('auth')->group(function () use ($mapOwnerForPrint, $mapTenantF
 
         return response()->json($records);
     })->name('pastoccupants.data');
+
+    Route::get('/past-occupants/details', function (Request $request) use ($mapOwnerForPrint, $mapTenantForPrint, $transformResidentDocuments) {
+        $residentId = (int) $request->query('residentId');
+        $residentType = strtolower(trim((string) $request->query('residentType', '')));
+
+        abort_if($residentId <= 0 || ! in_array($residentType, ['tenant', 'owner'], true), 404);
+
+        $implodeFilled = static function (array $values, string $separator = ' '): ?string {
+            $filled = array_values(array_filter($values, static fn ($value): bool => $value !== null && $value !== ''));
+
+            if ($filled === []) {
+                return null;
+            }
+
+            return implode($separator, $filled);
+        };
+
+        $buildSections = static function (array $subject): array {
+            return [
+                [
+                    'title' => 'Personal Information',
+                    'fields' => [
+                        ['label' => 'Name', 'value' => trim(implode(' ', array_filter([$subject['title'] ?? null, $subject['first'] ?? null, $subject['middle'] ?? null, $subject['last'] ?? null])))],
+                        ['label' => 'Birthdate', 'value' => $subject['birth'] ?? null],
+                        ['label' => 'Civil Status', 'value' => $subject['civil'] ?? null],
+                        ['label' => 'Nationality', 'value' => $subject['nationality'] ?? null],
+                        ['label' => 'Company', 'value' => $subject['company'] ?? null],
+                        ['label' => 'Profession', 'value' => $subject['profession'] ?? null],
+                        ['label' => 'TIN', 'value' => $subject['tin'] ?? null],
+                        ['label' => 'ACR Number', 'value' => $subject['acr'] ?? null],
+                    ],
+                ],
+                [
+                    'title' => 'Contact Details',
+                    'fields' => [
+                        ['label' => 'Mobile', 'value' => $subject['mobile'] ?? null],
+                        ['label' => 'Home', 'value' => $subject['home'] ?? null],
+                        ['label' => 'Work', 'value' => $subject['work'] ?? null],
+                        ['label' => 'Personal Email', 'value' => $subject['emailPersonal'] ?? null],
+                        ['label' => 'Work Email', 'value' => $subject['emailWork'] ?? null],
+                        ['label' => 'Permanent Address', 'value' => $subject['permanent'] ?? null],
+                        ['label' => 'Mailing Address', 'value' => $subject['mailing'] ?? null],
+                    ],
+                ],
+                [
+                    'title' => 'Household Details',
+                    'fields' => [
+                        ['label' => 'Spouse', 'value' => $subject['spouse'] ?? null],
+                        ['label' => 'Kids', 'value' => $subject['kids'] ?? null],
+                        ['label' => 'Relatives', 'value' => $subject['relatives'] ?? null],
+                        ['label' => 'Helpers', 'value' => $subject['helpers'] ?? null],
+                        ['label' => 'Special Needs', 'value' => $subject['needs'] ?? null],
+                        ['label' => 'Vehicles', 'value' => $subject['vehicles'] ?? null],
+                        ['label' => 'Emergency Contacts', 'value' => $subject['emergencyList'] ?? null],
+                    ],
+                ],
+            ];
+        };
+
+        if ($residentType === 'tenant') {
+            $tenant = Tenant::query()
+                ->withTrashed()
+                ->with([
+                    'documents',
+                    'leases' => fn ($query) => $query->latest('contract_start'),
+                ])
+                ->findOrFail($residentId);
+
+            $subject = (array) $mapTenantForPrint($tenant);
+            $residentName = $implodeFilled([
+                $tenant->title,
+                $tenant->first_name,
+                $tenant->middle_name,
+                $tenant->last_name,
+            ]) ?? 'Unknown';
+
+            return response()->json([
+                'residentName' => $residentName,
+                'residentType' => 'Tenant',
+                'tower' => $subject['tower'] ?? null,
+                'unitLabel' => $subject['unit'] ?? null,
+                'summaryFields' => [
+                    ['label' => 'Tower', 'value' => $subject['tower'] ?? null],
+                    ['label' => 'Unit No.', 'value' => $subject['unit'] ?? null],
+                    ['label' => 'Resident Type', 'value' => 'Tenant'],
+                    ['label' => 'Lease Type', 'value' => $tenant->lease_type ?? 'Long Term'],
+                    ['label' => 'Contract Start', 'value' => $subject['contractStart'] ?? null],
+                    ['label' => 'Contract End', 'value' => $subject['contractEnd'] ?? optional($tenant->deleted_at)->format('Y-m-d')],
+                    ['label' => 'Parking', 'value' => $subject['parking'] ?? null],
+                ],
+                'sections' => $buildSections($subject),
+                'documents' => $transformResidentDocuments($tenant->documents),
+            ]);
+        }
+
+        $owner = Owner::query()
+            ->withTrashed()
+            ->with([
+                'documents',
+                'unitAssignments' => fn ($query) => $query->latest('assigned_start'),
+            ])
+            ->findOrFail($residentId);
+
+        $subject = (array) $mapOwnerForPrint($owner);
+        $residentName = $implodeFilled([
+            $owner->title,
+            $owner->first_name,
+            $owner->middle_name,
+            $owner->last_name,
+        ]) ?? 'Unknown';
+
+        return response()->json([
+            'residentName' => $residentName,
+            'residentType' => 'Owner',
+            'tower' => $subject['tower'] ?? null,
+            'unitLabel' => $subject['unit'] ?? null,
+            'summaryFields' => [
+                ['label' => 'Tower', 'value' => $subject['tower'] ?? null],
+                ['label' => 'Unit No.', 'value' => $subject['unit'] ?? null],
+                ['label' => 'Resident Type', 'value' => 'Owner'],
+                ['label' => 'Lease Type', 'value' => 'Ownership'],
+                ['label' => 'Assigned Start', 'value' => $subject['contractStart'] ?? null],
+                ['label' => 'Assigned End', 'value' => $subject['contractEnd'] ?? null],
+                ['label' => 'Parking', 'value' => $subject['parking'] ?? null],
+            ],
+            'sections' => $buildSections($subject),
+            'documents' => $transformResidentDocuments($owner->documents),
+        ]);
+    })->name('pastoccupants.details');
 
     Route::get('/tenant', function () {
         return view('tenant');
