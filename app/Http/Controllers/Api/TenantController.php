@@ -197,10 +197,6 @@ class TenantController extends Controller
         }
 
         $lease->save();
-
-        if ($this->unitsHaveColumn('status')) {
-            Unit::query()->whereKey($unitId)->update(['status' => 'Occupied']);
-        }
     }
 
     private function transformTenant(Tenant $tenant): array
@@ -305,7 +301,7 @@ class TenantController extends Controller
         return Unit::query()->create([
             'tower' => $normalizedTower,
             'unit_no' => $unit,
-            'status' => 'Occupied',
+            'status' => 'Vacant',
         ])->id;
     }
 

@@ -6,6 +6,8 @@ document.addEventListener('DOMContentLoaded', function(){
   const editInfoModalEl = document.getElementById('editInfoModal');
   const ownerTowerInput = getEditModalField('owTower');
   const ownerUnitInput = getEditModalField('owUnit');
+  const ownerHistoricalOwnerInput = getEditModalField('owHistoricalOwner');
+  const ownerUnitUseInput = getEditModalField('owUnitUse');
   const ownerUnitSuggestionsMenu = getEditModalField('ownerUnitSuggestionsMenu');
 
   function getEditModalField(id){
@@ -102,7 +104,25 @@ document.addEventListener('DOMContentLoaded', function(){
       return false;
     }
 
-    return normalizeValue(entry.status) === 'occupied';
+    return ['occupied', 'owner occupied', 'tenant occupied'].includes(normalizeValue(entry.status));
+  }
+
+  function updateOwnerUnitUseAvailability(){
+    if(!ownerUnitUseInput){
+      return;
+    }
+
+    const isHistoricalOwner = !!(ownerHistoricalOwnerInput && ownerHistoricalOwnerInput.checked);
+    ownerUnitUseInput.disabled = isHistoricalOwner;
+
+    if(isHistoricalOwner){
+      ownerUnitUseInput.value = 'for_rent';
+      return;
+    }
+
+    if(!ownerUnitUseInput.value){
+      ownerUnitUseInput.value = 'owner_occupied';
+    }
   }
 
   function hideOwnerUnitSuggestions(){
@@ -148,8 +168,8 @@ document.addEventListener('DOMContentLoaded', function(){
 
     ownerUnitSuggestionsMenu.innerHTML = filteredUnits
       .map((entry) => {
-        const statusLabel = normalizeValue(entry.status) === 'occupied' ? 'Occupied' : 'Vacant';
-        const statusClass = statusLabel === 'Occupied' ? 'text-bg-success' : 'text-bg-warning';
+        const statusLabel = entry.status || 'Vacant';
+        const statusClass = isOwnerUnitOccupied(entry) ? 'text-bg-success' : statusLabel === 'Under Maintenance' ? 'text-bg-info' : 'text-bg-warning';
         return `<button type="button" class="list-group-item list-group-item-action d-flex align-items-center justify-content-between gap-3" data-unit-value="${String(entry.unitNo).replace(/"/g, '&quot;')}"><span>${entry.unitNo}</span><span class="badge ${statusClass}">${statusLabel}</span></button>`;
       })
       .join('');
@@ -278,6 +298,7 @@ document.addEventListener('DOMContentLoaded', function(){
       document.getElementById('owTower').textContent = owner.tower || '-';
       document.getElementById('owUnit').textContent = owner.unit || '-';
       document.getElementById('owName').textContent = owner.name || '-';
+      document.getElementById('owCurrentTenant').textContent = owner.currentTenantName || '-';
       document.getElementById('owTIN').textContent = owner.tin || '-';
       document.getElementById('owACR').textContent = owner.acr || '-';
       document.getElementById('owSpouse').textContent = owner.spouse || '-';
@@ -344,6 +365,12 @@ document.addEventListener('DOMContentLoaded', function(){
   if(sortSelect) sortSelect.addEventListener('change', applyFilters);
 
   document.getElementById('addOwnerBtn').addEventListener('click', function(){ openEditModalWith({}); });
+
+  if(ownerHistoricalOwnerInput){
+    ownerHistoricalOwnerInput.addEventListener('change', function(){
+      updateOwnerUnitUseAvailability();
+    });
+  }
 
   // Documents modal filtering and view toggle
   const docsContainer = document.getElementById('docsContainer');
@@ -769,6 +796,7 @@ document.addEventListener('DOMContentLoaded', function(){
     setVal('owUnit', owner.unit);
     setVal('owParking', owner.parking);
     setVal('owHistoricalOwner', owner.isHistoricalOwner);
+    setVal('owUnitUse', owner.unitUse || 'owner_occupied');
     setVal('owTitle', owner.title);
     setVal('owLast', owner.last || owner.name);
     setVal('owFirst', owner.first);
@@ -841,6 +869,7 @@ document.addEventListener('DOMContentLoaded', function(){
     const editModal = bootstrap.Modal.getOrCreateInstance(document.getElementById('editInfoModal'));
     editModal.show();
     clearValidation();
+    updateOwnerUnitUseAvailability();
     refreshOwnerUnitSuggestions();
     validateOwnerUnitAvailability(false);
   }
@@ -1257,6 +1286,7 @@ document.addEventListener('DOMContentLoaded', function(){
       unit: get('owUnit'),
       parking: get('owParking'),
       isHistoricalOwner: get('owHistoricalOwner'),
+      unitUse: get('owUnitUse') || 'owner_occupied',
       name: [get('owTitle'), get('owFirst'), get('owMiddle'), get('owLast')].filter(Boolean).join(' '),
       date: new Date().toISOString().split('T')[0], // today's date
       title: get('owTitle'),

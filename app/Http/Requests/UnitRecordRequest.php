@@ -16,7 +16,7 @@ class UnitRecordRequest extends FormRequest
         return [
             'tower' => ['required', 'string', 'in:Tower 1,Tower 2'],
             'unit_no' => ['required', 'string', 'max:20'],
-            'status' => ['required', 'string', 'in:Occupied,Vacant,Maintenance'],
+            'status' => ['required', 'string', 'in:Vacant,Under Maintenance,Maintenance'],
         ];
     }
 
@@ -27,7 +27,7 @@ class UnitRecordRequest extends FormRequest
             'tower.in' => 'Tower must be Tower 1 or Tower 2 only.',
             'unit_no.required' => 'Please select a unit number.',
             'status.required' => 'Please select a status.',
-            'status.in' => 'Status must be Occupied, Vacant, or Maintenance.',
+            'status.in' => 'Status must be Vacant or Under Maintenance.',
         ];
     }
 }

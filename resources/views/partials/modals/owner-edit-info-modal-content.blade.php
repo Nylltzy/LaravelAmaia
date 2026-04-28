@@ -36,6 +36,14 @@
                   <label for="owHistoricalOwner" class="form-check-label">Historical Owner</label>
                   <div class="form-text">Check this when the owner record is for a past/historical ownership rather than an active owner.</div>
                 </div>
+                <div class="mb-3">
+                  <label for="owUnitUse" class="form-label fw-bold">Unit Use:</label>
+                  <select id="owUnitUse" name="unitUse" class="form-select">
+                    <option value="owner_occupied">Owner Occupied</option>
+                    <option value="for_rent">For Rent / Vacant</option>
+                  </select>
+                  <div class="form-text">Use For Rent / Vacant when the owner bought the unit as an investment and is not currently living there.</div>
+                </div>
               </div>
               <hr/><h6><i class="bi bi-person-lines-fill me-2 text-primary"></i>Resident's Data</h6>
               <div class="mb-3">

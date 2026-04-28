@@ -4,7 +4,9 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\OwnerRecordRequest;
+use App\Models\Lease;
 use App\Models\Owner;
+use App\Models\Tenant;
 use App\Models\Unit;
 use App\Models\UnitOwnerAssignment;
 use App\Support\ActivityLogger;
@@ -162,9 +164,9 @@ class OwnerController extends Controller
 
     private function syncOwnerAssignment(Owner $owner, array $data, ?int $userId): void
     {
+        $isHistoricalOwner = filter_var($data['isHistoricalOwner'] ?? false, FILTER_VALIDATE_BOOLEAN);
         $unitId = $this->resolveUnitId($data['tower'] ?? null, $data['unit'] ?? null);
         $activeAssignment = $owner->unitAssignments()->where('is_active', true)->latest('assigned_start')->first();
-        $isHistoricalOwner = filter_var($data['isHistoricalOwner'] ?? false, FILTER_VALIDATE_BOOLEAN);
 
         if ($unitId === null) {
             if ($activeAssignment) {
@@ -184,6 +186,7 @@ class OwnerController extends Controller
             'assigned_start' => $data['contractStart'] ?? $assignment->assigned_start ?? now()->toDateString(),
             'assigned_end' => $data['contractEnd'] ?? null,
             'is_active' => ! $isHistoricalOwner,
+            'unit_use' => $data['unitUse'] ?? 'owner_occupied',
             'updated_by' => $userId,
         ]);
 
@@ -192,10 +195,6 @@ class OwnerController extends Controller
         }
 
         $assignment->save();
-
-        if ($this->unitsHaveColumn('status')) {
-            Unit::query()->whereKey($unitId)->update(['status' => 'Occupied']);
-        }
     }
 
     private function transformOwner(Owner $owner): array
@@ -206,6 +205,7 @@ class OwnerController extends Controller
         $spouse = collect($owner->spouse_data ?? []);
         $emergencyContacts = collect($owner->emergency_contacts ?? []);
         $primaryEmergency = $emergencyContacts->first() ?? [];
+        $currentTenantName = $this->resolveCurrentTenantName($owner, $assignment);
 
         return [
             'id' => $owner->id,
@@ -214,6 +214,7 @@ class OwnerController extends Controller
             'parking' => $owner->parking,
             'contractStart' => optional($assignment?->assigned_start)->format('Y-m-d'),
             'contractEnd' => optional($assignment?->assigned_end)->format('Y-m-d'),
+            'unitUse' => $assignment?->unit_use ?? 'owner_occupied',
             'name' => trim(implode(' ', array_filter([$owner->title, $owner->first_name, $owner->middle_name, $owner->last_name]))),
             'date' => optional($owner->created_at)->format('Y-m-d'),
             'title' => $owner->title,
@@ -232,6 +233,7 @@ class OwnerController extends Controller
             'mobile' => $owner->mobile_phone,
             'home' => $owner->home_phone,
             'work' => $owner->work_phone,
+            'currentTenantName' => $currentTenantName,
             'emailPersonal' => $owner->email_personal,
             'emailWork' => $owner->email_work,
             'hobbies' => $owner->hobbies,
@@ -299,7 +301,7 @@ class OwnerController extends Controller
         return Unit::query()->create([
             'tower' => $normalizedTower,
             'unit_no' => $unit,
-            'status' => 'Occupied',
+            'status' => 'Vacant',
         ])->id;
     }
 
@@ -317,6 +319,60 @@ class OwnerController extends Controller
             'tower 2', '2', 'b', 'tower b', 'c', 'tower c' => 'Tower 2',
             default => trim($tower),
         };
+    }
+
+    private function resolveCurrentTenantName(Owner $owner, ?UnitOwnerAssignment $assignment): ?string
+    {
+        $lease = null;
+
+        if ($assignment?->unit_id) {
+            $lease = Lease::query()
+                ->with(['tenant' => fn ($query) => $query->withTrashed()])
+                ->where('unit_id', $assignment->unit_id)
+                ->where('is_active', true)
+                ->where(function ($query): void {
+                    $query->whereNull('contract_end')
+                        ->orWhereDate('contract_end', '>=', now()->startOfDay());
+                })
+                ->latest('contract_start')
+                ->first();
+        }
+
+        if ($lease?->tenant) {
+            return trim(implode(' ', array_filter([
+                $lease->tenant->title,
+                $lease->tenant->first_name,
+                $lease->tenant->middle_name,
+                $lease->tenant->last_name,
+            ]))) ?: null;
+        }
+
+        if (! $owner->tower || ! $owner->unit_label) {
+            return null;
+        }
+
+        $tenant = Tenant::query()
+            ->with(['leases' => fn ($query) => $query->latest('contract_start')])
+            ->where('tower', $this->normalizeTower($owner->tower))
+            ->where('unit_label', trim($owner->unit_label))
+            ->latest('id')
+            ->first();
+
+        if (! $tenant) {
+            return null;
+        }
+
+        $latestLease = $tenant->leases->first();
+        if ($latestLease && $latestLease->contract_end && $latestLease->contract_end->isBefore(now()->startOfDay())) {
+            return null;
+        }
+
+        return trim(implode(' ', array_filter([
+            $tenant->title,
+            $tenant->first_name,
+            $tenant->middle_name,
+            $tenant->last_name,
+        ]))) ?: null;
     }
 
     private function unitsHaveColumn(string $column): bool

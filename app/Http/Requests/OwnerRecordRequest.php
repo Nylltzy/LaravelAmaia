@@ -20,6 +20,7 @@ class OwnerRecordRequest extends FormRequest
             'contractStart' => ['nullable', 'date'],
             'contractEnd' => ['nullable', 'date', 'after_or_equal:contractStart'],
             'isHistoricalOwner' => ['nullable', 'boolean'],
+            'unitUse' => ['nullable', 'string', 'in:owner_occupied,for_rent'],
 
             'title' => ['nullable', 'string', 'max:30'],
             'first' => ['nullable', 'string', 'max:100'],
@@ -79,6 +80,7 @@ class OwnerRecordRequest extends FormRequest
     {
         return [
             'contractEnd.after_or_equal' => 'Contract end must be on or after the contract start date.',
+            'unitUse.in' => 'Unit use must be Owner Occupied or For Rent / Vacant.',
             'acr.regex' => 'ACR number must use the XXX-XXX-XXX-XXX format.',
             'tin.regex' => 'TIN must use the XXX-XXX-XXX-XXX format.',
             'emailPersonal.email' => 'Personal email must be a valid email address.',

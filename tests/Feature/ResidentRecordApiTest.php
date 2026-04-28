@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\Owner;
 use App\Models\Tenant;
+use App\Models\Unit;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -192,15 +193,144 @@ class ResidentRecordApiTest extends TestCase
                 'ownerName' => 'Mr. Carlos Dela Rosa',
             ]);
 
+        $this->actingAs($user)->getJson('/api/owners')
+            ->assertOk()
+            ->assertJsonFragment([
+                'unit' => '303',
+                'currentTenantName' => 'Ms. Andrea Lopez',
+            ]);
+
         $this->actingAs($user)->getJson('/api/units')
             ->assertOk()
             ->assertJsonFragment([
                 'tower' => 'Tower 1',
                 'unitNo' => '303',
+                'status' => 'Tenant Occupied',
                 'owner' => 'Mr. Carlos Dela Rosa',
                 'tenant' => 'Ms. Andrea Lopez',
                 'tenantLeaseType' => 'Long Term',
                 'tenantContractEnd' => '2027-06-01',
+            ]);
+    }
+
+    public function test_historical_owner_does_not_mark_the_unit_as_occupied(): void
+    {
+        $user = User::factory()->create();
+
+        Unit::query()->create([
+            'tower' => 'Tower 1',
+            'unit_no' => '404',
+            'status' => 'Vacant',
+        ]);
+
+        $this->actingAs($user)->postJson('/api/owners', [
+            'tower' => 'A',
+            'unit' => '404',
+            'parking' => 'P-31',
+            'contractStart' => '2024-01-01',
+            'contractEnd' => '2024-12-31',
+            'isHistoricalOwner' => true,
+            'title' => 'Ms.',
+            'first' => 'Lara',
+            'last' => 'Diaz',
+            'tin' => '555-666-777-888',
+        ])->assertCreated();
+
+        $this->assertDatabaseHas('unit_owner_assignments', [
+            'owner_id' => Owner::query()->where('first_name', 'Lara')->value('id'),
+            'is_active' => false,
+        ]);
+
+        $this->assertDatabaseHas('units', [
+            'tower' => 'Tower 1',
+            'unit_no' => '404',
+            'status' => 'Vacant',
+        ]);
+
+        $this->actingAs($user)->getJson('/api/units')
+            ->assertOk()
+            ->assertJsonFragment([
+                'tower' => 'Tower 1',
+                'unitNo' => '404',
+                'status' => 'Vacant',
+                'owner' => '-',
+                'tenant' => '-',
+            ]);
+    }
+
+    public function test_owner_can_be_assigned_to_a_unit_for_rent_while_the_unit_stays_vacant(): void
+    {
+        $user = User::factory()->create();
+
+        $ownerResponse = $this->actingAs($user)->postJson('/api/owners', [
+            'tower' => 'A',
+            'unit' => '405',
+            'parking' => 'P-32',
+            'contractStart' => '2026-02-01',
+            'contractEnd' => '2027-02-01',
+            'unitUse' => 'for_rent',
+            'title' => 'Mr.',
+            'first' => 'Noel',
+            'last' => 'Garcia',
+            'tin' => '444-555-666-777',
+        ])->assertCreated();
+
+        $ownerId = $ownerResponse->json('id');
+
+        $this->assertDatabaseHas('unit_owner_assignments', [
+            'owner_id' => $ownerId,
+            'unit_use' => 'for_rent',
+            'is_active' => true,
+        ]);
+
+        $this->assertDatabaseHas('units', [
+            'tower' => 'Tower 1',
+            'unit_no' => '405',
+            'status' => 'Vacant',
+        ]);
+
+        $this->actingAs($user)->getJson('/api/units')
+            ->assertOk()
+            ->assertJsonFragment([
+                'tower' => 'Tower 1',
+                'unitNo' => '405',
+                'status' => 'Vacant',
+                'owner' => 'Mr. Noel Garcia',
+                'tenant' => '-',
+            ]);
+    }
+
+    public function test_owner_records_include_current_tenant_even_when_the_tenant_has_no_lease_record(): void
+    {
+        $user = User::factory()->create();
+
+        $this->actingAs($user)->postJson('/api/owners', [
+            'tower' => 'A',
+            'unit' => '410',
+            'parking' => 'P-33',
+            'contractStart' => '2026-02-01',
+            'contractEnd' => '2027-02-01',
+            'title' => 'Mr.',
+            'first' => 'Paolo',
+            'last' => 'Mendoza',
+            'tin' => '222-333-444-555',
+        ])->assertCreated();
+
+        $this->actingAs($user)->postJson('/api/tenants', [
+            'tower' => 'A',
+            'unit' => '410',
+            'parking' => 'P-34',
+            'title' => 'Ms.',
+            'first' => 'Rina',
+            'last' => 'Santos',
+            'tin' => '111-222-333-444',
+        ])->assertCreated();
+
+        $this->actingAs($user)->getJson('/api/owners')
+            ->assertOk()
+            ->assertJsonFragment([
+                'unit' => '410',
+                'currentTenantName' => 'Ms. Rina Santos',
             ]);
     }
 }

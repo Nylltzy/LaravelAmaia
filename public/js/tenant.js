@@ -628,7 +628,7 @@ document.addEventListener('DOMContentLoaded', function(){
       return false;
     }
 
-    return normalizeValue(entry.status) === 'occupied';
+    return ['occupied', 'owner occupied', 'tenant occupied'].includes(normalizeValue(entry.status));
   }
 
   function hideTenantUnitSuggestions(){
@@ -674,8 +674,8 @@ document.addEventListener('DOMContentLoaded', function(){
 
     tenantUnitSuggestionsMenu.innerHTML = filteredUnits
       .map((entry) => {
-        const statusLabel = normalizeValue(entry.status) === 'occupied' ? 'Occupied' : 'Vacant';
-        const statusClass = statusLabel === 'Occupied' ? 'text-bg-success' : 'text-bg-warning';
+        const statusLabel = entry.status || 'Vacant';
+        const statusClass = isTenantUnitOccupied(entry) ? 'text-bg-success' : statusLabel === 'Under Maintenance' ? 'text-bg-info' : 'text-bg-warning';
         return `<button type="button" class="list-group-item list-group-item-action d-flex align-items-center justify-content-between gap-3" data-unit-value="${String(entry.unitNo).replace(/"/g, '&quot;')}"><span>${entry.unitNo}</span><span class="badge ${statusClass}">${statusLabel}</span></button>`;
       })
       .join('');

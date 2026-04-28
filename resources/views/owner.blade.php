@@ -158,6 +158,7 @@
             <div class="col-12 col-md-6"><strong>Tower:</strong> <span id="owTower">-</span></div>
             <div class="col-12 col-md-6"><strong>Unit No:</strong> <span id="owUnit">-</span></div>
             <div class="col-12 col-md-6"><strong>Name:</strong> <span id="owName">-</span></div>
+            <div class="col-12 col-md-6"><strong>Current Tenant:</strong> <span id="owCurrentTenant">-</span></div>
             <div class="col-12 col-md-6"><strong>Tax Identification Number:</strong> <span id="owTIN">-</span></div>
             <div class="col-12 col-md-6"><strong>ACR Number (for foreigners):</strong> <span id="owACR">-</span></div>
             <div class="col-12 col-md-6"><strong>Spouse Name:</strong> <span id="owSpouse">-</span></div>
@@ -297,7 +298,6 @@
 
 </body>
 </html>
-
 
 
 

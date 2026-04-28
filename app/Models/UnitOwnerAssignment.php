@@ -15,6 +15,7 @@ class UnitOwnerAssignment extends Model
         'assigned_start',
         'assigned_end',
         'is_active',
+        'unit_use',
         'notes',
         'created_by',
         'updated_by',
