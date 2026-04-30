@@ -94,7 +94,7 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 
     if (isLoading) {
-      tableBody.innerHTML = '<tr><td colspan="6" class="text-center text-muted py-4">Loading past occupants...</td></tr>';
+      tableBody.innerHTML = '<tr><td colspan="7" class="text-center text-muted py-4">Loading past occupants...</td></tr>';
     }
   }
 
@@ -104,7 +104,7 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 
     if (!Array.isArray(records) || records.length === 0) {
-      tableBody.innerHTML = '<tr><td colspan="6" class="text-center text-muted py-4">No historical occupant records found.</td></tr>';
+      tableBody.innerHTML = '<tr><td colspan="7" class="text-center text-muted py-4">No historical occupant records found.</td></tr>';
       return;
     }
 
@@ -121,7 +121,8 @@ document.addEventListener('DOMContentLoaded', function () {
 
         return `
           <tr>
-            <td>${escapeHtml(tower)} / ${escapeHtml(unitLabel)}</td>
+            <td>${escapeHtml(tower)}</td>
+            <td>${escapeHtml(unitLabel)}</td>
             <td>${escapeHtml(residentName)}</td>
             <td>${escapeHtml(residentType)}</td>
             <td>${escapeHtml(leaseType)}</td>
@@ -324,7 +325,7 @@ document.addEventListener('DOMContentLoaded', function () {
       const records = await response.json();
       renderRows(records);
     } catch (error) {
-      tableBody.innerHTML = '<tr><td colspan="6" class="text-center text-danger py-4">Unable to load past occupants. Please try again.</td></tr>';
+      tableBody.innerHTML = '<tr><td colspan="7" class="text-center text-danger py-4">Unable to load past occupants. Please try again.</td></tr>';
       // eslint-disable-next-line no-console
       console.error(error);
     }

@@ -147,7 +147,8 @@
               <table class="table align-middle mb-0 reports-table">
                 <thead class="table-light">
                   <tr>
-                    <th scope="col">Tower / Unit Number</th>
+                    <th scope="col">Tower</th>
+                    <th scope="col">Unit Number</th>
                     <th scope="col">Resident Name</th>
                     <th scope="col">Resident Type</th>
                     <th scope="col" class="text-center">Status</th>
@@ -255,6 +256,5 @@
   <script src="{{ asset('js/reports.js') }}"></script>
 </body>
 </html>
-
 
 

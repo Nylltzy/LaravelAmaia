@@ -15,6 +15,7 @@ use App\Models\Tenant;
 use App\Models\UnitOwnerAssignment;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Facades\Storage;
 
 Route::get('/', function () {
     return view('welcome');
@@ -184,7 +185,7 @@ $transformResidentDocuments = static function ($documents): array {
                 'category' => $document->category ?: 'General',
                 'uploaded' => optional($document->created_at)->format('M d, Y'),
                 'description' => $document->description,
-                'downloadUrl' => asset('storage/'.$document->file_path),
+                'downloadUrl' => Storage::url($document->file_path),
             ];
         })
         ->all();
@@ -283,7 +284,7 @@ Route::middleware('auth')->group(function () use ($mapOwnerForPrint, $mapTenantF
                             'category' => $document->category ?: 'General',
                             'uploaded' => optional($document->created_at)->format('M d, Y'),
                             'description' => $document->description,
-                            'downloadUrl' => asset('storage/'.$document->file_path),
+                            'downloadUrl' => Storage::url($document->file_path),
                         ])
                         ->all(),
                     'history' => [],
@@ -324,7 +325,7 @@ Route::middleware('auth')->group(function () use ($mapOwnerForPrint, $mapTenantF
                             'category' => $document->category ?: 'General',
                             'uploaded' => optional($document->created_at)->format('M d, Y'),
                             'description' => $document->description,
-                            'downloadUrl' => asset('storage/'.$document->file_path),
+                            'downloadUrl' => Storage::url($document->file_path),
                         ])
                         ->all(),
                     'history' => [],

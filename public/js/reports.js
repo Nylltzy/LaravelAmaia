@@ -504,7 +504,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const filtered = reportData.filter(matchesFilters);
 
     if (!filtered.length) {
-      tableBody.innerHTML = '<tr><td colspan="5" class="text-center text-muted py-4">No reports found.</td></tr>';
+      tableBody.innerHTML = '<tr><td colspan="6" class="text-center text-muted py-4">No reports found.</td></tr>';
       return;
     }
 
@@ -514,7 +514,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
         return `
           <tr class="align-middle">
-            <td class="fw-semibold">${formatUnitLabel(entry)}</td>
+            <td class="fw-semibold">${entry.towerNumber || '-'}</td>
+            <td class="fw-semibold">${entry.unitNumber || '-'}</td>
             <td>${entry.residentName}</td>
             <td>${entry.residentType}</td>
             <td class="text-center">${getStatusBadge(entry)}</td>

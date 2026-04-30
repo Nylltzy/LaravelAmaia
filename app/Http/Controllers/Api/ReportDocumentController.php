@@ -12,9 +12,7 @@ use App\Support\ActivityLogger;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Contracts\Filesystem\FilesystemAdapter;
 use Illuminate\Support\Facades\Schema;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\ValidationException;
 
 class ReportDocumentController extends Controller
@@ -121,9 +119,6 @@ class ReportDocumentController extends Controller
 
     private function transformDocument(Document $document): array
     {
-        /** @var \Illuminate\Contracts\Filesystem\FilesystemAdapter $disk */
-        $disk = Storage::disk('public');
-
         return [
             'id' => $document->id,
             'title' => $document->title ?: basename($document->file_path),
@@ -131,7 +126,7 @@ class ReportDocumentController extends Controller
             'category' => $document->category ?: 'General',
             'uploaded' => optional($document->created_at)->format('M d, Y'),
             'description' => $document->description,
-            'downloadUrl' => $disk->url($document->file_path),
+            'downloadUrl' => '/storage/'.ltrim($document->file_path, '/'),
         ];
     }
 }

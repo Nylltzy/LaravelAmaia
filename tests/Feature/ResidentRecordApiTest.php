@@ -2,11 +2,14 @@
 
 namespace Tests\Feature;
 
+use App\Models\Document;
 use App\Models\Owner;
 use App\Models\Tenant;
 use App\Models\Unit;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
 class ResidentRecordApiTest extends TestCase
@@ -15,7 +18,9 @@ class ResidentRecordApiTest extends TestCase
 
     public function test_owner_records_are_saved_listed_updated_and_deleted(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create([
+            'role' => 'admin',
+        ]);
 
         $createResponse = $this->actingAs($user)->postJson('/api/owners', [
             'tower' => 'A',
@@ -86,7 +91,9 @@ class ResidentRecordApiTest extends TestCase
 
     public function test_tenant_records_are_saved_listed_updated_and_deleted(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create([
+            'role' => 'admin',
+        ]);
 
         $createResponse = $this->actingAs($user)->postJson('/api/tenants', [
             'tower' => 'B',
@@ -332,5 +339,51 @@ class ResidentRecordApiTest extends TestCase
                 'unit' => '410',
                 'currentTenantName' => 'Ms. Rina Santos',
             ]);
+    }
+
+    public function test_uploaded_report_documents_return_same_origin_storage_urls(): void
+    {
+        Storage::fake('public');
+
+        $user = User::factory()->create([
+            'role' => 'admin',
+        ]);
+
+        $unit = Unit::query()->create([
+            'tower' => 'Tower 1',
+            'unit_no' => '101',
+            'status' => 'Occupied',
+        ]);
+
+        $owner = Owner::query()->create([
+            'tower' => 'Tower 1',
+            'unit_label' => '101',
+            'first_name' => 'Marco',
+            'middle_name' => 'Santos',
+            'last_name' => 'Villanueva',
+            'created_by' => $user->id,
+            'updated_by' => $user->id,
+        ]);
+
+        $response = $this->actingAs($user)->post('/api/report-documents', [
+            'residentId' => $owner->id,
+            'residentType' => 'Owner',
+            'tower' => 'Tower 1',
+            'unit' => '101',
+            'residentName' => 'Marco Santos Villanueva',
+            'documents' => [
+                UploadedFile::fake()->create('proof.pdf', 120, 'application/pdf'),
+            ],
+        ]);
+
+        $response
+            ->assertCreated()
+            ->assertJsonPath('documents.0.downloadUrl', fn (string $url): bool => str_starts_with($url, '/storage/report-documents/'));
+
+        $document = Document::query()->firstOrFail();
+
+        $this->assertSame($owner->id, $document->owner_id);
+        $this->assertSame($unit->id, $document->unit_id);
+        Storage::disk('public')->assertExists($document->file_path);
     }
 }

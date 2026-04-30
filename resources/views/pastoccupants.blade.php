@@ -137,7 +137,8 @@
               <table class="table align-middle mb-0">
                 <thead class="table-light">
                   <tr>
-                    <th scope="col">Tower / Unit</th>
+                    <th scope="col">Tower</th>
+                    <th scope="col">Unit</th>
                     <th scope="col">Resident Name</th>
                     <th scope="col">Resident Type</th>
                     <th scope="col">Lease Type</th>
@@ -166,7 +167,7 @@
                     </tr>
                   @empty
                     <tr>
-                      <td colspan="6" class="text-center text-muted py-4">Historical occupant records will appear here.</td>
+                      <td colspan="7" class="text-center text-muted py-4">Historical occupant records will appear here.</td>
                     </tr>
                   @endforelse
                 </tbody>
@@ -265,3 +266,5 @@
   <script src="{{ asset('js/pastoccupants.js') }}"></script>
 </body>
 </html>
+
+
