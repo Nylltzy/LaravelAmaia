@@ -69,6 +69,15 @@
                     <label for="teMiddle" class="form-label fw-bold">Middle Name:</label>
                     <input type="text" id="teMiddle" name="middle" class="form-control">
                   </div>
+                  <div class="mb-3">
+                    <label for="teGender" class="form-label fw-bold">Gender:</label>
+                    <select id="teGender" name="gender" class="form-select">
+                      <option value="">-- Select Gender --</option>
+                      <option value="Male">Male</option>
+                      <option value="Female">Female</option>
+                      <option value="Other">Other</option>
+                    </select>
+                  </div>
                 </div>
               </div>
 
@@ -196,8 +205,13 @@
               </div>
               <div class="mb-3">
                 <label for="teSpouseGender" class="form-label fw-bold">Gender:</label>
-                <input type="text" id="teSpouseGender" name="spouseGender" class="form-control">
-              </div>            
+                <select id="teSpouseGender" name="spouseGender" class="form-select">
+                    <option value="">-- Select Gender --</option>
+                    <option value="Male">Male</option>
+                    <option value="Female">Female</option>
+                    <option value="Other">Other</option>
+                </select>
+              </div>
               <div class="mb-3">
                 <label for="teSpouseCivil" class="form-label fw-bold">Civil Status:</label>
                 <select id="teSpouseCivil" name="spouseCivil" class="form-select">

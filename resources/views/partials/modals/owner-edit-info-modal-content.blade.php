@@ -63,6 +63,15 @@
                 <input type="text" id="owMiddle" name="middle" class="form-control">
               </div>
               <div class="mb-3">
+                <label for="owGender" class="form-label fw-bold">Gender:</label>
+                <select id="owGender" name="gender" class="form-select">
+                    <option value="">-- Select Gender --</option>
+                    <option value="Male">Male</option>
+                    <option value="Female">Female</option>
+                    <option value="Other">Other</option>
+                </select>
+              </div>
+              <div class="mb-3">
                 <label for="owBirth" class="form-label fw-bold">Birthdate (mm/dd/yyyy):</label>
                 <input id="owBirth" type="date" name="birth" class="form-control">
               </div>
@@ -158,7 +167,12 @@
               </div>
               <div class="mb-3">
                 <label for="owSpGender" class="form-label fw-bold">Gender:</label>
-                <input type="text" id="owSpGender" name="spouseGender" class="form-control">
+                <select id="owSpGender" name="spouseGender" class="form-select">
+                    <option value="">-- Select Gender --</option>
+                    <option value="Male">Male</option>
+                    <option value="Female">Female</option>
+                    <option value="Other">Other</option>
+                </select>
               </div>
               <div class="mb-3">
                 <label for="owSpCivil" class="form-label fw-bold">Civil Status:</label>

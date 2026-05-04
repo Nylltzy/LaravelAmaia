@@ -104,6 +104,7 @@ document.addEventListener('DOMContentLoaded', function(){
       middle: tenant.middle ?? null,
       last: tenant.last ?? null,
       birth: tenant.birth ?? null,
+      gender: tenant.gender ?? null,
       civil: tenant.civil ?? null,
       nationality: tenant.nationality ?? null,
       acr: tenant.acr ?? null,
@@ -1343,6 +1344,7 @@ document.addEventListener('DOMContentLoaded', function(){
     setVal('teLast', tenant.last || tenant.name);
     setVal('teFirst', tenant.first);
     setVal('teMiddle', tenant.middle);
+    setVal('teGender', tenant.gender);
     setVal('teBirth', tenant.birth);
     setVal('teCivil', tenant.civil);
     setVal('teNationality', tenant.nationality);
@@ -1460,11 +1462,11 @@ document.addEventListener('DOMContentLoaded', function(){
   }
 
   function isValidTin(value){
-    return /^\d{3}-\d{3}-\d{3}-\d{3}$/.test((value || '').trim());
+    return /^\d{3}(?:-\d{3}){2,}$/.test((value || '').trim());
   }
 
-  function formatId12(value){
-    const digits = (value || '').replace(/\D/g, '').slice(0, 12);
+  function formatGroupedId(value){
+    const digits = (value || '').replace(/\D/g, '');
     const parts = digits.match(/.{1,3}/g) || [];
     return parts.join('-');
   }
@@ -1560,14 +1562,14 @@ document.addEventListener('DOMContentLoaded', function(){
       const tin = page1.querySelector('#teTIN');
       if(tin){
         const badTin = tin.value.trim() !== '' && !isValidTin(tin.value);
-        setInvalid(tin, badTin, 'TIN must be 12 digits in XXX-XXX-XXX-XXX format.');
+        setInvalid(tin, badTin, 'TIN must use 3-digit groups separated by dashes.');
         if(badTin) isValid = false;
       }
 
       const acr = page1.querySelector('#teACR');
       if(acr){
         const badAcr = acr.value.trim() !== '' && !isValidTin(acr.value);
-        setInvalid(acr, badAcr, 'ACR must be 12 digits in XXX-XXX-XXX-XXX format.');
+        setInvalid(acr, badAcr, 'ACR must use 3-digit groups separated by dashes.');
         if(badAcr) isValid = false;
       }
 
@@ -1609,7 +1611,7 @@ document.addEventListener('DOMContentLoaded', function(){
     const spTIN = page2.querySelector('#teSpouseTIN');
     if(spTIN){
       const badTin = spTIN.value.trim() !== '' && !isValidTin(spTIN.value);
-      setInvalid(spTIN, badTin, 'TIN must be 12 digits in XXX-XXX-XXX-XXX format.');
+      setInvalid(spTIN, badTin, 'TIN must use 3-digit groups separated by dashes.');
       if(badTin) isValid = false;
     }
 
@@ -1682,7 +1684,7 @@ document.addEventListener('DOMContentLoaded', function(){
       const input = document.querySelector('#editInfoModal #' + id);
       if(!input || input.dataset.idFormatBound === '1') return;
       input.addEventListener('input', function(){
-        const formatted = formatId12(this.value);
+        const formatted = formatGroupedId(this.value);
         if(this.value !== formatted) this.value = formatted;
         this.dataset.touched = '1';
         if(currentPage === 1) validatePage1(false);
@@ -1839,6 +1841,7 @@ document.addEventListener('DOMContentLoaded', function(){
         first: get('teFirst'),
         middle: get('teMiddle'),
         birth: get('teBirth'),
+        gender: get('teGender'),
         civil: get('teCivil'),
         nationality: get('teNationality'),
         company: get('teCompany'),
