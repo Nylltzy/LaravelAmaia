@@ -917,23 +917,15 @@ document.addEventListener('DOMContentLoaded', function(){
     return parts.join('-');
   }
 
-  function isValidPhone(value, strictMobile){
-    const clean = (value || '').replace(/\D/g, '');
-    return /^09\d{9}$/.test(clean);
-  }
   function bindPhoneSanitizers(){
     const ids = ['owMobile','owHome','owWork','owSpMobile','owSpHome','owSpWork'];
     ids.forEach(id => {
       const input = document.querySelector('#editInfoModal #' + id);
       if(!input || input.dataset.phoneSanitized === '1') return;
-      input.addEventListener('input', function(){
-        const digits = (this.value || '').replace(/\D/g, '').slice(0, 11);
-        if(this.value !== digits) this.value = digits;
-      });
-      input.setAttribute('maxlength','11');
-      input.setAttribute('minlength','11');
-      input.setAttribute('inputmode','numeric');
-      input.setAttribute('pattern','09\\d{9}');
+      input.removeAttribute('maxlength');
+      input.removeAttribute('minlength');
+      input.removeAttribute('inputmode');
+      input.removeAttribute('pattern');
       input.dataset.phoneSanitized = '1';
     });
   }
@@ -1013,27 +1005,6 @@ document.addEventListener('DOMContentLoaded', function(){
       isValid = false;
     }
 
-    const mobile = page1.querySelector('#owMobile');
-    if(mobile){
-      const badMobile = mobile.value.trim() !== '' && !isValidPhone(mobile.value, true);
-      setInvalid(mobile, badMobile, 'Mobile must be in 09XXXXXXXXX format.');
-      if(badMobile) isValid = false;
-    }
-
-    const home = page1.querySelector('#owHome');
-    if(home){
-      const badHome = home.value.trim() !== '' && !isValidPhone(home.value, false);
-      setInvalid(home, badHome, 'Phone must be in 09XXXXXXXXX format.');
-      if(badHome) isValid = false;
-    }
-
-    const work = page1.querySelector('#owWork');
-    if(work){
-      const badWork = work.value.trim() !== '' && !isValidPhone(work.value, false);
-      setInvalid(work, badWork, 'Phone must be in 09XXXXXXXXX format.');
-      if(badWork) isValid = false;
-    }
-
     const emailPersonal = page1.querySelector('#owEmailPersonal');
     if(emailPersonal){
       const badEmail = emailPersonal.value.trim() !== '' && !isValidEmail(emailPersonal.value.trim());
@@ -1056,19 +1027,6 @@ document.addEventListener('DOMContentLoaded', function(){
     const page2 = document.querySelector('.edit-page[data-page="2"]');
     if(!page2) return true;
 
-    const spouseFields = Array.from(page2.querySelectorAll('input'));
-    const hasAnySpouseData = spouseFields.some(input => (input.value || '').trim() !== '');
-
-    const requiredWhenUsed = ['owSpLast', 'owSpFirst', 'owSpMobile'];
-    requiredWhenUsed.forEach(id => {
-      const input = page2.querySelector('#' + id);
-      if(!input) return;
-      const shouldCheckRequired = !!isSubmit || input.dataset.touched === '1' || hasAnySpouseData;
-      const missing = shouldCheckRequired && hasAnySpouseData && input.value.trim() === '';
-      setInvalid(input, missing, 'This field is required when spouse data is provided.');
-      if(missing) isValid = false;
-    });
-
     const spBirth = page2.querySelector('#owSpBirth');
     if(spBirth && spBirth.value){
       const today = new Date().toISOString().split('T')[0];
@@ -1082,27 +1040,6 @@ document.addEventListener('DOMContentLoaded', function(){
       const badTin = spTIN.value.trim() !== '' && !isValidTin(spTIN.value);
       setInvalid(spTIN, badTin, 'TIN must be 12 digits in XXX-XXX-XXX-XXX format.');
       if(badTin) isValid = false;
-    }
-
-    const spMobile = page2.querySelector('#owSpMobile');
-    if(spMobile){
-      const badPhone = spMobile.value.trim() !== '' && !isValidPhone(spMobile.value, true);
-      setInvalid(spMobile, badPhone, 'Mobile must be in 09XXXXXXXXX format.');
-      if(badPhone) isValid = false;
-    }
-
-    const spHome = page2.querySelector('#owSpHome');
-    if(spHome){
-      const badPhone = spHome.value.trim() !== '' && !isValidPhone(spHome.value, false);
-      setInvalid(spHome, badPhone, 'Phone must be in 09XXXXXXXXX format.');
-      if(badPhone) isValid = false;
-    }
-
-    const spWork = page2.querySelector('#owSpWork');
-    if(spWork){
-      const badPhone = spWork.value.trim() !== '' && !isValidPhone(spWork.value, false);
-      setInvalid(spWork, badPhone, 'Phone must be in 09XXXXXXXXX format.');
-      if(badPhone) isValid = false;
     }
 
     const spEmailPersonal = page2.querySelector('#owSpEmailPersonal');
@@ -1261,7 +1198,7 @@ document.addEventListener('DOMContentLoaded', function(){
     }
     // on page 3, submit the form
     if(!validateAllRequired()){
-      return; // prevent submission if required fields are empty
+      return;
     }
     syncKidsTableToHidden();
     syncRelativesTableToHidden();
