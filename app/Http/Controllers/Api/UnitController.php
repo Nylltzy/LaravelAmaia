@@ -65,7 +65,7 @@ class UnitController extends Controller
         $towers = $units->pluck('tower')->filter()->unique()->values();
         $unitNumbers = $units->pluck('unit_no')->filter()->unique()->values();
 
-        $ownersByUnit = UnitOwnerAssignment::query()
+        $ownerAssignmentsByUnit = UnitOwnerAssignment::query()
             ->with([
                 'owner' => fn ($query) => $query->withTrashed(),
                 'unit',
@@ -79,14 +79,13 @@ class UnitController extends Controller
             ->get()
             ->unique('unit_id')
             ->mapWithKeys(function (UnitOwnerAssignment $assignment): array {
-                $owner = $assignment->owner;
                 $unit = $assignment->unit;
 
-                if (! $owner || ! $unit) {
+                if (! $assignment->owner || ! $unit) {
                     return [];
                 }
 
-                return [$this->unitKey($unit->tower, $unit->unit_no) => $owner];
+                return [$this->unitKey($unit->tower, $unit->unit_no) => $assignment];
             });
 
         $tenantsByUnit = Tenant::query()
@@ -106,9 +105,10 @@ class UnitController extends Controller
             ->get()
             ->groupBy('unit_id');
 
-        return $units->map(function (Unit $unit) use ($ownersByUnit, $tenantsByUnit, $documentsByUnit): array {
+        return $units->map(function (Unit $unit) use ($ownerAssignmentsByUnit, $tenantsByUnit, $documentsByUnit): array {
             $key = $this->unitKey($unit->tower, $unit->unit_no);
-            $owner = $ownersByUnit->get($key);
+            $ownerAssignment = $ownerAssignmentsByUnit->get($key);
+            $owner = $ownerAssignment?->owner;
             $tenant = $tenantsByUnit->get($key);
             $documents = ($documentsByUnit->get($unit->id) ?? collect())
                 ->map(function (Document $document): array {
@@ -123,7 +123,8 @@ class UnitController extends Controller
                 ->values()
                 ->all();
 
-            $derivedStatus = ($owner || $tenant) ? 'Occupied' : 'Vacant';
+            $isOwnerOccupied = $ownerAssignment?->unit_use === 'owner_occupied';
+            $derivedStatus = ($isOwnerOccupied || $tenant) ? 'Occupied' : 'Vacant';
             $latestLease = $tenant?->leases?->first();
             $leaseType = $tenant?->lease_type ?? ((empty($latestLease) || ! $latestLease->contract_end) ? 'Short Term' : 'Long Term');
 

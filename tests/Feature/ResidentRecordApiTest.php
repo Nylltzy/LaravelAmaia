@@ -307,6 +307,65 @@ class ResidentRecordApiTest extends TestCase
             ]);
     }
 
+    public function test_owner_occupied_unit_becomes_vacant_when_owner_is_updated_to_for_rent(): void
+    {
+        $user = User::factory()->create();
+
+        $ownerResponse = $this->actingAs($user)->postJson('/api/owners', [
+            'tower' => 'A',
+            'unit' => '406',
+            'parking' => 'P-33',
+            'contractStart' => '2026-02-01',
+            'contractEnd' => '2027-02-01',
+            'unitUse' => 'owner_occupied',
+            'title' => 'Ms.',
+            'first' => 'Maya',
+            'last' => 'Flores',
+            'tin' => '444-555-666-777',
+        ])->assertCreated();
+
+        $ownerId = $ownerResponse->json('id');
+
+        $this->actingAs($user)->getJson('/api/units')
+            ->assertOk()
+            ->assertJsonFragment([
+                'tower' => 'Tower 1',
+                'unitNo' => '406',
+                'status' => 'Occupied',
+                'owner' => 'Ms. Maya Flores',
+                'tenant' => '-',
+            ]);
+
+        $this->actingAs($user)->putJson('/api/owners/'.$ownerId, [
+            'tower' => 'A',
+            'unit' => '406',
+            'parking' => 'P-33',
+            'contractStart' => '2026-02-01',
+            'contractEnd' => '2027-02-01',
+            'unitUse' => 'for_rent',
+            'title' => 'Ms.',
+            'first' => 'Maya',
+            'last' => 'Flores',
+            'tin' => '444-555-666-777',
+        ])->assertOk()->assertJsonPath('unitUse', 'for_rent');
+
+        $this->assertDatabaseHas('unit_owner_assignments', [
+            'owner_id' => $ownerId,
+            'unit_use' => 'for_rent',
+            'is_active' => true,
+        ]);
+
+        $this->actingAs($user)->getJson('/api/units')
+            ->assertOk()
+            ->assertJsonFragment([
+                'tower' => 'Tower 1',
+                'unitNo' => '406',
+                'status' => 'Vacant',
+                'owner' => 'Ms. Maya Flores',
+                'tenant' => '-',
+            ]);
+    }
+
     public function test_owner_records_include_current_tenant_even_when_the_tenant_has_no_lease_record(): void
     {
         $user = User::factory()->create();
