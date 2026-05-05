@@ -218,11 +218,11 @@
             <div class="card-body">
               <div class="mb-3">
                 <label for="docUploadFile" class="form-label fw-semibold">File</label>
-                <input type="file" class="form-control form-control-sm" id="docUploadFile" required />
+                <input type="file" class="form-control form-control-sm" id="docUploadFile" />
               </div>
               <div class="mb-3">
                 <label for="docUploadCategory" class="form-label fw-semibold">Category</label>
-                <input type="text" class="form-control form-control-sm" id="docUploadCategory" placeholder="Enter Category" required />
+                <input type="text" class="form-control form-control-sm" id="docUploadCategory" placeholder="Enter Category" />
               </div>
               <div class="mb-3">
                 <label for="docUploadDesc" class="form-label fw-semibold">Description</label>
@@ -270,7 +270,7 @@
           </div>
           <div class="mb-3">
             <label for="editStatus" class="form-label fw-bold">Status:</label>
-            <select id="editStatus" class="form-select" required>
+            <select id="editStatus" class="form-select">
               <option value="">-- Select Status --</option>
               <option value="Occupied">Occupied</option>
               <option value="Maintenance">Maintenance</option>
@@ -298,7 +298,6 @@
 
 </body>
 </html>
-
 
 
 

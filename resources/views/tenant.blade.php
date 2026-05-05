@@ -221,11 +221,11 @@
             <div class="card-body">
               <div class="mb-3">
                 <label for="docUploadFile" class="form-label fw-semibold">File</label>
-                <input type="file" class="form-control form-control-sm" id="docUploadFile" required />
+                <input type="file" class="form-control form-control-sm" id="docUploadFile" />
               </div>
               <div class="mb-3">
                 <label for="docUploadCategory" class="form-label fw-semibold">Category</label>
-                <input type="text" class="form-control form-control-sm" id="docUploadCategory" placeholder="Enter Category" required />
+                <input type="text" class="form-control form-control-sm" id="docUploadCategory" placeholder="Enter Category" />
               </div>
               <div class="mb-3">
                 <label for="docUploadDesc" class="form-label fw-semibold">Description</label>
@@ -272,7 +272,7 @@
           </div>
           <div class="mb-1">
             <label for="editContractEnd" class="form-label fw-bold">Contract End:</label>
-            <input type="date" id="editContractEnd" class="form-control" required>
+            <input type="date" id="editContractEnd" class="form-control">
           </div>
           <div id="historicalDocsPanel" class="border rounded p-3 mb-3 d-none">
             <div class="alert alert-warning mb-3">

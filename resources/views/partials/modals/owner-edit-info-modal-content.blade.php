@@ -11,7 +11,7 @@
                 <h5 class="text-center mb-4 fw-bold"><i class="bi bi-file-earmark-text me-2"></i>OWNERS' INFORMATION SHEET</h5>
                 <div class="mb-3">
                   <label for="owTower" class="form-label fw-bold">Tower or Phase:</label>
-                  <select id="owTower" name="tower" required class="form-select">
+                  <select id="owTower" name="tower" class="form-select">
                     <option value="">-- Select Tower --</option>
                     <option value="Tower 1">Tower 1</option>
                     <option value="Tower 2">Tower 2</option>
@@ -21,14 +21,14 @@
                 <div class="mb-3">
                   <label for="owUnit" class="form-label fw-bold">Unit No. or Block No.:</label>
                   <div class="position-relative">
-                    <input type="text" id="owUnit" name="unit" placeholder="Unit No." required class="form-control" autocomplete="off">
+                    <input type="text" id="owUnit" name="unit" placeholder="Unit No." class="form-control" autocomplete="off">
                     <div id="ownerUnitSuggestionsMenu" class="list-group position-absolute top-100 start-0 end-0 mt-1 shadow-sm d-none" style="max-height: 220px; overflow-y: auto; z-index: 1080;"></div>
                     <div class="invalid-feedback">This field is required.</div>
                   </div>
                 </div>
                 <div class="mb-3">
                   <label for="owParking" class="form-label fw-bold">Parking or Lot No.:</label>
-                  <input type="text" id="owParking" name="parking" placeholder="Parking" required class="form-control">
+                  <input type="text" id="owParking" name="parking" placeholder="Parking" class="form-control">
                   <div class="invalid-feedback">This field is required.</div>
                 </div>
                 <div class="mb-3 form-check">
@@ -48,19 +48,28 @@
               <hr/><h6><i class="bi bi-person-lines-fill me-2 text-primary"></i>Resident's Data</h6>
               <div class="mb-3">
                 <label for="owTitle" class="form-label fw-bold">Title:</label>
-                <input type="text" id="owTitle" name="title" required class="form-control">
+                <input type="text" id="owTitle" name="title" class="form-control">
               </div>
               <div class="mb-3">
                 <label for="owLast" class="form-label fw-bold">Last Name:</label>
-                <input type="text" id="owLast" name="last" required class="form-control">
+                <input type="text" id="owLast" name="last" class="form-control">
               </div>
               <div class="mb-3">
                 <label for="owFirst" class="form-label fw-bold">First Name:</label>
-                <input type="text" id="owFirst" name="first" required class="form-control">
+                <input type="text" id="owFirst" name="first" class="form-control">
               </div>
               <div class="mb-3">
                 <label for="owMiddle" class="form-label fw-bold">Middle Name:</label>
-                <input type="text" id="owMiddle" name="middle" required class="form-control">
+                <input type="text" id="owMiddle" name="middle" class="form-control">
+              </div>
+              <div class="mb-3">
+                <label for="owGender" class="form-label fw-bold">Gender:</label>
+                <select id="owGender" name="gender" class="form-select">
+                    <option value="">-- Select Gender --</option>
+                    <option value="Male">Male</option>
+                    <option value="Female">Female</option>
+                    <option value="Other">Other</option>
+                </select>
               </div>
               <div class="mb-3">
                 <label for="owBirth" class="form-label fw-bold">Birthdate (mm/dd/yyyy):</label>
@@ -68,7 +77,7 @@
               </div>
               <div class="mb-3">
                 <label for="owCivil" class="form-label fw-bold">Civil Status:</label>
-                <select id="owCivil" name="civil" required class="form-select">
+                <select id="owCivil" name="civil" class="form-select">
                     <option value="">-- Select Civil Status --</option>
                     <option value="Single">Single</option>
                     <option value="Married">Married</option>
@@ -79,7 +88,7 @@
               </div>
               <div class="mb-3">
                 <label for="owNationality" class="form-label fw-bold">Nationality:</label>
-                <input type="text" id="owNationality" name="nationality" required class="form-control">
+                <input type="text" id="owNationality" name="nationality" class="form-control">
               </div>
               <div class="mb-3">
                 <label for="owACR" class="form-label fw-bold">ACR No. (for foreigners):</label>
@@ -87,51 +96,51 @@
               </div>
               <div class="mb-3">
                 <label for="owCompany" class="form-label fw-bold">Company Name:</label>
-                <input type="text" id="owCompany" name="company" required class="form-control">
+                <input type="text" id="owCompany" name="company" class="form-control">
               </div>
               <div class="mb-3">
                 <label for="owProfession" class="form-label fw-bold">Profession:</label>
-                <input type="text" id="owProfession" name="profession" required class="form-control">
+                <input type="text" id="owProfession" name="profession" class="form-control">
               </div>
               <div class="mb-3">
                 <label for="owTIN" class="form-label fw-bold">Tax Identification No.:</label>
-                <input type="text" id="owTIN" name="tin" required class="form-control">
+                <input type="text" id="owTIN" name="tin" class="form-control">
               </div>
               <div class="mb-3">
                 <label for="owPermanent" class="form-label fw-bold">Permanent Address:</label>
-                <input type="text" id="owPermanent" name="permanent" required class="form-control">
+                <input type="text" id="owPermanent" name="permanent" class="form-control">
               </div>
               <div class="mb-3">
                 <label for="owMailing" class="form-label fw-bold">Preferred Mailing Address:</label>
-                <input type="text" id="owMailing" name="mailing" required class="form-control">
+                <input type="text" id="owMailing" name="mailing" class="form-control">
               </div>
               <div class="mb-3">
                 <label for="owMobile" class="form-label fw-bold">Mobile Phone No.:</label>
-                <input type="tel" id="owMobile" name="mobile" required class="form-control" pattern="09\d{9}" minlength="11" maxlength="11" inputmode="numeric">
+                <input type="tel" id="owMobile" name="mobile" class="form-control">
               </div>
               <div class="mb-3">
                 <label for="owHome" class="form-label fw-bold">Home Phone No.:</label>
-                <input type="tel" id="owHome" name="home" required class="form-control" pattern="09\d{9}" minlength="11" maxlength="11" inputmode="numeric">
+                <input type="tel" id="owHome" name="home" class="form-control">
               </div>
               <div class="mb-3">
                 <label for="owWork" class="form-label fw-bold">Work Phone No.:</label>
-                <input type="tel" id="owWork" name="work" required class="form-control" pattern="09\d{9}" minlength="11" maxlength="11" inputmode="numeric">
+                <input type="tel" id="owWork" name="work" class="form-control">
               </div>
               <div class="mb-3">
                 <label for="owEmailPersonal" class="form-label fw-bold">Personal E-mail Address:</label>
-                <input type="email" id="owEmailPersonal" name="emailPersonal" required class="form-control">
+                <input type="email" id="owEmailPersonal" name="emailPersonal" class="form-control">
               </div>
               <div class="mb-3">
                 <label for="owEmailWork" class="form-label fw-bold">Work E-mail Address:</label>
-                <input type="email" id="owEmailWork" name="emailWork" required class="form-control">
+                <input type="email" id="owEmailWork" name="emailWork" class="form-control">
               </div>
               <div class="mb-3">
                 <label for="owHobbies" class="form-label fw-bold">Hobbies / Interests:</label>
-                <input type="text" id="owHobbies" name="hobbies" required class="form-control">
+                <input type="text" id="owHobbies" name="hobbies" class="form-control">
               </div>
               <div class="mb-3">
                 <label for="owSports" class="form-label fw-bold">Sports:</label>
-                <input type="text" id="owSports" name="sports" required class="form-control">
+                <input type="text" id="owSports" name="sports" class="form-control">
               </div>
             </div>
             <div class="edit-page d-none" data-page="2">
@@ -158,7 +167,12 @@
               </div>
               <div class="mb-3">
                 <label for="owSpGender" class="form-label fw-bold">Gender:</label>
-                <input type="text" id="owSpGender" name="spouseGender" class="form-control">
+                <select id="owSpGender" name="spouseGender" class="form-select">
+                    <option value="">-- Select Gender --</option>
+                    <option value="Male">Male</option>
+                    <option value="Female">Female</option>
+                    <option value="Other">Other</option>
+                </select>
               </div>
               <div class="mb-3">
                 <label for="owSpCivil" class="form-label fw-bold">Civil Status:</label>
@@ -189,15 +203,15 @@
               </div>
               <div class="mb-3">
                 <label for="owSpMobile" class="form-label fw-bold">Mobile Phone No.:</label>
-                <input type="tel" id="owSpMobile" name="spouseMobile" class="form-control" pattern="09\d{9}" minlength="11" maxlength="11" inputmode="numeric">
+                <input type="tel" id="owSpMobile" name="spouseMobile" class="form-control">
               </div>
               <div class="mb-3">
                 <label for="owSpHome" class="form-label fw-bold">Home Phone No.:</label>
-                <input type="tel" id="owSpHome" name="spouseHome" class="form-control" pattern="09\d{9}" minlength="11" maxlength="11" inputmode="numeric">
+                <input type="tel" id="owSpHome" name="spouseHome" class="form-control">
               </div>
               <div class="mb-3">
                 <label for="owSpWork" class="form-label fw-bold">Work Phone No.:</label>
-                <input type="tel" id="owSpWork" name="spouseWork" class="form-control" pattern="09\d{9}" minlength="11" maxlength="11" inputmode="numeric">
+                <input type="tel" id="owSpWork" name="spouseWork" class="form-control">
               </div>
               <div class="mb-3">
                 <label for="owSpEmailPersonal" class="form-label fw-bold">Personal E-mail Address:</label>

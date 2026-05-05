@@ -29,10 +29,10 @@ class TenantRecordRequest extends FormRequest
             'gender' => ['nullable', 'string', 'max:30'],
             'civil' => ['nullable', 'string', 'max:50'],
             'nationality' => ['nullable', 'string', 'max:80'],
-            'acr' => ['nullable', 'regex:/^\d{3}-\d{3}-\d{3}-\d{3}$/'],
+            'acr' => ['nullable', 'regex:/^\d{3}(?:-\d{3}){2,}$/'],
             'company' => ['nullable', 'string', 'max:150'],
             'profession' => ['nullable', 'string', 'max:120'],
-            'tin' => ['nullable', 'regex:/^\d{3}-\d{3}-\d{3}-\d{3}$/'],
+            'tin' => ['nullable', 'regex:/^\d{3}(?:-\d{3}){2,}$/'],
 
             'permanent' => ['nullable', 'string'],
             'mailing' => ['nullable', 'string'],
@@ -54,7 +54,7 @@ class TenantRecordRequest extends FormRequest
             'spouseNationality' => ['nullable', 'string', 'max:80'],
             'spouseCompany' => ['nullable', 'string', 'max:150'],
             'spouseProfession' => ['nullable', 'string', 'max:120'],
-            'spouseTIN' => ['nullable', 'regex:/^\d{3}-\d{3}-\d{3}-\d{3}$/'],
+            'spouseTIN' => ['nullable', 'regex:/^\d{3}(?:-\d{3}){2,}$/'],
             'spouseMobile' => ['nullable', 'string', 'max:30'],
             'spouseHome' => ['nullable', 'string', 'max:30'],
             'spouseWork' => ['nullable', 'string', 'max:30'],
@@ -79,11 +79,11 @@ class TenantRecordRequest extends FormRequest
     {
         return [
             'contractEnd.after_or_equal' => 'Contract end must be on or after the contract start date.',
-            'acr.regex' => 'ACR number must use the XXX-XXX-XXX-XXX format.',
-            'tin.regex' => 'TIN must use the XXX-XXX-XXX-XXX format.',
+            'acr.regex' => 'ACR number must use 3-digit groups separated by dashes.',
+            'tin.regex' => 'TIN must use 3-digit groups separated by dashes.',
             'emailPersonal.email' => 'Personal email must be a valid email address.',
             'emailWork.email' => 'Work email must be a valid email address.',
-            'spouseTIN.regex' => 'Spouse TIN must use the XXX-XXX-XXX-XXX format.',
+            'spouseTIN.regex' => 'Spouse TIN must use 3-digit groups separated by dashes.',
             'spouseEmailPersonal.email' => 'Spouse personal email must be a valid email address.',
             'spouseEmailWork.email' => 'Spouse work email must be a valid email address.',
         ];

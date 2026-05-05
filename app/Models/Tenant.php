@@ -20,6 +20,7 @@ class Tenant extends Model
         'middle_name',
         'last_name',
         'birthdate',
+        'gender',
         'civil_status',
         'nationality',
         'acr_no',

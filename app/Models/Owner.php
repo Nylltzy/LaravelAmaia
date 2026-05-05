@@ -16,6 +16,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  * @property string|null $middle_name
  * @property string|null $last_name
  * @property \Illuminate\Support\Carbon|null $birthdate
+ * @property string|null $gender
  * @property string|null $civil_status
  * @property string|null $nationality
  * @property string|null $acr_no
@@ -62,6 +63,7 @@ class Owner extends Model
         'middle_name',
         'last_name',
         'birthdate',
+        'gender',
         'civil_status',
         'nationality',
         'acr_no',

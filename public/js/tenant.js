@@ -104,6 +104,7 @@ document.addEventListener('DOMContentLoaded', function(){
       middle: tenant.middle ?? null,
       last: tenant.last ?? null,
       birth: tenant.birth ?? null,
+      gender: tenant.gender ?? null,
       civil: tenant.civil ?? null,
       nationality: tenant.nationality ?? null,
       acr: tenant.acr ?? null,
@@ -233,11 +234,6 @@ document.addEventListener('DOMContentLoaded', function(){
 
   function toggleLongTermRequiredFields(enable){
     longTermRequiredInputs.forEach((input) => {
-      if(enable){
-        input.setAttribute('required', 'required');
-        return;
-      }
-
       input.removeAttribute('required');
       setInvalid(input, false);
     });
@@ -245,11 +241,6 @@ document.addEventListener('DOMContentLoaded', function(){
 
   function toggleLeaseAssignmentRequiredFields(enable){
     leaseAssignmentRequiredInputs.forEach((input) => {
-      if(enable){
-        input.setAttribute('required', 'required');
-        return;
-      }
-
       input.removeAttribute('required');
       setInvalid(input, false);
     });
@@ -1353,6 +1344,7 @@ document.addEventListener('DOMContentLoaded', function(){
     setVal('teLast', tenant.last || tenant.name);
     setVal('teFirst', tenant.first);
     setVal('teMiddle', tenant.middle);
+    setVal('teGender', tenant.gender);
     setVal('teBirth', tenant.birth);
     setVal('teCivil', tenant.civil);
     setVal('teNationality', tenant.nationality);
@@ -1470,32 +1462,24 @@ document.addEventListener('DOMContentLoaded', function(){
   }
 
   function isValidTin(value){
-    return /^\d{3}-\d{3}-\d{3}-\d{3}$/.test((value || '').trim());
+    return /^\d{3}(?:-\d{3}){2,}$/.test((value || '').trim());
   }
 
-  function formatId12(value){
-    const digits = (value || '').replace(/\D/g, '').slice(0, 12);
+  function formatGroupedId(value){
+    const digits = (value || '').replace(/\D/g, '');
     const parts = digits.match(/.{1,3}/g) || [];
     return parts.join('-');
   }
 
-  function isValidPhone(value, strictMobile){
-    const clean = (value || '').replace(/\D/g, '');
-    return /^09\d{9}$/.test(clean);
-  }
   function bindPhoneSanitizers(){
     const ids = ['teMobile','teHome','teWork','teSpouseMobile','teSpouseHome','teSpouseWork'];
     ids.forEach(id => {
       const input = document.querySelector('#editInfoModal #' + id);
       if(!input || input.dataset.phoneSanitized === '1') return;
-      input.addEventListener('input', function(){
-        const digits = (this.value || '').replace(/\D/g, '').slice(0, 11);
-        if(this.value !== digits) this.value = digits;
-      });
-      input.setAttribute('maxlength','11');
-      input.setAttribute('minlength','11');
-      input.setAttribute('inputmode','numeric');
-      input.setAttribute('pattern','09\\d{9}');
+      input.removeAttribute('maxlength');
+      input.removeAttribute('minlength');
+      input.removeAttribute('inputmode');
+      input.removeAttribute('pattern');
       input.dataset.phoneSanitized = '1';
     });
   }
@@ -1578,36 +1562,15 @@ document.addEventListener('DOMContentLoaded', function(){
       const tin = page1.querySelector('#teTIN');
       if(tin){
         const badTin = tin.value.trim() !== '' && !isValidTin(tin.value);
-        setInvalid(tin, badTin, 'TIN must be 12 digits in XXX-XXX-XXX-XXX format.');
+        setInvalid(tin, badTin, 'TIN must use 3-digit groups separated by dashes.');
         if(badTin) isValid = false;
       }
 
       const acr = page1.querySelector('#teACR');
       if(acr){
         const badAcr = acr.value.trim() !== '' && !isValidTin(acr.value);
-        setInvalid(acr, badAcr, 'ACR must be 12 digits in XXX-XXX-XXX-XXX format.');
+        setInvalid(acr, badAcr, 'ACR must use 3-digit groups separated by dashes.');
         if(badAcr) isValid = false;
-      }
-
-      const mobile = page1.querySelector('#teMobile');
-      if(mobile){
-        const badMobile = mobile.value.trim() !== '' && !isValidPhone(mobile.value, true);
-        setInvalid(mobile, badMobile, 'Mobile must be in 09XXXXXXXXX format.');
-        if(badMobile) isValid = false;
-      }
-
-      const home = page1.querySelector('#teHome');
-      if(home){
-        const badHome = home.value.trim() !== '' && !isValidPhone(home.value, false);
-        setInvalid(home, badHome, 'Phone must be in 09XXXXXXXXX format.');
-        if(badHome) isValid = false;
-      }
-
-      const work = page1.querySelector('#teWork');
-      if(work){
-        const badWork = work.value.trim() !== '' && !isValidPhone(work.value, false);
-        setInvalid(work, badWork, 'Phone must be in 09XXXXXXXXX format.');
-        if(badWork) isValid = false;
       }
 
       const emailPersonal = page1.querySelector('#teEmailPersonal');
@@ -1637,19 +1600,6 @@ document.addEventListener('DOMContentLoaded', function(){
     const page2 = document.querySelector('.edit-page[data-page="2"]');
     if(!page2) return true;
 
-    const spouseFields = Array.from(page2.querySelectorAll('input'));
-    const hasAnySpouseData = spouseFields.some(input => (input.value || '').trim() !== '');
-
-    const requiredWhenUsed = ['teSpouseLast', 'teSpouseFirst', 'teSpouseMobile'];
-    requiredWhenUsed.forEach(id => {
-      const input = page2.querySelector('#' + id);
-      if(!input) return;
-      const shouldCheckRequired = !!isSubmit || input.dataset.touched === '1' || hasAnySpouseData;
-      const missing = shouldCheckRequired && hasAnySpouseData && input.value.trim() === '';
-      setInvalid(input, missing, 'This field is required when spouse data is provided.');
-      if(missing) isValid = false;
-    });
-
     const spBirth = page2.querySelector('#teSpouseBirth');
     if(spBirth && spBirth.value){
       const today = new Date().toISOString().split('T')[0];
@@ -1661,29 +1611,8 @@ document.addEventListener('DOMContentLoaded', function(){
     const spTIN = page2.querySelector('#teSpouseTIN');
     if(spTIN){
       const badTin = spTIN.value.trim() !== '' && !isValidTin(spTIN.value);
-      setInvalid(spTIN, badTin, 'TIN must be 12 digits in XXX-XXX-XXX-XXX format.');
+      setInvalid(spTIN, badTin, 'TIN must use 3-digit groups separated by dashes.');
       if(badTin) isValid = false;
-    }
-
-    const spMobile = page2.querySelector('#teSpouseMobile');
-    if(spMobile){
-      const badPhone = spMobile.value.trim() !== '' && !isValidPhone(spMobile.value, true);
-      setInvalid(spMobile, badPhone, 'Mobile must be in 09XXXXXXXXX format.');
-      if(badPhone) isValid = false;
-    }
-
-    const spHome = page2.querySelector('#teSpouseHome');
-    if(spHome){
-      const badPhone = spHome.value.trim() !== '' && !isValidPhone(spHome.value, false);
-      setInvalid(spHome, badPhone, 'Phone must be in 09XXXXXXXXX format.');
-      if(badPhone) isValid = false;
-    }
-
-    const spWork = page2.querySelector('#teSpouseWork');
-    if(spWork){
-      const badPhone = spWork.value.trim() !== '' && !isValidPhone(spWork.value, false);
-      setInvalid(spWork, badPhone, 'Phone must be in 09XXXXXXXXX format.');
-      if(badPhone) isValid = false;
     }
 
     const spEmailPersonal = page2.querySelector('#teSpouseEmailPersonal');
@@ -1755,7 +1684,7 @@ document.addEventListener('DOMContentLoaded', function(){
       const input = document.querySelector('#editInfoModal #' + id);
       if(!input || input.dataset.idFormatBound === '1') return;
       input.addEventListener('input', function(){
-        const formatted = formatId12(this.value);
+        const formatted = formatGroupedId(this.value);
         if(this.value !== formatted) this.value = formatted;
         this.dataset.touched = '1';
         if(currentPage === 1) validatePage1(false);
@@ -1912,6 +1841,7 @@ document.addEventListener('DOMContentLoaded', function(){
         first: get('teFirst'),
         middle: get('teMiddle'),
         birth: get('teBirth'),
+        gender: get('teGender'),
         civil: get('teCivil'),
         nationality: get('teNationality'),
         company: get('teCompany'),
