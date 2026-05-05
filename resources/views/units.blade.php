@@ -113,8 +113,7 @@
               <label for="statusFilter" class="visually-hidden">Filter by status</label>
               <select id="statusFilter" class="form-select" aria-label="Filter by status">
                 <option value="">All Statuses</option>
-                <option value="Owner Occupied">Owner Occupied</option>
-                <option value="Tenant Occupied">Tenant Occupied</option>
+                <option value="Occupied">Occupied</option>
                 <option value="Vacant">Vacant</option>
                 <option value="Under Maintenance">Under Maintenance</option>
               </select>
@@ -403,11 +402,11 @@
             </div>
 
             <div class="mb-4">
-              <label for="addAvailability" class="form-label fw-bold text-dark">Default Status When Vacant:</label>
+              <label for="addAvailability" class="form-label fw-bold text-dark">Availability Status:</label>
               <select id="addAvailability" class="form-select form-select-lg" required>
                 <option value="" selected disabled>-- Select Status --</option>
+                <option value="Occupied">Occupied</option>
                 <option value="Vacant">Vacant</option>
-                <option value="Under Maintenance">Under Maintenance</option>
               </select>
               <div class="invalid-feedback">Please select an availability status.</div>
             </div>
@@ -427,8 +426,8 @@
     <div class="modal-dialog modal-dialog-centered">
       <div class="modal-content border-0 shadow-lg">
         <div class="modal-header bg-secondary bg-opacity-10 border-bottom">
-            <h5 class="modal-title fw-bold text-secondary" id="editUnitLabel">
-            <i class="bi bi-pencil-square me-2"></i><span id="editUnitLabelText">Edit Unit Vacancy Status</span>
+          <h5 class="modal-title fw-bold text-secondary" id="editUnitLabel">
+            <i class="bi bi-pencil-square me-2"></i><span id="editUnitLabelText">Edit Unit Status</span>
           </h5>
           <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
         </div>
@@ -452,10 +451,10 @@
             </div>
 
             <div class="mb-0">
-              <label for="editStatus" class="form-label fw-bold text-dark">Default Status When Vacant:</label>
+              <label for="editStatus" class="form-label fw-bold text-dark">Status:</label>
               <select id="editStatus" class="form-select" required>
+                <option value="Occupied">Occupied</option>
                 <option value="Vacant">Vacant</option>
-                <option value="Under Maintenance">Under Maintenance</option>
               </select>
               <div class="invalid-feedback">Please select a status.</div>
             </div>
@@ -476,7 +475,6 @@
   <script src="{{ asset('js/units.js') }}"></script>
 </body>
 </html>
-
 
 
 

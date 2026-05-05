@@ -79,11 +79,7 @@ document.addEventListener('DOMContentLoaded', function(){
     || '';
 
   function statusBadgeClass(status){
-    return status === 'Owner Occupied' || status === 'Tenant Occupied'
-      ? 'text-bg-success'
-      : status === 'Vacant'
-        ? 'text-bg-warning'
-        : 'text-bg-info';
+    return status === 'Occupied' ? 'text-bg-success' : status === 'Vacant' ? 'text-bg-warning' : 'text-bg-info';
   }
 
   function createDoc(title, category, type, size, uploaded){
@@ -232,20 +228,8 @@ document.addEventListener('DOMContentLoaded', function(){
     paginatedRecords.forEach((item) => {
       const hasOwner = !!(item.owner && item.owner !== '-');
       const hasTenant = !!(item.tenant && item.tenant !== '-');
-      const residentName = item.status === 'Tenant Occupied'
-        ? (hasTenant ? item.tenant : '-')
-        : hasOwner
-          ? item.owner
-          : hasTenant
-            ? item.tenant
-            : '-';
-      const residentType = item.status === 'Tenant Occupied'
-        ? 'Tenant'
-        : hasOwner
-          ? 'Owner'
-          : hasTenant
-            ? 'Tenant'
-            : '-';
+      const residentName = hasOwner ? item.owner : hasTenant ? item.tenant : '-';
+      const residentType = hasOwner ? 'Owner' : hasTenant ? 'Tenant' : '-';
       const isExpanded = expandedUnitRows.has(String(item.id));
       const canExpandTenant = hasOwner && hasTenant;
       const occupantMarkup = canExpandTenant
@@ -305,7 +289,7 @@ document.addEventListener('DOMContentLoaded', function(){
   function updateOverviewCards(records){
     const totalUnits = records.length;
     const occupiedUnits = records.filter(function (item) {
-      return item.status === 'Owner Occupied' || item.status === 'Tenant Occupied';
+      return item.status === 'Occupied';
     }).length;
     const vacantUnits = records.filter(function (item) {
       return item.status === 'Vacant';
@@ -512,7 +496,7 @@ document.addEventListener('DOMContentLoaded', function(){
       if (editUnitLabelText) {
         editUnitLabelText.textContent = `Edit Unit Status - ${unit.unitNo}`;
       }
-      editStatus.value = unit.baselineStatus || unit.status;
+      editStatus.value = unit.status;
       editUnitForm.classList.remove('was-validated');
       editUnitModal.show();
     } else if(deleteBtn){

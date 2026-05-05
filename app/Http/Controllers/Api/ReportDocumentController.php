@@ -126,7 +126,7 @@ class ReportDocumentController extends Controller
             'category' => $document->category ?: 'General',
             'uploaded' => optional($document->created_at)->format('M d, Y'),
             'description' => $document->description,
-            'downloadUrl' => '/storage/'.ltrim($document->file_path, '/'),
+            'downloadUrl' => route('report-documents.show', ['document' => $document], false),
         ];
     }
 }

@@ -5,7 +5,7 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\UnitRecordRequest;
 use App\Models\Document;
-use App\Models\Lease;
+use App\Models\Tenant;
 use App\Models\Unit;
 use App\Models\UnitOwnerAssignment;
 use Illuminate\Http\JsonResponse;
@@ -31,7 +31,7 @@ class UnitController extends Controller
                 'unit_no' => trim($request->validated()['unit_no']),
             ],
             [
-                'status' => $this->normalizeBaselineStatus($request->validated()['status']),
+                'status' => $request->validated()['status'],
             ]
         );
 
@@ -43,7 +43,7 @@ class UnitController extends Controller
         $unit->update([
             'tower' => trim($request->validated()['tower']),
             'unit_no' => trim($request->validated()['unit_no']),
-            'status' => $this->normalizeBaselineStatus($request->validated()['status']),
+            'status' => $request->validated()['status'],
         ]);
 
         return response()->json($this->buildUnitPayloads(collect([$unit->fresh()]))->first());
@@ -65,18 +65,12 @@ class UnitController extends Controller
         $towers = $units->pluck('tower')->filter()->unique()->values();
         $unitNumbers = $units->pluck('unit_no')->filter()->unique()->values();
 
-        $today = now()->startOfDay();
-
-        $ownerAssignmentsByUnit = UnitOwnerAssignment::query()
+        $ownersByUnit = UnitOwnerAssignment::query()
             ->with([
                 'owner' => fn ($query) => $query->withTrashed(),
                 'unit',
             ])
             ->where('is_active', true)
-            ->where(function ($query) use ($today): void {
-                $query->whereNull('assigned_end')
-                    ->orWhereDate('assigned_end', '>=', $today);
-            })
             ->whereHas('unit', function ($query) use ($towers, $unitNumbers): void {
                 $query->whereIn('tower', $towers)
                     ->whereIn('unit_no', $unitNumbers);
@@ -85,35 +79,25 @@ class UnitController extends Controller
             ->get()
             ->unique('unit_id')
             ->mapWithKeys(function (UnitOwnerAssignment $assignment): array {
+                $owner = $assignment->owner;
                 $unit = $assignment->unit;
 
-                if (! $assignment->owner || ! $unit) {
+                if (! $owner || ! $unit) {
                     return [];
                 }
 
-                return [$this->unitKey($unit->tower, $unit->unit_no) => $assignment];
+                return [$this->unitKey($unit->tower, $unit->unit_no) => $owner];
             });
 
-        $leasesByUnit = Lease::query()
-            ->with(['tenant', 'unit'])
-            ->where('is_active', true)
-            ->where(function ($query) use ($today): void {
-                $query->whereNull('contract_end')
-                    ->orWhereDate('contract_end', '>=', $today);
-            })
-            ->whereHas('unit', function ($query) use ($towers, $unitNumbers): void {
-                $query->whereIn('tower', $towers)
-                    ->whereIn('unit_no', $unitNumbers);
-            })
-            ->latest('contract_start')
+        $tenantsByUnit = Tenant::query()
+            ->whereIn('tower', $towers)
+            ->whereIn('unit_label', $unitNumbers)
+            ->with(['leases' => fn ($query) => $query->latest('contract_start')])
+            ->orderByDesc('id')
             ->get()
-            ->unique('unit_id')
-            ->mapWithKeys(function (Lease $lease): array {
-                if (! $lease->unit || ! $lease->tenant) {
-                    return [];
-                }
-
-                return [$this->unitKey($lease->unit->tower, $lease->unit->unit_no) => $lease];
+            ->unique(fn (Tenant $tenant): string => $this->unitKey($tenant->tower, $tenant->unit_label))
+            ->mapWithKeys(function (Tenant $tenant): array {
+                return [$this->unitKey($tenant->tower, $tenant->unit_label) => $tenant];
             });
 
         $documentsByUnit = Document::query()
@@ -122,12 +106,10 @@ class UnitController extends Controller
             ->get()
             ->groupBy('unit_id');
 
-        return $units->map(function (Unit $unit) use ($ownerAssignmentsByUnit, $leasesByUnit, $documentsByUnit): array {
+        return $units->map(function (Unit $unit) use ($ownersByUnit, $tenantsByUnit, $documentsByUnit): array {
             $key = $this->unitKey($unit->tower, $unit->unit_no);
-            $ownerAssignment = $ownerAssignmentsByUnit->get($key);
-            $owner = $ownerAssignment?->owner;
-            $lease = $leasesByUnit->get($key);
-            $tenant = $lease?->tenant;
+            $owner = $ownersByUnit->get($key);
+            $tenant = $tenantsByUnit->get($key);
             $documents = ($documentsByUnit->get($unit->id) ?? collect())
                 ->map(function (Document $document): array {
                     return [
@@ -141,20 +123,19 @@ class UnitController extends Controller
                 ->values()
                 ->all();
 
-            $baselineStatus = $this->normalizeBaselineStatus($unit->status);
-            $derivedStatus = $this->deriveOccupancyStatus($baselineStatus, $ownerAssignment, $lease);
-            $leaseType = $tenant?->lease_type ?? ((empty($lease) || ! $lease->contract_end) ? 'Short Term' : 'Long Term');
+            $derivedStatus = ($owner || $tenant) ? 'Occupied' : 'Vacant';
+            $latestLease = $tenant?->leases?->first();
+            $leaseType = $tenant?->lease_type ?? ((empty($latestLease) || ! $latestLease->contract_end) ? 'Short Term' : 'Long Term');
 
             return [
                 'id' => $unit->id,
                 'tower' => $unit->tower,
                 'unitNo' => $unit->unit_no,
                 'status' => $derivedStatus,
-                'baselineStatus' => $baselineStatus,
                 'owner' => $owner ? $this->fullName($owner->title, $owner->first_name, $owner->middle_name, $owner->last_name) : '-',
                 'tenant' => $tenant ? $this->fullName($tenant->title, $tenant->first_name, $tenant->middle_name, $tenant->last_name) : '-',
                 'tenantLeaseType' => $tenant ? $leaseType : null,
-                'tenantContractEnd' => $tenant ? optional($lease?->contract_end)->format('Y-m-d') : null,
+                'tenantContractEnd' => $tenant ? optional($latestLease?->contract_end)->format('Y-m-d') : null,
                 'currentDocs' => $documents,
                 'history' => [
                     'owners' => [],
@@ -172,26 +153,5 @@ class UnitController extends Controller
     private function unitKey(?string $tower, ?string $unitNo): string
     {
         return sprintf('%s|%s', trim((string) $tower), trim((string) $unitNo));
-    }
-
-    private function normalizeBaselineStatus(?string $status): string
-    {
-        return match (trim((string) $status)) {
-            'Under Maintenance', 'Maintenance' => 'Under Maintenance',
-            default => 'Vacant',
-        };
-    }
-
-    private function deriveOccupancyStatus(string $baselineStatus, ?UnitOwnerAssignment $ownerAssignment, ?Lease $lease): string
-    {
-        if ($lease && $lease->tenant) {
-            return 'Tenant Occupied';
-        }
-
-        if ($ownerAssignment && $ownerAssignment->owner && $ownerAssignment->unit_use === 'owner_occupied') {
-            return 'Owner Occupied';
-        }
-
-        return $baselineStatus;
     }
 }

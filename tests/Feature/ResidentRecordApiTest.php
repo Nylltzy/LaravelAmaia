@@ -212,7 +212,7 @@ class ResidentRecordApiTest extends TestCase
             ->assertJsonFragment([
                 'tower' => 'Tower 1',
                 'unitNo' => '303',
-                'status' => 'Tenant Occupied',
+                'status' => 'Occupied',
                 'owner' => 'Mr. Carlos Dela Rosa',
                 'tenant' => 'Ms. Andrea Lopez',
                 'tenantLeaseType' => 'Long Term',
@@ -341,7 +341,7 @@ class ResidentRecordApiTest extends TestCase
             ]);
     }
 
-    public function test_uploaded_report_documents_return_same_origin_storage_urls(): void
+    public function test_uploaded_report_documents_return_application_download_urls(): void
     {
         Storage::fake('public');
 
@@ -378,7 +378,7 @@ class ResidentRecordApiTest extends TestCase
 
         $response
             ->assertCreated()
-            ->assertJsonPath('documents.0.downloadUrl', fn (string $url): bool => str_starts_with($url, '/storage/report-documents/'));
+            ->assertJsonPath('documents.0.downloadUrl', fn (string $url): bool => preg_match('#^/report-documents/\d+$#', $url) === 1);
 
         $document = Document::query()->firstOrFail();
 

@@ -6,6 +6,7 @@ use App\Http\Controllers\Api\ReportDocumentController;
 use App\Http\Controllers\Api\TenantController;
 use App\Http\Controllers\Api\UnitController;
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
+use App\Http\Controllers\ReportDocumentDownloadController;
 use App\Http\Controllers\SettingsController;
 use App\Http\Middleware\EnsureSuperAdmin;
 use App\Models\ActivityLog;
@@ -15,7 +16,6 @@ use App\Models\Tenant;
 use App\Models\UnitOwnerAssignment;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
-use Illuminate\Support\Facades\Storage;
 
 Route::get('/', function () {
     return view('welcome');
@@ -185,7 +185,7 @@ $transformResidentDocuments = static function ($documents): array {
                 'category' => $document->category ?: 'General',
                 'uploaded' => optional($document->created_at)->format('M d, Y'),
                 'description' => $document->description,
-                'downloadUrl' => Storage::url($document->file_path),
+                'downloadUrl' => route('report-documents.show', ['document' => $document], false),
             ];
         })
         ->all();
@@ -223,6 +223,7 @@ Route::middleware('auth')->group(function () use ($mapOwnerForPrint, $mapTenantF
         ]);
     })->name('activity.index');
     Route::post('/logout', [AuthenticatedSessionController::class, 'destroy'])->name('logout');
+    Route::get('/report-documents/{document}', ReportDocumentDownloadController::class)->name('report-documents.show');
 
     Route::get('/owner', function () {
         return view('owner');
@@ -284,7 +285,7 @@ Route::middleware('auth')->group(function () use ($mapOwnerForPrint, $mapTenantF
                             'category' => $document->category ?: 'General',
                             'uploaded' => optional($document->created_at)->format('M d, Y'),
                             'description' => $document->description,
-                            'downloadUrl' => Storage::url($document->file_path),
+                            'downloadUrl' => route('report-documents.show', ['document' => $document], false),
                         ])
                         ->all(),
                     'history' => [],
@@ -325,7 +326,7 @@ Route::middleware('auth')->group(function () use ($mapOwnerForPrint, $mapTenantF
                             'category' => $document->category ?: 'General',
                             'uploaded' => optional($document->created_at)->format('M d, Y'),
                             'description' => $document->description,
-                            'downloadUrl' => Storage::url($document->file_path),
+                            'downloadUrl' => route('report-documents.show', ['document' => $document], false),
                         ])
                         ->all(),
                     'history' => [],
