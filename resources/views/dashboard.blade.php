@@ -278,7 +278,7 @@
             </div>
 
           <div class="display-6 fw-bold lh-1">
-            <span id="dashOccupancyRate">&mdash;</span>
+            <span id="dashOccupancyRate">{{ $occupancyRate === null ? '0%' : number_format($occupancyRate, 1) . '%' }}</span>
           </div>
           </div>
         </div>

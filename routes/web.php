@@ -13,6 +13,7 @@ use App\Models\ActivityLog;
 use App\Models\Lease;
 use App\Models\Owner;
 use App\Models\Tenant;
+use App\Models\Unit;
 use App\Models\UnitOwnerAssignment;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
@@ -204,9 +205,28 @@ Route::middleware('guest')->group(function (): void {
 
 Route::middleware('auth')->group(function () use ($mapOwnerForPrint, $mapTenantForPrint, $transformResidentDocuments): void {
     Route::get('/dashboard', function () {
+        $totalUnitCount = Unit::query()->count();
+        $occupiedUnitCount = Unit::query()
+            ->whereHas('ownerAssignments', function ($query): void {
+                $query->where('is_active', true)
+                    ->where('unit_use', 'owner_occupied');
+            })
+            ->orWhereExists(function ($query): void {
+                $query->selectRaw('1')
+                    ->from('tenants')
+                    ->whereColumn('tenants.tower', 'units.tower')
+                    ->whereColumn('tenants.unit_label', 'units.unit_no')
+                    ->whereNull('tenants.deleted_at');
+            })
+            ->count();
+        $occupancyRate = $totalUnitCount > 0
+            ? round(($occupiedUnitCount / $totalUnitCount) * 100, 1)
+            : null;
+
         return view('dashboard', [
             'ownerCount' => Owner::query()->count(),
             'tenantCount' => Tenant::query()->count(),
+            'occupancyRate' => $occupancyRate,
             'activityCount' => ActivityLog::query()->count(),
             'recentActivities' => ActivityLog::query()
                 ->with('user')
