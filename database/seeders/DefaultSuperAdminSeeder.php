@@ -22,10 +22,12 @@ class DefaultSuperAdminSeeder extends Seeder
         $superAdmin = User::query()->where('email', $defaultSuperAdminEmail)->first();
 
         if ($superAdmin) {
-            if ($superAdmin->role !== 'super_admin') {
-                $superAdmin->role = 'super_admin';
-                $superAdmin->save();
-            }
+            $superAdmin->forceFill([
+                'name' => 'Super Admin',
+                'password' => Hash::make('AmaiaSteps'),
+                'role' => 'super_admin',
+                'email_verified_at' => $superAdmin->email_verified_at ?? now(),
+            ])->save();
 
             return;
         }
