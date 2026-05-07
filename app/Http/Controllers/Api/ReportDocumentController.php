@@ -9,6 +9,7 @@ use App\Models\Owner;
 use App\Models\Tenant;
 use App\Models\Unit;
 use App\Support\ActivityLogger;
+use App\Support\GoogleDriveDocumentStorage;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
@@ -17,6 +18,8 @@ use Illuminate\Validation\ValidationException;
 
 class ReportDocumentController extends Controller
 {
+    public function __construct(private GoogleDriveDocumentStorage $googleDriveDocumentStorage) {}
+
     public function store(ReportDocumentUploadRequest $request): JsonResponse
     {
         $validated = $request->validated();
@@ -34,7 +37,12 @@ class ReportDocumentController extends Controller
         $documents = DB::transaction(function () use ($request, $resident, $validated, $unitId): array {
             return collect($request->file('documents', []))
                 ->map(function (UploadedFile $file) use ($request, $resident, $validated, $unitId): array {
-                    $path = $file->store('report-documents', 'public');
+                    $storedFile = $this->storeFile($file, [
+                        'residentType' => $validated['residentType'],
+                        'residentName' => $validated['residentName'],
+                        'tower' => $validated['tower'],
+                        'unit' => $validated['unit'],
+                    ]);
 
                     $document = Document::create([
                         'owner_id' => $validated['residentType'] === 'Owner' ? $resident->id : null,
@@ -43,7 +51,8 @@ class ReportDocumentController extends Controller
                         'category' => $validated['residentType'] === 'Owner' ? 'Ownership' : 'Leases',
                         'title' => pathinfo($file->getClientOriginalName(), PATHINFO_FILENAME),
                         'description' => null,
-                        'file_path' => $path,
+                        'file_path' => $storedFile['path'],
+                        'storage_disk' => $storedFile['disk'],
                         'mime_type' => $file->getMimeType(),
                         'file_size' => $file->getSize(),
                         'uploaded_by' => $request->user()?->id,
@@ -117,12 +126,43 @@ class ReportDocumentController extends Controller
             ->value('id');
     }
 
+    /**
+     * @return array{disk: string, path: string}
+     */
+    private function storeFile(UploadedFile $file, array $context): array
+    {
+        if (config('services.report_documents.disk') === 'google_drive') {
+            $residentFolderId = $this->googleDriveDocumentStorage->ensureResidentFolder(
+                $context['tower'],
+                $context['residentName'],
+                $context['unit'],
+                $context['residentType']
+            );
+
+            $storedFile = $this->googleDriveDocumentStorage->store(
+                $file,
+                $file->getClientOriginalName(),
+                $residentFolderId
+            );
+
+            return [
+                'disk' => 'google_drive',
+                'path' => $storedFile['id'],
+            ];
+        }
+
+        return [
+            'disk' => 'public',
+            'path' => $file->store('report-documents', 'public'),
+        ];
+    }
+
     private function transformDocument(Document $document): array
     {
         return [
             'id' => $document->id,
-            'title' => $document->title ?: basename($document->file_path),
-            'type' => strtoupper(pathinfo($document->file_path, PATHINFO_EXTENSION) ?: 'FILE'),
+            'title' => $document->displayTitle(),
+            'type' => $document->fileType(),
             'category' => $document->category ?: 'General',
             'uploaded' => optional($document->created_at)->format('M d, Y'),
             'description' => $document->description,

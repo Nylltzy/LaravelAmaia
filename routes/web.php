@@ -183,8 +183,8 @@ $transformResidentDocuments = static function ($documents): array {
         ->map(static function ($document): array {
             return [
                 'id' => $document->id,
-                'title' => $document->title ?: basename($document->file_path),
-                'type' => strtoupper(pathinfo($document->file_path, PATHINFO_EXTENSION) ?: 'FILE'),
+                'title' => $document->displayTitle(),
+                'type' => $document->fileType(),
                 'category' => $document->category ?: 'General',
                 'uploaded' => optional($document->created_at)->format('M d, Y'),
                 'description' => $document->description,
@@ -302,8 +302,8 @@ Route::middleware('auth')->group(function () use ($mapOwnerForPrint, $mapTenantF
                         ->values()
                         ->map(static fn ($document): array => [
                             'id' => $document->id,
-                            'title' => $document->title ?: basename($document->file_path),
-                            'type' => strtoupper(pathinfo($document->file_path, PATHINFO_EXTENSION) ?: 'FILE'),
+                            'title' => $document->displayTitle(),
+                            'type' => $document->fileType(),
                             'category' => $document->category ?: 'General',
                             'uploaded' => optional($document->created_at)->format('M d, Y'),
                             'description' => $document->description,
@@ -343,8 +343,8 @@ Route::middleware('auth')->group(function () use ($mapOwnerForPrint, $mapTenantF
                         ->values()
                         ->map(static fn ($document): array => [
                             'id' => $document->id,
-                            'title' => $document->title ?: basename($document->file_path),
-                            'type' => strtoupper(pathinfo($document->file_path, PATHINFO_EXTENSION) ?: 'FILE'),
+                            'title' => $document->displayTitle(),
+                            'type' => $document->fileType(),
                             'category' => $document->category ?: 'General',
                             'uploaded' => optional($document->created_at)->format('M d, Y'),
                             'description' => $document->description,

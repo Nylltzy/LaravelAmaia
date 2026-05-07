@@ -35,4 +35,14 @@ return [
         ],
     ],
 
+    'google_drive' => [
+        'credentials' => env('GOOGLE_DRIVE_CREDENTIALS'),
+        'credentials_json' => env('GOOGLE_DRIVE_CREDENTIALS_JSON'),
+        'folder_id' => env('GOOGLE_DRIVE_FOLDER_ID'),
+    ],
+
+    'report_documents' => [
+        'disk' => env('REPORT_DOCUMENTS_DISK', 'public'),
+    ],
+
 ];

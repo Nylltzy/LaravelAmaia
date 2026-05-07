@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 /**
  * @property int|null $owner_id
@@ -13,6 +14,7 @@ use Illuminate\Database\Eloquent\Model;
  * @property string|null $title
  * @property string|null $description
  * @property string $file_path
+ * @property string $storage_disk
  * @property string|null $mime_type
  * @property int|null $file_size
  * @property int $id
@@ -22,6 +24,7 @@ use Illuminate\Database\Eloquent\Model;
  *
  * @method static self create(array $attributes = [])
  * @method static \Illuminate\Database\Eloquent\Builder|Document query()
+ *
  * @mixin \Eloquent
  *
  * @property-read \App\Models\Owner|null $owner
@@ -41,28 +44,63 @@ class Document extends Model
         'title',
         'description',
         'file_path',
+        'storage_disk',
         'mime_type',
         'file_size',
         'uploaded_by',
     ];
 
-    public function owner()
+    public function owner(): BelongsTo
     {
         return $this->belongsTo(Owner::class);
     }
 
-    public function tenant()
+    public function tenant(): BelongsTo
     {
         return $this->belongsTo(Tenant::class);
     }
 
-    public function unit()
+    public function unit(): BelongsTo
     {
         return $this->belongsTo(Unit::class);
     }
 
-    public function uploader()
+    public function uploader(): BelongsTo
     {
         return $this->belongsTo(User::class, 'uploaded_by');
+    }
+
+    public function displayTitle(): string
+    {
+        return $this->title ?: pathinfo($this->file_path, PATHINFO_FILENAME);
+    }
+
+    public function fileType(): string
+    {
+        $extension = pathinfo($this->file_path, PATHINFO_EXTENSION);
+
+        if ($extension !== '') {
+            return strtoupper($extension);
+        }
+
+        return match ($this->mime_type) {
+            'application/pdf' => 'PDF',
+            'image/jpeg' => 'JPG',
+            'image/png' => 'PNG',
+            'image/webp' => 'WEBP',
+            default => 'FILE',
+        };
+    }
+
+    public function downloadFilename(): string
+    {
+        $title = $this->displayTitle();
+        $extension = strtolower($this->fileType());
+
+        if ($extension === 'file' || pathinfo($title, PATHINFO_EXTENSION) !== '') {
+            return $title;
+        }
+
+        return $title.'.'.$extension;
     }
 }

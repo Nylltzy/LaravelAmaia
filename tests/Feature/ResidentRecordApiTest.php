@@ -403,6 +403,7 @@ class ResidentRecordApiTest extends TestCase
     public function test_uploaded_report_documents_return_application_download_urls(): void
     {
         Storage::fake('public');
+        config()->set('services.report_documents.disk', 'public');
 
         $user = User::factory()->create([
             'role' => 'admin',

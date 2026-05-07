@@ -113,9 +113,9 @@ class UnitController extends Controller
             $documents = ($documentsByUnit->get($unit->id) ?? collect())
                 ->map(function (Document $document): array {
                     return [
-                        'title' => $document->title ?: basename($document->file_path),
+                        'title' => $document->displayTitle(),
                         'category' => strtolower($document->category ?: 'general'),
-                        'type' => strtoupper(pathinfo($document->file_path, PATHINFO_EXTENSION) ?: 'FILE'),
+                        'type' => $document->fileType(),
                         'size' => '-',
                         'uploaded' => optional($document->created_at)->format('M d, Y'),
                     ];
