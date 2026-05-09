@@ -42,6 +42,45 @@
     return shortTerm && shortTerm.checked ? 1 : 3;
   };
 
+  const applyTenantLeaseTypeMode = () => {
+    if (!isTenant) {
+      return;
+    }
+
+    const shortTerm = get('teLeaseTypeShort');
+    const longTerm = get('teLeaseTypeLong');
+    const leaseType = get('teLeaseType');
+    const longTermLeaseFields = get('teLongTermLeaseFields');
+    const longTermPage1Fields = get('teLongTermPage1Fields');
+    const isShortTerm = !!(shortTerm && shortTerm.checked);
+
+    if (leaseType) {
+      leaseType.value = isShortTerm ? 'Short Term' : 'Long Term';
+    }
+
+    if (shortTerm && longTerm && !shortTerm.checked && !longTerm.checked) {
+      longTerm.checked = true;
+    }
+
+    longTermLeaseFields?.classList.toggle('d-none', isShortTerm);
+    longTermPage1Fields?.classList.toggle('d-none', isShortTerm);
+
+    if (isShortTerm) {
+      const contractStart = get('teContractStart');
+      const contractEnd = get('teContractEnd');
+      if (contractStart) {
+        contractStart.value = '';
+      }
+      if (contractEnd) {
+        contractEnd.value = '';
+      }
+    }
+
+    if (currentPage > maxPage()) {
+      currentPage = maxPage();
+    }
+  };
+
   const normalizeValue = (value) => String(value || '').trim().toLowerCase();
 
   const isUnitOccupied = (entry) => {
@@ -193,6 +232,7 @@
   };
 
   const showPage = (page, shouldMoveToStart = false) => {
+    applyTenantLeaseTypeMode();
     currentPage = Math.min(Math.max(page, 1), maxPage());
     modal.querySelectorAll('.edit-page').forEach((item) => item.classList.add('d-none'));
     modal.querySelector('.edit-page[data-page="' + currentPage + '"]')?.classList.remove('d-none');
@@ -405,31 +445,30 @@
   get('teLeaseTypeShort')?.addEventListener('change', function () {
     if (this.checked) {
       const longTerm = get('teLeaseTypeLong');
-      const leaseType = get('teLeaseType');
       if (longTerm) {
         longTerm.checked = false;
       }
-      if (leaseType) {
-        leaseType.value = 'Short Term';
-      }
+    } else if (!get('teLeaseTypeLong')?.checked) {
+      this.checked = true;
     }
-    showPage(currentPage);
+    applyTenantLeaseTypeMode();
+    showPage(currentPage, true);
   });
 
   get('teLeaseTypeLong')?.addEventListener('change', function () {
     if (this.checked) {
       const shortTerm = get('teLeaseTypeShort');
-      const leaseType = get('teLeaseType');
       if (shortTerm) {
         shortTerm.checked = false;
       }
-      if (leaseType) {
-        leaseType.value = 'Long Term';
-      }
+    } else if (!get('teLeaseTypeShort')?.checked) {
+      this.checked = true;
     }
-    showPage(currentPage);
+    applyTenantLeaseTypeMode();
+    showPage(currentPage, true);
   });
 
+  applyTenantLeaseTypeMode();
   showPage(1);
   loadUnits();
 })();
