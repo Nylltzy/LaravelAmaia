@@ -7,6 +7,7 @@ use App\Http\Controllers\Api\TenantController;
 use App\Http\Controllers\Api\UnitController;
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\ReportDocumentDownloadController;
+use App\Http\Controllers\ResidentApplicationController;
 use App\Http\Controllers\SettingsController;
 use App\Http\Middleware\EnsureSuperAdmin;
 use App\Models\ActivityLog;
@@ -21,6 +22,10 @@ use Illuminate\Support\Facades\Route;
 Route::get('/', function () {
     return view('welcome');
 });
+
+Route::get('/apply/{type}', [ResidentApplicationController::class, 'create'])->name('applications.create');
+Route::post('/applications', [ResidentApplicationController::class, 'store'])->middleware('throttle:10,1')->name('applications.store');
+Route::get('/application-units', [UnitController::class, 'publicIndex'])->name('applications.units');
 
 $stringifyRows = static function (array $rows, array $keys): string {
     return collect($rows)
@@ -245,6 +250,9 @@ Route::middleware('auth')->group(function () use ($mapOwnerForPrint, $mapTenantF
         ]);
     })->name('activity.index');
     Route::post('/logout', [AuthenticatedSessionController::class, 'destroy'])->name('logout');
+    Route::get('/applications/{application}', [ResidentApplicationController::class, 'show'])->name('applications.show');
+    Route::post('/applications/{application}/accept', [ResidentApplicationController::class, 'accept'])->name('applications.accept');
+    Route::post('/applications/{application}/reject', [ResidentApplicationController::class, 'reject'])->name('applications.reject');
     Route::get('/report-documents/{document}', ReportDocumentDownloadController::class)->name('report-documents.show');
 
     Route::get('/owner', function () {

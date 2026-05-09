@@ -1424,7 +1424,41 @@ document.addEventListener('DOMContentLoaded', function(){
   // pagination handlers
   let currentPage = 1;
   let isSubmittingEditForm = false;
-  function showPage(page){
+  function moveToEditPageStart(){
+    const activePage = editInfoModalEl ? editInfoModalEl.querySelector('.edit-page:not(.d-none)') : null;
+    const modalBody = editInfoModalEl ? editInfoModalEl.querySelector('.modal-body') : null;
+    const modalDialog = editInfoModalEl ? editInfoModalEl.querySelector('.modal-dialog') : null;
+    const firstField = activePage ? activePage.querySelector('input:not([type="hidden"]):not([disabled]), select:not([disabled]), textarea:not([disabled])') : null;
+
+    if(modalBody){
+      modalBody.scrollTop = 0;
+      modalBody.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+    if(modalDialog){
+      modalDialog.scrollTop = 0;
+    }
+    if(activePage){
+      activePage.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    window.setTimeout(() => {
+      if(firstField){
+        firstField.focus({ preventScroll: true });
+      }
+    }, 250);
+  }
+
+  function focusFirstInvalidField(){
+    const invalidField = editInfoModalEl ? editInfoModalEl.querySelector('.is-invalid') : null;
+    if(!invalidField){
+      return;
+    }
+
+    invalidField.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    window.setTimeout(() => invalidField.focus({ preventScroll: true }), 250);
+  }
+
+  function showPage(page, shouldMoveToStart = false){
     const maxPage = getMaxEditPage();
     const targetPage = Math.min(Math.max(Number(page) || 1, 1), maxPage);
     currentPage = targetPage;
@@ -1449,6 +1483,10 @@ document.addEventListener('DOMContentLoaded', function(){
     if(backBtn){
       backBtn.classList.toggle('d-none', targetPage === 1 || isShortTermLease);
       backBtn.disabled = isSubmittingEditForm;
+    }
+
+    if(shouldMoveToStart){
+      moveToEditPageStart();
     }
   }
 
@@ -1785,7 +1823,7 @@ document.addEventListener('DOMContentLoaded', function(){
     backBtn.addEventListener('click', function(){
       if(currentPage > 1){
         currentPage--;
-        showPage(currentPage);
+        showPage(currentPage, true);
       }
     });
   }
@@ -1802,15 +1840,22 @@ document.addEventListener('DOMContentLoaded', function(){
       // on pages before the final step, navigate to next page
       const maxPage = getMaxEditPage();
       if(currentPage < maxPage){
-        if(currentPage === 1 && !validatePage1(true)) return;
-        if(currentPage === 2 && !validatePage2(true)) return;
+        if(currentPage === 1 && !validatePage1(true)){
+          focusFirstInvalidField();
+          return;
+        }
+        if(currentPage === 2 && !validatePage2(true)){
+          focusFirstInvalidField();
+          return;
+        }
         currentPage++;
-        showPage(currentPage);
+        showPage(currentPage, true);
         return;
       }
 
       // on final step, submit the form
       if(!validateAllRequired()){
+        focusFirstInvalidField();
         return;
       }
 

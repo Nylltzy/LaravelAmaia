@@ -92,7 +92,7 @@ class OwnerController extends Controller
         return response()->json(['message' => 'Owner record deleted.']);
     }
 
-    private function persistOwner(Owner $owner, array $data, ?int $userId): void
+    public function persistOwner(Owner $owner, array $data, ?int $userId): void
     {
         $normalizedTower = $this->normalizeTower($data['tower'] ?? null);
 

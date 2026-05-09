@@ -82,6 +82,8 @@
     switch ((type || '').toLowerCase()) {
       case 'tenant_contract_end_24h':
         return { icon: 'bi-hourglass-split', badgeClass: 'text-bg-warning' };
+      case 'resident_application_review':
+        return { icon: 'bi-clipboard-check', badgeClass: 'text-bg-success' };
       case 'payment_due_24h':
         return { icon: 'bi-cash-coin', badgeClass: 'text-bg-primary' };
       case 'announcement':
@@ -95,6 +97,22 @@
 
   const buildNotificationAction = (notification) => {
     const notificationType = (notification?.type || '').toLowerCase();
+
+    if (notificationType === 'resident_application_review') {
+      const reviewUrl = notification?.payload?.review_url || '';
+      if (!reviewUrl) {
+        return '';
+      }
+
+      return (
+        '<div class="mt-1">' +
+        '<a class="btn btn-sm btn-outline-success py-0 px-2 lh-sm" style="font-size: 0.75rem;" href="' + escapeHtml(reviewUrl) + '">' +
+        '<i class="bi bi-clipboard-check me-1" aria-hidden="true"></i>' +
+        'Review' +
+        '</a>' +
+        '</div>'
+      );
+    }
 
     if (notificationType !== 'tenant_contract_end_24h') {
       return '';
@@ -294,7 +312,6 @@
 
   loadUnreadCount();
 })();
-
 
 
 

@@ -92,7 +92,7 @@ class TenantController extends Controller
         return response()->json(['message' => 'Tenant record deleted.']);
     }
 
-    private function persistTenant(Tenant $tenant, array $data, ?int $userId): void
+    public function persistTenant(Tenant $tenant, array $data, ?int $userId): void
     {
         $normalizedTower = $this->normalizeTower($data['tower'] ?? null);
 

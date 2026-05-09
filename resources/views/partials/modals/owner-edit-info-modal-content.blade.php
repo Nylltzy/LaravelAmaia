@@ -4,8 +4,11 @@
           <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
         </div>
         <div class="modal-body">
-          <form id="editOwnerForm" method="POST" action="{{ route('api.owners.store') }}">
+          <form id="editOwnerForm" method="POST" action="{{ $ownerFormAction ?? route('api.owners.store') }}">
             @csrf
+            @isset($applicationType)
+              <input type="hidden" name="type" value="{{ $applicationType }}">
+            @endisset
             <div class="edit-page" data-page="1">
               <div class="mb-3">
                 <h5 class="text-center mb-4 fw-bold"><i class="bi bi-file-earmark-text me-2"></i>OWNERS' INFORMATION SHEET</h5>
@@ -27,12 +30,16 @@
                   </div>
                 </div>
                 <div class="mb-3">
+                  <label for="owCurrentOwnerName" class="form-label fw-bold">Current Owner:</label>
+                  <input type="text" id="owCurrentOwnerName" class="form-control" value="No owner assigned to this unit." readonly>
+                </div>
+                <div class="mb-3">
                   <label for="owParking" class="form-label fw-bold">Parking or Lot No.:</label>
                   <input type="text" id="owParking" name="parking" placeholder="Parking" class="form-control">
                   <div class="invalid-feedback">This field is required.</div>
                 </div>
                 <div class="mb-3 form-check">
-                  <input type="checkbox" id="owHistoricalOwner" name="isHistoricalOwner" class="form-check-input">
+                  <input type="checkbox" id="owHistoricalOwner" name="isHistoricalOwner" value="1" class="form-check-input">
                   <label for="owHistoricalOwner" class="form-check-label">Historical Owner</label>
                   <div class="form-text">Check this when the owner record is for a past/historical ownership rather than an active owner.</div>
                 </div>

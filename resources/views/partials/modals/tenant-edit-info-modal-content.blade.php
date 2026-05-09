@@ -4,8 +4,11 @@
           <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
         </div>
         <div class="modal-body">
-          <form id="editTenantForm" method="POST" action="{{ route('api.tenants.store') }}">
+          <form id="editTenantForm" method="POST" action="{{ $tenantFormAction ?? route('api.tenants.store') }}">
             @csrf
+            @isset($applicationType)
+              <input type="hidden" name="type" value="{{ $applicationType }}">
+            @endisset
             <div class="edit-page" data-page="1">
               <div class="mb-3">
                 <h5 class="text-center mb-4 fw-bold">RESIDENT'S INFORMATION SHEET</h5>

@@ -23,6 +23,25 @@ class UnitController extends Controller
         return response()->json($this->buildUnitPayloads($units)->values());
     }
 
+    public function publicIndex(): JsonResponse
+    {
+        $units = Unit::query()
+            ->orderBy('tower')
+            ->orderBy('unit_no')
+            ->get();
+
+        return response()->json(
+            $this->buildUnitPayloads($units)
+                ->map(fn (array $unit): array => [
+                    'tower' => $unit['tower'],
+                    'unitNo' => $unit['unitNo'],
+                    'status' => $unit['status'],
+                    'owner' => $unit['owner'],
+                ])
+                ->values()
+        );
+    }
+
     public function store(UnitRecordRequest $request): JsonResponse
     {
         $unit = Unit::query()->updateOrCreate(
