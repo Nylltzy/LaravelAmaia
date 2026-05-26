@@ -30,6 +30,11 @@ document.addEventListener('DOMContentLoaded', () => {
   const uploadSubmitDefaultHtml = uploadSubmitButton?.innerHTML || 'Upload';
 
   let uploadMode = { type: 'new', targetIndex: null };
+  let currentDocsEntry = null;
+  const reportPaginationSummary = document.getElementById('reportPaginationSummary');
+  const reportPagination = document.getElementById('reportPagination');
+  const pageSize = 10;
+  let currentPage = 1;
 
   function normalizeText(value) {
     return (value || '').trim().toLowerCase();
@@ -152,6 +157,25 @@ document.addEventListener('DOMContentLoaded', () => {
 
       return payload;
     });
+  }
+
+  async function deleteReportDocument(documentId) {
+    const response = await fetch(`/api/report-documents/${documentId}`, {
+      method: 'DELETE',
+      headers: {
+        Accept: 'application/json',
+        'X-CSRF-TOKEN': csrfToken,
+      },
+      credentials: 'same-origin',
+    });
+
+    if (!response.ok) {
+      const payload = await response.json().catch(() => null);
+      const message = payload && payload.message ? payload.message : 'Unable to delete document.';
+      throw new Error(message);
+    }
+
+    return response.json();
   }
 
   function showUploadError(message) {
@@ -373,13 +397,23 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     const resident = findResidentByCurrentFields();
-
-    if (!resident) {
-      clearSelectedResident();
+    if (resident) {
+      setSelectedResident(resident, false);
       return;
     }
 
-    setSelectedResident(resident, false);
+    const matches = matchingResidents({
+      tower: uploadTowerSelect?.value || '',
+      unit: uploadUnitSelect?.value || '',
+      residentType: uploadRole?.value || '',
+    });
+
+    if (matches.length === 1) {
+      setSelectedResident(matches[0], false);
+      return;
+    }
+
+    clearSelectedResident();
   }
 
   function renderDocs(items, target) {
@@ -405,6 +439,9 @@ document.addEventListener('DOMContentLoaded', () => {
                 ? `<a class="btn btn-sm btn-outline-primary" href="${doc.downloadUrl}" target="_blank" rel="noopener" title="View"><i class="bi bi-eye"></i></a>
                    <a class="btn btn-sm btn-outline-secondary" href="${doc.downloadUrl}" target="_blank" rel="noopener" download title="Download"><i class="bi bi-download"></i></a>`
                 : ''}
+              <button type="button" class="btn btn-sm btn-outline-danger delete-doc-btn" data-doc-id="${doc.id}" title="Delete document">
+                <i class="bi bi-trash"></i>
+              </button>
             </div>
           </div>`
       )
@@ -451,6 +488,8 @@ document.addEventListener('DOMContentLoaded', () => {
     if (!entry) {
       return;
     }
+
+    currentDocsEntry = entry;
 
     if (modalLabel) {
       modalLabel.textContent = entry.residentName || 'Occupant Documents';
@@ -502,13 +541,23 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     const filtered = reportData.filter(matchesFilters);
+    const totalItems = filtered.length;
+    const totalPages = Math.max(1, Math.ceil(totalItems / pageSize));
+
+    if (currentPage > totalPages) {
+      currentPage = totalPages;
+    }
 
     if (!filtered.length) {
       tableBody.innerHTML = '<tr><td colspan="6" class="text-center text-muted py-4">No reports found.</td></tr>';
+      renderPagination(totalPages, totalItems);
       return;
     }
 
-    tableBody.innerHTML = filtered
+    const startIndex = (currentPage - 1) * pageSize;
+    const pageEntries = filtered.slice(startIndex, startIndex + pageSize);
+
+    tableBody.innerHTML = pageEntries
       .map((entry) => {
         const idx = reportData.findIndex((item) => item.id === entry.id);
 
@@ -528,6 +577,68 @@ document.addEventListener('DOMContentLoaded', () => {
           </tr>`;
       })
       .join('');
+
+    renderPagination(totalPages, totalItems);
+  }
+
+  function renderPagination(totalPages, totalItems) {
+    if (reportPaginationSummary) {
+      if (totalItems === 0) {
+        reportPaginationSummary.textContent = 'Showing 0 reports';
+      } else {
+        const firstItem = (currentPage - 1) * pageSize + 1;
+        const lastItem = Math.min(totalItems, currentPage * pageSize);
+        reportPaginationSummary.textContent = `Showing ${firstItem}-${lastItem} of ${totalItems}`;
+      }
+    }
+
+    if (!reportPagination) {
+      return;
+    }
+
+    reportPagination.innerHTML = '';
+
+    if (totalPages <= 1) {
+      return;
+    }
+
+    const createPageButton = (label, page, isActive = false, isDisabled = false, type = 'page') => {
+      const li = document.createElement('li');
+      li.className = `page-item${isActive ? ' active' : ''}${isDisabled ? ' disabled' : ''}${type === 'arrow' ? ' page-arrow-item' : ''}${type === 'ellipsis' ? ' page-ellipsis-item' : ''}`;
+
+      if (type === 'ellipsis') {
+        const span = document.createElement('span');
+        span.className = 'page-link';
+        span.textContent = label;
+        li.appendChild(span);
+        return li;
+      }
+
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'page-link';
+      button.textContent = label;
+      button.disabled = isDisabled;
+      button.addEventListener('click', () => {
+        if (isDisabled || page === currentPage) {
+          return;
+        }
+
+        currentPage = page;
+        renderRows();
+      });
+
+      li.appendChild(button);
+      return li;
+    };
+
+    reportPagination.appendChild(createPageButton('‹', currentPage - 1, false, currentPage === 1, 'arrow'));
+
+    for (let page = 1; page <= totalPages; page += 1) {
+      reportPagination.appendChild(createPageButton(String(page), page, page === currentPage));
+    }
+
+    reportPagination.appendChild(createPageButton('›', currentPage + 1, false, currentPage === totalPages, 'arrow'));
   }
 
   function openUploadModal() {
@@ -564,10 +675,45 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   });
 
-  searchInput?.addEventListener('input', renderRows);
-  categorySelect?.addEventListener('change', renderRows);
-  residentSelect?.addEventListener('change', renderRows);
-  statusSelect?.addEventListener('change', renderRows);
+  docsList?.addEventListener('click', async (event) => {
+    const deleteBtn = event.target.closest('.delete-doc-btn');
+    if (!deleteBtn) {
+      return;
+    }
+
+    const documentId = deleteBtn.dataset.docId;
+    if (!documentId) {
+      return;
+    }
+
+    if (!confirm('Delete this document from the system and Google Drive?')) {
+      return;
+    }
+
+    try {
+      await deleteReportDocument(documentId);
+
+      if (currentDocsEntry?.documents) {
+        currentDocsEntry.documents = currentDocsEntry.documents.filter(
+          (doc) => String(doc.id) !== String(documentId)
+        );
+      }
+
+      renderDocs(currentDocsEntry?.documents || [], docsList);
+    } catch (error) {
+      alert(error.message || 'Unable to delete document.');
+    }
+  });
+
+  const resetAndRenderRows = () => {
+    currentPage = 1;
+    renderRows();
+  };
+
+  searchInput?.addEventListener('input', resetAndRenderRows);
+  categorySelect?.addEventListener('change', resetAndRenderRows);
+  residentSelect?.addEventListener('change', resetAndRenderRows);
+  statusSelect?.addEventListener('change', resetAndRenderRows);
   uploadBtn?.addEventListener('click', openUploadModal);
 
   uploadTowerSelect?.addEventListener('change', () => {
@@ -581,6 +727,7 @@ document.addEventListener('DOMContentLoaded', () => {
       uploadUnitSelect.value = '';
     }
     populateNameOptions();
+    tryAutoFillResident();
   });
 
   uploadUnitSelect?.addEventListener('change', () => {

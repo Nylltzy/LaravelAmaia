@@ -140,8 +140,13 @@
           <tbody id="ownerList"></tbody>
         </table>
       </div>
+      <div class="d-flex flex-column align-items-center gap-2 px-3 py-3 border-top bg-white">
+        <div class="text-muted small text-center" id="ownerPaginationSummary">Showing 0 owners</div>
+        <nav aria-label="Owners pagination">
+          <ul class="pagination pagination-sm mb-0" id="ownerPagination"></ul>
+        </nav>
+      </div>
     </div>
-  </div>
   </div>
 </div>
 

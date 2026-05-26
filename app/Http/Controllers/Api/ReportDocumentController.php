@@ -14,6 +14,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\ValidationException;
 
 class ReportDocumentController extends Controller
@@ -85,6 +86,19 @@ class ReportDocumentController extends Controller
             'message' => 'Documents uploaded successfully.',
             'documents' => $documents,
         ], 201);
+    }
+
+    public function destroy(Document $document): JsonResponse
+    {
+        if ($document->storage_disk === 'google_drive') {
+            $this->googleDriveDocumentStorage->delete($document->file_path);
+        } else {
+            Storage::disk('public')->delete($document->file_path);
+        }
+
+        $document->delete();
+
+        return response()->json(['message' => 'Document deleted successfully.']);
     }
 
     private function resolveResident(string $residentType, int $residentId): Owner|Tenant

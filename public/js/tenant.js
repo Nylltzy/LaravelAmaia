@@ -8,6 +8,11 @@ document.addEventListener('DOMContentLoaded', function(){
   const tenantUnitInput = getEditModalField('teUnit');
   const tenantOwnerNameInput = getEditModalField('teOwnerName');
   const tenantUnitSuggestionsMenu = getEditModalField('tenantUnitSuggestionsMenu');
+  const tenantPaginationSummary = document.getElementById('tenantPaginationSummary');
+  const tenantPagination = document.getElementById('tenantPagination');
+  const tenantPageSize = 10;
+  let tenantCurrentPage = 1;
+  let tenantPages = [];
   const pageParams = new URLSearchParams(window.location.search);
   const notificationTenantId = Number(pageParams.get('editTenantId') || 0);
   const notificationFocus = pageParams.get('focus') || '';
@@ -744,6 +749,84 @@ document.addEventListener('DOMContentLoaded', function(){
 
     return `<span class="badge ${badgeClass}">${leaseType}</span>`;
   }
+
+  function getTenantPages(entries){
+    const pages = [];
+    for (let i = 0; i < entries.length; i += tenantPageSize) {
+      pages.push(entries.slice(i, i + tenantPageSize));
+    }
+    return pages;
+  }
+
+  function renderTenantPagination(pages, totalItems){
+    const totalPages = pages.length;
+
+    if (tenantPaginationSummary){
+      if (totalItems === 0) {
+        tenantPaginationSummary.textContent = 'Showing 0 tenants';
+      } else {
+        const currentPageEntries = pages[tenantCurrentPage - 1] || [];
+        const firstIndex = (tenantCurrentPage - 1) * tenantPageSize + 1;
+        const lastIndex = firstIndex + currentPageEntries.length - 1;
+        tenantPaginationSummary.textContent = `Showing ${firstIndex}-${lastIndex} of ${totalItems} tenants`;
+      }
+    }
+
+    if (!tenantPagination) {
+      return;
+    }
+
+    tenantPagination.innerHTML = '';
+
+    if (totalPages <= 1) {
+      return;
+    }
+
+    const appendPageItem = function(label, page, disabled, active, type = 'page'){
+      const li = document.createElement('li');
+      li.className = `page-item${disabled ? ' disabled' : ''}${active ? ' active' : ''}${type === 'arrow' ? ' page-arrow-item' : ''}${type === 'ellipsis' ? ' page-ellipsis-item' : ''}`;
+
+      if (type === 'ellipsis') {
+        const span = document.createElement('span');
+        span.className = 'page-link';
+        span.textContent = label;
+        li.appendChild(span);
+        tenantPagination.appendChild(li);
+        return;
+      }
+
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'page-link';
+      button.setAttribute('aria-label', type === 'arrow' ? label : `Page ${label}`);
+      button.textContent = label;
+      button.disabled = disabled;
+      button.addEventListener('click', function(){
+        if (disabled || page === tenantCurrentPage) {
+          return;
+        }
+
+        tenantCurrentPage = page;
+        renderTenantPage(pages, totalItems);
+      });
+
+      li.appendChild(button);
+      tenantPagination.appendChild(li);
+    };
+
+    appendPageItem('‹', tenantCurrentPage - 1, tenantCurrentPage === 1, false, 'arrow');
+
+    for (let page = 1; page <= totalPages; page++) {
+      appendPageItem(String(page), page, false, page === tenantCurrentPage);
+    }
+
+    appendPageItem('›', tenantCurrentPage + 1, tenantCurrentPage === totalPages, false, 'arrow');
+  }
+
+  function renderTenantPage(pages, totalItems){
+    renderList(pages[tenantCurrentPage - 1] || []);
+    renderTenantPagination(pages, totalItems);
+  }
   // render list from an array of entries where each item has {item, index}
   function renderList(entries){
     tenantList.innerHTML='';
@@ -786,7 +869,9 @@ document.addEventListener('DOMContentLoaded', function(){
       const db = new Date(b.item.date).getTime() || 0;
       return sort === 'oldest' ? da - db : db - da;
     });
-    renderList(filtered);
+    tenantPages = getTenantPages(filtered);
+    tenantCurrentPage = Math.min(Math.max(tenantCurrentPage, 1), tenantPages.length || 1);
+    renderTenantPage(tenantPages, filtered.length);
   }
 
   // initial render using filters (no search)

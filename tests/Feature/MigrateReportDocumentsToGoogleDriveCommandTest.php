@@ -75,7 +75,15 @@ PEM,
                     'name' => 'Tower 1-Marco Villanueva-101-Owner',
                 ], 200);
             },
-            'https://www.googleapis.com/upload/drive/v3/files*' => Http::response([
+            'https://www.googleapis.com/upload/drive/v3/files*' => function (Request $request) {
+                $this->assertSame('POST', $request->method());
+                $this->assertSame(['resident-folder-123'], $request->data()['parents'] ?? null);
+
+                return Http::response([], 200, [
+                    'Location' => 'https://www.googleapis.com/upload/session/drive-file-999',
+                ]);
+            },
+            'https://www.googleapis.com/upload/session/drive-file-999' => Http::response([
                 'id' => 'drive-file-999',
                 'name' => 'deed-of-sale.pdf',
                 'mimeType' => 'application/pdf',

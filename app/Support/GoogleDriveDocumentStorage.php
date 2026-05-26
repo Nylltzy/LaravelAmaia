@@ -6,7 +6,6 @@ use Illuminate\Http\Client\Response;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
-use Illuminate\Support\Str;
 use RuntimeException;
 
 class GoogleDriveDocumentStorage
@@ -106,36 +105,45 @@ class GoogleDriveDocumentStorage
         return $response->body();
     }
 
+    public function delete(string $fileId): void
+    {
+        $response = Http::withToken($this->accessToken())
+            ->delete(sprintf('https://www.googleapis.com/drive/v3/files/%s?supportsAllDrives=true', $fileId));
+
+        if ($response->failed() && $response->status() !== 404) {
+            $this->throwIfFailed($response, 'delete file from Google Drive');
+        }
+    }
+
     /**
      * @return array{id: string, name?: string, mimeType?: string, size?: string}
      */
     private function uploadFromContents(string $contents, string $filename, string $mimeType, ?string $parentFolderId = null): array
     {
-        $boundary = 'amaia-'.Str::random(32);
         $metadata = ['name' => $filename];
         if (is_string($parentFolderId) && $parentFolderId !== '') {
             $metadata['parents'] = [$parentFolderId];
         }
 
-        $body = implode("\r\n", [
-            '--'.$boundary,
-            'Content-Type: application/json; charset=UTF-8',
-            '',
-            json_encode($metadata, JSON_THROW_ON_ERROR),
-            '--'.$boundary,
-            'Content-Type: '.$mimeType,
-            '',
-            $contents,
-            '--'.$boundary.'--',
-            '',
-        ]);
+        $sessionResponse = Http::withToken($this->accessToken())
+            ->withHeaders([
+                'X-Upload-Content-Type' => $mimeType,
+                'X-Upload-Content-Length' => (string) strlen($contents),
+            ])
+            ->send('POST', 'https://www.googleapis.com/upload/drive/v3/files?uploadType=resumable&supportsAllDrives=true&fields=id,name,mimeType,size', [
+                'json' => $metadata,
+            ]);
+
+        $this->throwIfFailed($sessionResponse, 'start Google Drive upload session');
+
+        $uploadUrl = $sessionResponse->header('Location');
+        if (! is_string($uploadUrl) || $uploadUrl === '') {
+            throw new RuntimeException('Google Drive did not return an upload session URL.');
+        }
 
         $response = Http::withToken($this->accessToken())
-            ->withHeaders([
-                'Content-Type' => 'multipart/related; boundary='.$boundary,
-            ])
-            ->withBody($body, 'multipart/related; boundary='.$boundary)
-            ->send('POST', 'https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&supportsAllDrives=true&fields=id,name,mimeType,size');
+            ->withBody($contents, $mimeType)
+            ->send('PUT', $uploadUrl);
 
         $this->throwIfFailed($response, 'upload file to Google Drive');
 
@@ -176,40 +184,136 @@ class GoogleDriveDocumentStorage
     private function accessToken(): string
     {
         return Cache::remember('google_drive_document_access_token', now()->addMinutes(50), function (): string {
-            $credentials = $this->credentials();
-            $issuedAt = time();
-
-            $jwt = $this->base64UrlEncode(json_encode([
-                'alg' => 'RS256',
-                'typ' => 'JWT',
-            ], JSON_THROW_ON_ERROR)).'.'.$this->base64UrlEncode(json_encode([
-                'iss' => $credentials['client_email'],
-                'scope' => self::Scope,
-                'aud' => $credentials['token_uri'],
-                'iat' => $issuedAt,
-                'exp' => $issuedAt + 3600,
-            ], JSON_THROW_ON_ERROR));
-
-            if (! openssl_sign($jwt, $signature, $credentials['private_key'], OPENSSL_ALGO_SHA256)) {
-                throw new RuntimeException('Unable to sign the Google Drive authentication request.');
+            if ($this->hasOAuthRefreshToken()) {
+                return $this->accessTokenFromRefreshToken();
             }
 
-            $assertion = $jwt.'.'.$this->base64UrlEncode($signature);
-
-            $response = Http::asForm()->post($credentials['token_uri'], [
-                'grant_type' => 'urn:ietf:params:oauth:grant-type:jwt-bearer',
-                'assertion' => $assertion,
-            ]);
-
-            $this->throwIfFailed($response, 'authenticate with Google Drive');
-
-            $token = $response->json('access_token');
-            if (! is_string($token) || $token === '') {
-                throw new RuntimeException('Google Drive did not return an access token.');
+            if ($this->hasServiceAccountCredentials()) {
+                return $this->accessTokenFromServiceAccount();
             }
 
-            return $token;
+            throw new RuntimeException('Google Drive authentication is not configured. Please configure either an OAuth refresh token or service account credentials.');
         });
+    }
+
+    private function hasServiceAccountCredentials(): bool
+    {
+        $rawJson = config('services.google_drive.credentials_json');
+        $path = config('services.google_drive.credentials');
+
+        return (is_string($rawJson) && $rawJson !== '') || (is_string($path) && $path !== '' && file_exists($this->credentialsPath($path)));
+    }
+
+    private function accessTokenFromServiceAccount(): string
+    {
+        $credentials = $this->credentials();
+        $issuedAt = time();
+
+        $jwt = $this->base64UrlEncode(json_encode([
+            'alg' => 'RS256',
+            'typ' => 'JWT',
+        ], JSON_THROW_ON_ERROR)).'.'.$this->base64UrlEncode(json_encode([
+            'iss' => $credentials['client_email'],
+            'scope' => self::Scope,
+            'aud' => $credentials['token_uri'],
+            'iat' => $issuedAt,
+            'exp' => $issuedAt + 3600,
+        ], JSON_THROW_ON_ERROR));
+
+        if (! openssl_sign($jwt, $signature, $credentials['private_key'], OPENSSL_ALGO_SHA256)) {
+            throw new RuntimeException('Unable to sign the Google Drive authentication request.');
+        }
+
+        $assertion = $jwt.'.'.$this->base64UrlEncode($signature);
+
+        $response = Http::asForm()->post($credentials['token_uri'], [
+            'grant_type' => 'urn:ietf:params:oauth:grant-type:jwt-bearer',
+            'assertion' => $assertion,
+        ]);
+
+        $this->throwIfFailed($response, 'authenticate with Google Drive');
+
+        $token = $response->json('access_token');
+        if (! is_string($token) || $token === '') {
+            throw new RuntimeException('Google Drive did not return an access token.');
+        }
+
+        return $token;
+    }
+
+    public function authorizationUrl(string $redirectUri, string $state): string
+    {
+        $clientId = config('services.google_drive.client_id');
+        if (! is_string($clientId) || $clientId === '') {
+            throw new RuntimeException('Google Drive OAuth client id is not configured.');
+        }
+
+        return 'https://accounts.google.com/o/oauth2/v2/auth?'.http_build_query([
+            'client_id' => $clientId,
+            'redirect_uri' => $redirectUri,
+            'response_type' => 'code',
+            'scope' => self::Scope,
+            'access_type' => 'offline',
+            'prompt' => 'consent',
+            'state' => $state,
+        ], '', '&', PHP_QUERY_RFC3986);
+    }
+
+    /**
+     * @return array{refresh_token?: string, access_token?: string, expires_in?: int, token_type?: string, scope?: string}
+     */
+    public function exchangeAuthorizationCode(string $code, string $redirectUri): array
+    {
+        $response = Http::asForm()->post('https://oauth2.googleapis.com/token', [
+            'code' => $code,
+            'client_id' => $this->oauthClientId(),
+            'client_secret' => $this->oauthClientSecret(),
+            'redirect_uri' => $redirectUri,
+            'grant_type' => 'authorization_code',
+        ]);
+
+        $this->throwIfFailed($response, 'exchange Google Drive authorization code');
+
+        return $response->json();
+    }
+
+    private function accessTokenFromRefreshToken(): string
+    {
+        $response = Http::asForm()->post('https://oauth2.googleapis.com/token', [
+            'client_id' => $this->oauthClientId(),
+            'client_secret' => $this->oauthClientSecret(),
+            'refresh_token' => $this->oauthRefreshToken(),
+            'grant_type' => 'refresh_token',
+        ]);
+
+        $this->throwIfFailed($response, 'refresh Google Drive access token');
+
+        $token = $response->json('access_token');
+        if (! is_string($token) || $token === '') {
+            throw new RuntimeException('Google Drive did not return an access token.');
+        }
+
+        return $token;
+    }
+
+    private function hasOAuthRefreshToken(): bool
+    {
+        return $this->configuredString('refresh_token') !== null;
+    }
+
+    private function oauthClientId(): string
+    {
+        return $this->requiredConfiguredString('client_id', 'Google Drive OAuth client id is not configured.');
+    }
+
+    private function oauthClientSecret(): string
+    {
+        return $this->requiredConfiguredString('client_secret', 'Google Drive OAuth client secret is not configured.');
+    }
+
+    private function oauthRefreshToken(): string
+    {
+        return $this->requiredConfiguredString('refresh_token', 'Google Drive OAuth refresh token is not configured.');
     }
 
     /**
@@ -244,9 +348,24 @@ class GoogleDriveDocumentStorage
 
     private function folderId(): ?string
     {
-        $folderId = config('services.google_drive.folder_id');
+        return $this->configuredString('folder_id');
+    }
 
-        return is_string($folderId) && $folderId !== '' ? $folderId : null;
+    private function configuredString(string $key): ?string
+    {
+        $value = config("services.google_drive.{$key}");
+
+        return is_string($value) && $value !== '' ? $value : null;
+    }
+
+    private function requiredConfiguredString(string $key, string $message): string
+    {
+        $value = $this->configuredString($key);
+        if ($value === null) {
+            throw new RuntimeException($message);
+        }
+
+        return $value;
     }
 
     private function sanitizeFolderName(string $value): string

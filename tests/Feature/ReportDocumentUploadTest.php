@@ -87,7 +87,15 @@ class ReportDocumentUploadTest extends TestCase
                     'name' => 'Tower 1-Marco Villanueva-101-Owner',
                 ], 200);
             },
-            'https://www.googleapis.com/upload/drive/v3/files*' => Http::response([
+            'https://www.googleapis.com/upload/drive/v3/files*' => function (Request $request) {
+                $this->assertSame('POST', $request->method());
+                $this->assertSame(['resident-folder-123'], $request->data()['parents'] ?? null);
+
+                return Http::response([], 200, [
+                    'Location' => 'https://www.googleapis.com/upload/session/drive-file-123',
+                ]);
+            },
+            'https://www.googleapis.com/upload/session/drive-file-123' => Http::response([
                 'id' => 'drive-file-123',
                 'name' => 'deed-of-sale.pdf',
                 'mimeType' => 'application/pdf',
@@ -128,6 +136,80 @@ class ReportDocumentUploadTest extends TestCase
             'owner_id' => $owner->id,
             'unit_id' => $unit->id,
             'file_path' => 'drive-file-123',
+            'storage_disk' => 'google_drive',
+            'uploaded_by' => $user->id,
+        ]);
+    }
+
+    public function test_owner_report_documents_can_be_uploaded_to_google_drive_with_user_oauth(): void
+    {
+        $this->fakeGoogleDriveOAuthConfig();
+
+        Http::fake([
+            'https://oauth2.googleapis.com/token' => function (Request $request) {
+                $this->assertSame('refresh_token', $request->data()['grant_type'] ?? null);
+                $this->assertSame('gmail-refresh-token', $request->data()['refresh_token'] ?? null);
+
+                return Http::response(['access_token' => 'gmail-token'], 200);
+            },
+            'https://www.googleapis.com/drive/v3/files*' => function (Request $request) {
+                if ($request->method() === 'GET') {
+                    return Http::response(['files' => []], 200);
+                }
+
+                return Http::response([
+                    'id' => 'resident-folder-456',
+                    'name' => 'Tower 1-Marco Villanueva-101-Owner',
+                ], 200);
+            },
+            'https://www.googleapis.com/upload/drive/v3/files*' => function (Request $request) {
+                $this->assertSame('POST', $request->method());
+                $this->assertSame(['resident-folder-456'], $request->data()['parents'] ?? null);
+
+                return Http::response([], 200, [
+                    'Location' => 'https://www.googleapis.com/upload/session/drive-file-456',
+                ]);
+            },
+            'https://www.googleapis.com/upload/session/drive-file-456' => Http::response([
+                'id' => 'drive-file-456',
+                'name' => 'deed-of-sale.pdf',
+                'mimeType' => 'application/pdf',
+                'size' => '122880',
+            ], 200),
+        ]);
+
+        $user = User::factory()->create([
+            'role' => 'admin',
+        ]);
+        $owner = Owner::query()->create([
+            'tower' => 'Tower 1',
+            'unit_label' => '101',
+            'first_name' => 'Marco',
+            'last_name' => 'Villanueva',
+        ]);
+        $unit = Unit::query()->create([
+            'tower' => 'Tower 1',
+            'unit_no' => '101',
+            'status' => 'Occupied',
+        ]);
+
+        $response = $this->actingAs($user)->post('/api/report-documents', [
+            'residentId' => $owner->id,
+            'residentType' => 'Owner',
+            'tower' => 'Tower 1',
+            'unit' => '101',
+            'residentName' => 'Marco Villanueva',
+            'documents' => [
+                UploadedFile::fake()->create('deed-of-sale.pdf', 120, 'application/pdf'),
+            ],
+        ]);
+
+        $response->assertCreated();
+
+        $this->assertDatabaseHas('documents', [
+            'owner_id' => $owner->id,
+            'unit_id' => $unit->id,
+            'file_path' => 'drive-file-456',
             'storage_disk' => 'google_drive',
             'uploaded_by' => $user->id,
         ]);
@@ -222,6 +304,60 @@ class ReportDocumentUploadTest extends TestCase
             ->assertContent('pdf contents');
     }
 
+    public function test_google_drive_report_document_can_be_deleted_and_removed_from_google_drive(): void
+    {
+        $this->fakeGoogleDriveOAuthConfig();
+
+        Http::fake([
+            'https://oauth2.googleapis.com/token' => function (Request $request) {
+                $this->assertSame('refresh_token', $request->data()['grant_type'] ?? null);
+                $this->assertSame('gmail-refresh-token', $request->data()['refresh_token'] ?? null);
+
+                return Http::response(['access_token' => 'gmail-token'], 200);
+            },
+            'https://www.googleapis.com/drive/v3/files/drive-file-123?supportsAllDrives=true' => Http::response('', 204),
+        ]);
+
+        $user = User::factory()->create([
+            'role' => 'admin',
+        ]);
+
+        $owner = Owner::query()->create([
+            'tower' => 'Tower 1',
+            'unit_label' => '101',
+            'first_name' => 'Marco',
+            'last_name' => 'Villanueva',
+        ]);
+
+        $unit = Unit::query()->create([
+            'tower' => 'Tower 1',
+            'unit_no' => '101',
+            'status' => 'Occupied',
+        ]);
+
+        $document = Document::query()->create([
+            'owner_id' => $owner->id,
+            'unit_id' => $unit->id,
+            'category' => 'Ownership',
+            'title' => 'deed-of-sale',
+            'file_path' => 'drive-file-123',
+            'storage_disk' => 'google_drive',
+            'mime_type' => 'application/pdf',
+            'file_size' => 120,
+            'uploaded_by' => $user->id,
+        ]);
+
+        $response = $this->actingAs($user)
+            ->delete('/api/report-documents/'.$document->id);
+
+        $response->assertOk()
+            ->assertJson(['message' => 'Document deleted successfully.']);
+
+        $this->assertDatabaseMissing('documents', [
+            'id' => $document->id,
+        ]);
+    }
+
     private function fakeGoogleDriveConfig(): void
     {
         Cache::forget('google_drive_document_access_token');
@@ -262,5 +398,17 @@ IrWXM7GxC/KKQ35nuYuGvK4wIdrd3sucGt7pJezzPqilbjREnGxqTDDO5feVlh6G
 PEM,
             'token_uri' => 'https://oauth2.googleapis.com/token',
         ], JSON_THROW_ON_ERROR));
+    }
+
+    private function fakeGoogleDriveOAuthConfig(): void
+    {
+        Cache::forget('google_drive_document_access_token');
+
+        config()->set('services.report_documents.disk', 'google_drive');
+        config()->set('services.google_drive.folder_id', 'folder-123');
+        config()->set('services.google_drive.credentials_json', null);
+        config()->set('services.google_drive.client_id', 'gmail-client-id');
+        config()->set('services.google_drive.client_secret', 'gmail-client-secret');
+        config()->set('services.google_drive.refresh_token', 'gmail-refresh-token');
     }
 }

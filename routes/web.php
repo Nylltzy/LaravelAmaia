@@ -6,6 +6,7 @@ use App\Http\Controllers\Api\ReportDocumentController;
 use App\Http\Controllers\Api\TenantController;
 use App\Http\Controllers\Api\UnitController;
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
+use App\Http\Controllers\GoogleDriveOAuthController;
 use App\Http\Controllers\ReportDocumentDownloadController;
 use App\Http\Controllers\ResidentApplicationController;
 use App\Http\Controllers\SettingsController;
@@ -250,6 +251,7 @@ Route::middleware('auth')->group(function () use ($mapOwnerForPrint, $mapTenantF
         ]);
     })->name('activity.index');
     Route::post('/logout', [AuthenticatedSessionController::class, 'destroy'])->name('logout');
+    Route::get('/google-drive/oauth/redirect', [GoogleDriveOAuthController::class, 'redirect'])->name('google-drive.oauth.redirect');
     Route::get('/applications/{application}', [ResidentApplicationController::class, 'show'])->name('applications.show');
     Route::post('/applications/{application}/accept', [ResidentApplicationController::class, 'accept'])->name('applications.accept');
     Route::post('/applications/{application}/reject', [ResidentApplicationController::class, 'reject'])->name('applications.reject');
@@ -785,8 +787,45 @@ Route::middleware('auth')->group(function () use ($mapOwnerForPrint, $mapTenantF
     Route::post('/api/units', [UnitController::class, 'store'])->name('api.units.store');
     Route::put('/api/units/{unit}', [UnitController::class, 'update'])->name('api.units.update');
     Route::delete('/api/units/{unit}', [UnitController::class, 'destroy'])->name('api.units.destroy');
+    Route::get('/api/residents', function (Request $request) {
+        $tower = trim((string) $request->query('tower'));
+        $unit = trim((string) $request->query('unit'));
+        $type = trim((string) $request->query('type'));
+
+        if ($tower === '' || $unit === '' || ! in_array($type, ['Owner', 'Tenant'], true)) {
+            return response()->json(['name' => null]);
+        }
+
+        if ($type === 'Owner') {
+            $resident = App\Models\Owner::query()
+                ->whereRaw('LOWER(tower) = ?', [strtolower($tower)])
+                ->whereRaw('LOWER(unit_label) = ?', [strtolower($unit)])
+                ->latest()
+                ->first();
+        } else {
+            $resident = App\Models\Tenant::query()
+                ->whereRaw('LOWER(tower) = ?', [strtolower($tower)])
+                ->whereRaw('LOWER(unit_label) = ?', [strtolower($unit)])
+                ->latest()
+                ->first();
+        }
+
+        if ($resident === null) {
+            return response()->json(['name' => null]);
+        }
+
+        return response()->json(['name' => trim(implode(' ', array_filter([
+            $resident->title,
+            $resident->first_name,
+            $resident->middle_name,
+            $resident->last_name,
+        ])))]);
+    })->name('api.residents.index');
     Route::post('/api/report-documents', [ReportDocumentController::class, 'store'])->middleware('throttle:20,1')->name('api.report-documents.store');
+    Route::delete('/api/report-documents/{document}', [ReportDocumentController::class, 'destroy'])->middleware('throttle:20,1')->name('api.report-documents.destroy');
     Route::get('/api/notifications', [NotificationController::class, 'index'])->name('api.notifications.index');
     Route::get('/api/notifications/unread-count', [NotificationController::class, 'unreadCount'])->name('api.notifications.unread-count');
     Route::post('/api/notifications/read-all', [NotificationController::class, 'readAll'])->name('api.notifications.read-all');
 });
+
+Route::get('/google-drive/oauth/callback', [GoogleDriveOAuthController::class, 'callback'])->name('google-drive.oauth.callback');

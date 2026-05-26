@@ -9,6 +9,11 @@ document.addEventListener('DOMContentLoaded', function(){
   const ownerHistoricalOwnerInput = getEditModalField('owHistoricalOwner');
   const ownerUnitUseInput = getEditModalField('owUnitUse');
   const ownerUnitSuggestionsMenu = getEditModalField('ownerUnitSuggestionsMenu');
+  const ownerPaginationSummary = document.getElementById('ownerPaginationSummary');
+  const ownerPagination = document.getElementById('ownerPagination');
+  const ownerPageSize = 10;
+  let ownerCurrentPage = 1;
+  let ownerPages = [];
 
   function getEditModalField(id){
     return editInfoModalEl ? editInfoModalEl.querySelector('#' + id) : null;
@@ -236,6 +241,84 @@ document.addEventListener('DOMContentLoaded', function(){
 
     return `<span class="badge ${badgeClass}">${status}</span>`;
   }
+
+  function getOwnerPages(entries){
+    const pages = [];
+    for (let i = 0; i < entries.length; i += ownerPageSize) {
+      pages.push(entries.slice(i, i + ownerPageSize));
+    }
+    return pages;
+  }
+
+  function renderOwnerPagination(pages, totalItems){
+    const totalPages = pages.length;
+
+    if (ownerPaginationSummary){
+      if (totalItems === 0) {
+        ownerPaginationSummary.textContent = 'Showing 0 owners';
+      } else {
+        const currentPageEntries = pages[ownerCurrentPage - 1] || [];
+        const firstIndex = (ownerCurrentPage - 1) * ownerPageSize + 1;
+        const lastIndex = firstIndex + currentPageEntries.length - 1;
+        ownerPaginationSummary.textContent = `Showing ${firstIndex}-${lastIndex} of ${totalItems} owners`;
+      }
+    }
+
+    if (!ownerPagination) {
+      return;
+    }
+
+    ownerPagination.innerHTML = '';
+
+    if (totalPages <= 1) {
+      return;
+    }
+
+    const appendPageItem = function(label, page, disabled, active, type = 'page'){
+      const li = document.createElement('li');
+      li.className = `page-item${disabled ? ' disabled' : ''}${active ? ' active' : ''}${type === 'arrow' ? ' page-arrow-item' : ''}${type === 'ellipsis' ? ' page-ellipsis-item' : ''}`;
+
+      if (type === 'ellipsis') {
+        const span = document.createElement('span');
+        span.className = 'page-link';
+        span.textContent = label;
+        li.appendChild(span);
+        ownerPagination.appendChild(li);
+        return;
+      }
+
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'page-link';
+      button.setAttribute('aria-label', type === 'arrow' ? label : `Page ${label}`);
+      button.textContent = label;
+      button.disabled = disabled;
+      button.addEventListener('click', function(){
+        if (disabled || page === ownerCurrentPage) {
+          return;
+        }
+
+        ownerCurrentPage = page;
+        renderOwnerPage(pages, totalItems);
+      });
+
+      li.appendChild(button);
+      ownerPagination.appendChild(li);
+    };
+
+    appendPageItem('‹', ownerCurrentPage - 1, ownerCurrentPage === 1, false, 'arrow');
+
+    for (let page = 1; page <= totalPages; page++) {
+      appendPageItem(String(page), page, false, page === ownerCurrentPage);
+    }
+
+    appendPageItem('›', ownerCurrentPage + 1, ownerCurrentPage === totalPages, false, 'arrow');
+  }
+
+  function renderOwnerPage(pages, totalItems){
+    renderList(pages[ownerCurrentPage - 1] || []);
+    renderOwnerPagination(pages, totalItems);
+  }
   // render list from an array of entries where each item has {item, index}
   function renderList(entries){
     ownerList.innerHTML='';
@@ -278,7 +361,9 @@ document.addEventListener('DOMContentLoaded', function(){
       const db = new Date(b.item.date).getTime() || 0;
       return sort === 'oldest' ? da - db : db - da;
     });
-    renderList(filtered);
+    ownerPages = getOwnerPages(filtered);
+    ownerCurrentPage = Math.min(Math.max(ownerCurrentPage, 1), ownerPages.length || 1);
+    renderOwnerPage(ownerPages, filtered.length);
   }
 
   // initial render using filters (no search)

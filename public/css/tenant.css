@@ -111,6 +111,76 @@
   border-color: var(--bs-primary);
 }
 
+#tenantPagination {
+  gap: 0;
+  padding: 0.35rem;
+  border-radius: 1.25rem;
+  background: #ffffff;
+  border: 1px solid #e7efe9;
+  box-shadow: 0 10px 24px rgba(18, 52, 36, 0.08);
+  overflow: hidden;
+}
+
+#tenantPagination .page-item .page-link {
+  min-width: 2.5rem;
+  height: 2.5rem;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #3b4350;
+  background: transparent;
+  font-weight: 600;
+  box-shadow: none;
+  transition: background-color 0.18s ease, color 0.18s ease;
+}
+
+#tenantPagination .page-item:not(.active):not(.disabled) .page-link:hover {
+  background: #eef6f0;
+  color: #198754;
+}
+
+#tenantPagination .page-item.active .page-link {
+  background: linear-gradient(180deg, #79c79a 0%, #5ab782 100%);
+  color: #fff;
+}
+
+#tenantPagination .page-arrow-item .page-link {
+  min-width: 3rem;
+  background: #ffffff;
+  color: #1f2a37;
+  font-size: 1.45rem;
+}
+
+#tenantPagination .page-arrow-item.disabled .page-link {
+  opacity: 0.5;
+  background: #ffffff;
+}
+
+#tenantPagination .page-ellipsis-item .page-link {
+  min-width: 2rem;
+  width: 2rem;
+  background: transparent;
+  color: #6c757d;
+  cursor: default;
+}
+
+#tenantPagination .page-item + .page-item .page-link {
+  border-left: 1px solid #eef2f0;
+}
+
+#tenantPagination .page-arrow-item:first-child .page-link {
+  border-top-left-radius: 1rem;
+  border-bottom-left-radius: 1rem;
+}
+
+#tenantPagination .page-arrow-item:last-child .page-link {
+  border-top-right-radius: 1rem;
+  border-bottom-right-radius: 1rem;
+}
+
 @media (max-width: 767.98px) {
   .documents-container.view-list .doc-card {
     grid-template-columns: 1fr;
