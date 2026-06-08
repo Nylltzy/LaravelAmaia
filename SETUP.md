@@ -1,0 +1,156 @@
+# Setup Guide
+
+This document explains how to set up the AmaiaLaravel application on a fresh Windows laptop using XAMPP and MySQL.
+
+## 1. Open CMD quickly
+
+The first step is always to open the terminal.
+
+- Press `Win + R`
+- Type `cmd`
+- Press `Enter`
+
+If you want the terminal directly in the project folder instead:
+
+- Open File Explorer, go to `c:\xampp\htdocs\AmaiaLaravel`
+- Hold `Shift`, right-click an empty area, and choose `Open command window here`
+
+## 2. Install system dependencies
+
+Use CMD for the following commands whenever possible.
+
+1. Install Git
+   - If you have `winget`, run:
+
+```cmd
+winget install --id Git.Git -e --source winget
+```
+
+2. Install XAMPP
+   - Download and install XAMPP manually or with the installer.
+   - XAMPP provides Apache, PHP, and MySQL together.
+   - Use a version with PHP 8.2.
+   - https://www.apachefriends.org/download_success.html
+   - Paste the link to a browser and you'll see this on the screen "Your download will start automatically. If it doesn't, click here.", click the 'click here'.
+   - After installing, it'll go to the set-up page, just walk through the steps and wait.
+
+3. Install Composer
+   - If you have `winget`, run:
+
+```cmd
+winget install --id GitHub.Composer -e --source winget
+```
+
+4. Install Node.js and npm
+   - If you have `winget`, run:
+
+```cmd
+winget install --id OpenJS.NodeJS.LTS -e --source winget
+```
+
+## 3. Open the project folder
+
+From CMD, run:
+
+```cmd
+cd c:\xampp\htdocs\AmaiaLaravel
+```
+
+## 4. Install PHP dependencies
+
+```cmd
+composer install
+```
+
+## 5. Install Node dependencies
+
+```cmd
+npm install
+```
+
+## 6. Configure environment
+
+Create the environment file and generate the application key:
+
+```cmd
+copy .env.example .env
+php artisan key:generate
+```
+
+## 7. Database setup
+
+Update `.env` with the MySQL connection details for XAMPP:
+
+```env
+DB_CONNECTION=mysql
+DB_HOST=127.0.0.1
+DB_PORT=3306
+DB_DATABASE=amaialaravel
+DB_USERNAME=root
+DB_PASSWORD=
+```
+
+Then create the database using phpMyAdmin or the MySQL command line.
+
+### Create the database in phpMyAdmin
+
+1. Open `http://127.0.0.1/phpmyadmin`
+2. Create a database named `amaialaravel`
+3. Leave collation as `utf8mb4_unicode_ci`
+
+## 8. Run database migrations
+
+```cmd
+php artisan migrate
+```
+
+## 9. Build frontend assets
+
+```cmd
+npm run build
+```
+
+## 10. Start the application
+
+Use the same serve command that opens the app on all interfaces.
+
+```cmd
+php artisan serve --host=0.0.0.0 --port=8000
+```
+
+Then open the browser on the same machine at:
+
+```
+http://127.0.0.1:8000
+```
+
+If you need to connect from another device on the same Wi-Fi network, find the computer's local IP address first:
+
+```cmd
+ipconfig
+```
+
+Look for the `IPv4 Address` under the active wireless adapter, then open:
+
+```
+http://<your-ip-address>:8000
+```
+
+## Quick command checklist
+
+```cmd
+cd c:\xampp\htdocs\AmaiaLaravel
+composer install
+npm install
+copy .env.example .env
+php artisan key:generate
+php artisan migrate
+npm run build
+php artisan serve --host=0.0.0.0 --port=8000
+```
+
+## Notes
+
+- The app is built with Laravel 12.
+- Use XAMPP's Apache and MySQL for the local environment.
+- Point the web root to `c:\xampp\htdocs\AmaiaLaravel\public` only if you host it directly via Apache.
