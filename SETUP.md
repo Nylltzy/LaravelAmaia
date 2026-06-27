@@ -2,7 +2,7 @@
 
 This document explains how to set up the AmaiaLaravel application on a fresh Windows laptop using XAMPP and MySQL.
 
-## 1. Open CMD quickly
+## 1. Open CMD
 
 The first step is always to open the terminal.
 
@@ -77,9 +77,13 @@ copy .env.example .env
 php artisan key:generate
 ```
 
+then copy the .env file sent on the facebook groupchat
+
 ## 7. Database setup
 
-Update `.env` with the MySQL connection details for XAMPP:
+Before continuing, start Apache and MySQL from the XAMPP Control Panel.
+
+Update `.env` with the MySQL connection details for XAMPP (or replace the values with the `.env` file shared in your group chat):
 
 ```env
 DB_CONNECTION=mysql
@@ -118,22 +122,19 @@ Use the same serve command that opens the app on all interfaces.
 php artisan serve --host=0.0.0.0 --port=8000
 ```
 
-Then open the browser on the same machine at:
-
-```
-http://127.0.0.1:8000
-```
-
-If you need to connect from another device on the same Wi-Fi network, find the computer's local IP address first:
+Before accessing the application, you need to know the IP Address of the Wi-Fi Network that you're currently connected to.
 
 ```cmd
 ipconfig
 ```
 
-Look for the `IPv4 Address` under the active wireless adapter, then open:
+Look for the `IPv4 Address` under the active wireless adapter, copy the 'IPv4 Address', then open and paste this in browser:
 
 ```
 http://<your-ip-address>:8000
+
+sample format:
+http://192.168.0.10:8000
 ```
 
 ## Quick command checklist

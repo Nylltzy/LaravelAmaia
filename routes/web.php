@@ -289,11 +289,15 @@ Route::middleware('auth')->group(function () use ($mapOwnerForPrint, $mapTenantF
         };
 
         $ownerReports = Owner::query()
-            ->with('documents')
+            ->with(['documents', 'unitAssignments' => fn ($query) => $query->latest('assigned_start')])
             ->orderBy('tower')
             ->orderBy('unit_label')
             ->get()
             ->map(static function (Owner $owner) use ($normalizeReportTower): array {
+                $assignment = $owner->unitAssignments->first();
+                $isInactive = ! ($assignment?->is_active ?? true)
+                    || ($assignment?->assigned_end?->isBefore(now()->startOfDay()) ?? false);
+
                 return [
                     'id' => 'owner-'.$owner->id,
                     'residentId' => $owner->id,
@@ -306,7 +310,8 @@ Route::middleware('auth')->group(function () use ($mapOwnerForPrint, $mapTenantF
                     ]))),
                     'residentType' => 'Owner',
                     'category' => 'ownership',
-                    'isPastTenant' => false,
+                    'contractEnd' => optional($assignment?->assigned_end)->format('Y-m-d'),
+                    'isPastTenant' => $isInactive,
                     'documents' => $owner->documents
                         ->sortByDesc('created_at')
                         ->values()
