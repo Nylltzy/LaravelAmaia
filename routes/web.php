@@ -6,7 +6,6 @@ use App\Http\Controllers\Api\ReportDocumentController;
 use App\Http\Controllers\Api\TenantController;
 use App\Http\Controllers\Api\UnitController;
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
-use App\Http\Controllers\GoogleDriveOAuthController;
 use App\Http\Controllers\ReportDocumentDownloadController;
 use App\Http\Controllers\ResidentApplicationController;
 use App\Http\Controllers\SettingsController;
@@ -251,7 +250,6 @@ Route::middleware('auth')->group(function () use ($mapOwnerForPrint, $mapTenantF
         ]);
     })->name('activity.index');
     Route::post('/logout', [AuthenticatedSessionController::class, 'destroy'])->name('logout');
-    Route::get('/google-drive/oauth/redirect', [GoogleDriveOAuthController::class, 'redirect'])->name('google-drive.oauth.redirect');
     Route::get('/applications/{application}', [ResidentApplicationController::class, 'show'])->name('applications.show');
     Route::post('/applications/{application}/accept', [ResidentApplicationController::class, 'accept'])->name('applications.accept');
     Route::post('/applications/{application}/reject', [ResidentApplicationController::class, 'reject'])->name('applications.reject');
@@ -833,4 +831,3 @@ Route::middleware('auth')->group(function () use ($mapOwnerForPrint, $mapTenantF
     Route::post('/api/notifications/read-all', [NotificationController::class, 'readAll'])->name('api.notifications.read-all');
 });
 
-Route::get('/google-drive/oauth/callback', [GoogleDriveOAuthController::class, 'callback'])->name('google-drive.oauth.callback');

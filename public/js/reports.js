@@ -686,7 +686,7 @@ document.addEventListener('DOMContentLoaded', () => {
       return;
     }
 
-    if (!confirm('Delete this document from the system and Google Drive?')) {
+    if (!confirm('Delete this document from the system?')) {
       return;
     }
 

@@ -9,7 +9,6 @@ use App\Models\Owner;
 use App\Models\Tenant;
 use App\Models\Unit;
 use App\Support\ActivityLogger;
-use App\Support\GoogleDriveDocumentStorage;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
@@ -19,8 +18,6 @@ use Illuminate\Validation\ValidationException;
 
 class ReportDocumentController extends Controller
 {
-    public function __construct(private GoogleDriveDocumentStorage $googleDriveDocumentStorage) {}
-
     public function store(ReportDocumentUploadRequest $request): JsonResponse
     {
         $validated = $request->validated();
@@ -90,11 +87,7 @@ class ReportDocumentController extends Controller
 
     public function destroy(Document $document): JsonResponse
     {
-        if ($document->storage_disk === 'google_drive') {
-            $this->googleDriveDocumentStorage->delete($document->file_path);
-        } else {
-            Storage::disk('public')->delete($document->file_path);
-        }
+        Storage::disk('public')->delete($document->file_path);
 
         $document->delete();
 
@@ -145,26 +138,6 @@ class ReportDocumentController extends Controller
      */
     private function storeFile(UploadedFile $file, array $context): array
     {
-        if (config('services.report_documents.disk') === 'google_drive') {
-            $residentFolderId = $this->googleDriveDocumentStorage->ensureResidentFolder(
-                $context['tower'],
-                $context['residentName'],
-                $context['unit'],
-                $context['residentType']
-            );
-
-            $storedFile = $this->googleDriveDocumentStorage->store(
-                $file,
-                $file->getClientOriginalName(),
-                $residentFolderId
-            );
-
-            return [
-                'disk' => 'google_drive',
-                'path' => $storedFile['id'],
-            ];
-        }
-
         return [
             'disk' => 'public',
             'path' => $file->store('report-documents', 'public'),
