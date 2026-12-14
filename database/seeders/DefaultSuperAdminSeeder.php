@@ -6,6 +6,7 @@ use App\Models\User;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Schema;
+use RuntimeException;
 
 class DefaultSuperAdminSeeder extends Seeder
 {
@@ -18,13 +19,13 @@ class DefaultSuperAdminSeeder extends Seeder
             return;
         }
 
-        $defaultSuperAdminEmail = 'amaiastepsmandauerms@gmail.com';
-        $superAdmin = User::query()->where('email', $defaultSuperAdminEmail)->first();
+        $email = (string) config('super_admin.email');
+        $superAdmin = User::query()->where('email', $email)->first();
 
         if ($superAdmin) {
+            // Keep the existing password. Only make sure the account stays a super admin.
             $superAdmin->forceFill([
                 'name' => 'Super Admin',
-                'password' => Hash::make('AmaiaSteps'),
                 'role' => 'super_admin',
                 'email_verified_at' => $superAdmin->email_verified_at ?? now(),
             ])->save();
@@ -32,10 +33,22 @@ class DefaultSuperAdminSeeder extends Seeder
             return;
         }
 
+        $password = (string) config('super_admin.password');
+
+        if ($password === '') {
+            $this->command?->warn('SUPER_ADMIN_PASSWORD is not set in .env. Skipped creating the default super admin.');
+
+            return;
+        }
+
+        if (strlen($password) < 8) {
+            throw new RuntimeException('SUPER_ADMIN_PASSWORD must have at least 8 characters.');
+        }
+
         User::query()->create([
             'name' => 'Super Admin',
-            'email' => $defaultSuperAdminEmail,
-            'password' => Hash::make('AmaiaSteps'),
+            'email' => $email,
+            'password' => Hash::make($password),
             'role' => 'super_admin',
             'email_verified_at' => now(),
         ]);

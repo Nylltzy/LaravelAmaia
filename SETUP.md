@@ -108,6 +108,21 @@ Then create the database using phpMyAdmin or the MySQL command line.
 php artisan migrate
 ```
 
+Set the first super admin password in `.env` before you seed:
+
+```env
+SUPER_ADMIN_EMAIL=amaiastepsmandauerms@gmail.com
+SUPER_ADMIN_PASSWORD=<choose your own strong password>
+```
+
+Then create the default super admin account:
+
+```cmd
+php artisan db:seed
+```
+
+If `SUPER_ADMIN_PASSWORD` is empty, the seeder skips the account. It never resets the password of an account that already exists.
+
 ## 9. Build frontend assets
 
 ```cmd
@@ -146,6 +161,7 @@ npm install
 copy .env.example .env
 php artisan key:generate
 php artisan migrate
+php artisan db:seed
 npm run build
 php artisan serve --host=0.0.0.0 --port=8000
 ```
@@ -153,5 +169,6 @@ php artisan serve --host=0.0.0.0 --port=8000
 ## Notes
 
 - The app is built with Laravel 12.
+- Set `SUPER_ADMIN_PASSWORD` in `.env` before `php artisan db:seed`. The seeder has no password in the code.
 - Use XAMPP's Apache and MySQL for the local environment.
 - Point the web root to `c:\xampp\htdocs\AmaiaLaravel\public` only if you host it directly via Apache.
